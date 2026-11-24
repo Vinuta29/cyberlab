@@ -1,0 +1,119 @@
+{
+  "cryptography": [
+    {
+      "id": "crypto-q1",
+      "question": "What is the primary vulnerability of the Caesar cipher?",
+      "options": [
+        "It uses a 256-bit key that is too long to compute",
+        "It only has 25 possible keys, making brute-force attack trivial",
+        "It requires an asymmetric public-private key pair",
+        "It produces non-printable binary characters"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "crypto-q2",
+      "question": "What is the key difference between encryption and hashing?",
+      "options": [
+        "Hashing is two-way (reversible), while encryption is one-way",
+        "Encryption produces fixed-length output, while hashing is variable-length",
+        "Encryption is reversible with a key, while cryptographic hashing is one-way",
+        "Hashing requires a private key, while encryption never uses keys"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": "crypto-q3",
+      "question": "Which property ensures that a small change in input completely changes a SHA-256 hash?",
+      "options": [
+        "Collision resistance",
+        "The avalanche effect",
+        "Key exchange",
+        "Symmetric padding"
+      ],
+      "correctIndex": 1
+    }
+  ],
+  "web-security": [
+    {
+      "id": "web-q1",
+      "question": "What is the root cause of SQL Injection vulnerabilities?",
+      "options": [
+        "Using SQLite instead of MySQL or PostgreSQL",
+        "Allowing database queries to run synchronously",
+        "Concatenating untrusted user input directly into SQL command strings",
+        "Leaving database ports open to the public internet"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": "web-q2",
+      "question": "Why do parameterized queries prevent SQL Injection?",
+      "options": [
+        "They encrypt user input before storing it in the database",
+        "They pre-compile SQL structure and treat user input strictly as literal values",
+        "They run queries with administrator privileges",
+        "They automatically delete any input containing single quotes"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "web-q3",
+      "question": "What is the primary mechanism of a Reflected Cross-Site Scripting (XSS) attack?",
+      "options": [
+        "Injected malicious script is permanently stored in the database",
+        "Malicious script is bounced off a web application in an immediate HTTP response",
+        "An attacker intercepts unencrypted Wi-Fi packets",
+        "The attacker floods the server with SYN packets"
+      ],
+      "correctIndex": 1
+    }
+  ],
+  "networking": [
+    {
+      "id": "net-q1",
+      "question": "What is the primary role of the Domain Name System (DNS)?",
+      "options": [
+        "Encrypts data transmitted over the local network",
+        "Translates human-readable domain names into machine-readable IP addresses",
+        "Assigns MAC addresses to local network interfaces",
+        "Acts as a firewall to block unauthorized incoming ports"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "net-q2",
+      "question": "Which port is used by default for secure, encrypted HTTP traffic (HTTPS)?",
+      "options": [
+        "Port 80",
+        "Port 53",
+        "Port 22",
+        "Port 443"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "net-q3",
+      "question": "What is the correct sequence of packets in a standard TCP Three-Way Handshake?",
+      "options": [
+        "SYN -> ACK -> SYN-ACK",
+        "SYN -> SYN-ACK -> ACK",
+        "ACK -> SYN -> DATA",
+        "FIN -> ACK -> RST"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "net-q4",
+      "question": "Why would an application choose UDP over TCP?",
+      "options": [
+        "UDP guarantees that all packets arrive in strict numerical order",
+        "UDP automatically retransmits any lost packets",
+        "UDP prioritizes low latency and speed over guaranteed packet delivery",
+        "UDP establishes a verified 3-way connection before sending data"
+      ],
+      "correctIndex": 2
+    }
+  ]
+}
+
