@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CYBERLAB — Interactive Cybersecurity Playground</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <!-- Header & Navigation -->
+    <header class="site-header">
+        <div class="header-container">
+            <div class="brand" onclick="navigateTo('networking')">
+                <div class="brand-icon">CL</div>
+                <div>
+                    <span class="brand-title">CYBERLAB</span>
+                    <span class="brand-badge">ACADEMIC PLAYGROUND</span>
+                </div>
+            </div>
+            <nav class="nav-links">
+                <button class="nav-btn" id="nav-dashboard" onclick="navigateTo('dashboard')">Dashboard</button>
+                <button class="nav-btn" id="nav-cryptography" onclick="navigateTo('cryptography')">Cryptography</button>
+                <button class="nav-btn" id="nav-web-security" onclick="navigateTo('web-security')">Web Security</button>
+                <button class="nav-btn active" id="nav-networking" onclick="navigateTo('networking')">Networking</button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+
+        <!-- ============================================================== -->
+        <!-- VIEW 1: DASHBOARD (Owned by Member 1) -->
+        <!-- ============================================================== -->
+        <section id="view-dashboard" class="view-section">
+            <div class="section-header">
+                <h1 class="section-title">Security Learning Dashboard</h1>
+                <p class="section-subtitle">Track your progress across all three educational cybersecurity modules.</p>
+            </div>
+            <div class="card-grid" id="dashboard-progress-cards">
+                <!-- Dynamically populated or Member 1 content -->
+            </div>
+        </section>
+
+        <!-- ============================================================== -->
+        <!-- VIEW 2: CRYPTOGRAPHY (Owned by Member 2) -->
+        <!-- ============================================================== -->
+        <section id="view-cryptography" class="view-section">
+            <div class="section-header">
+                <h1 class="section-title">Cryptography Playground</h1>
+                <p class="section-subtitle">Explore Caesar ciphers, symmetric encryption, and SHA-256 cryptographic hashing.</p>
+            </div>
+            <div class="card">
+                <h2 class="card-title">Module Under Active Development</h2>
+                <p class="text-secondary">This module is maintained by Member 2. Check back soon for interactive cipher tools!</p>
+            </div>
+        </section>
+
+        <!-- ============================================================== -->
+        <!-- VIEW 3: WEB SECURITY (Owned by Member 3) -->
+        <!-- ============================================================== -->
+        <section id="view-web-security" class="view-section">
+            <div class="section-header">
+                <h1 class="section-title">Web Application Security</h1>
+                <p class="section-subtitle">Learn about SQL Injection and Reflected XSS in controlled educational environments.</p>
+            </div>
+            <div class="card">
+                <h2 class="card-title">Module Under Active Development</h2>
+                <p class="text-secondary">This module is maintained by Member 3. Controlled vulnerability demonstrations coming soon!</p>
+            </div>
+        </section>
+
+        <!-- ============================================================== -->
+        <!-- VIEW 4: NETWORKING (Owned by Member 4 - Active!) -->
+        <!-- ============================================================== -->
+        <section id="view-networking" class="view-section active">
+            <div class="section-header">
+                <h1 class="section-title">Computer Networking & Web Protocols</h1>
+                <p class="section-subtitle">Interactive simulations explaining how computers address, connect, and transfer data across the Internet.</p>
+            </div>
+
+            <!-- Networking Subtopic Navigation -->
+            <div class="subtopic-tabs">
+                <button class="subtopic-btn active" id="subnav-ip-ports" onclick="switchNetworkingTopic('ip-ports')">1. IP & Ports</button>
+                <button class="subtopic-btn" id="subnav-dns" onclick="switchNetworkingTopic('dns')">2. DNS Resolution</button>
+                <button class="subtopic-btn" id="subnav-http" onclick="switchNetworkingTopic('http')">3. HTTP Protocol</button>
+                <button class="subtopic-btn" id="subnav-tcp" onclick="switchNetworkingTopic('tcp')">4. TCP Handshake</button>
+                <button class="subtopic-btn" id="subnav-udp" onclick="switchNetworkingTopic('udp')">5. TCP vs UDP</button>
+                <button class="subtopic-btn" id="subnav-quiz" onclick="switchNetworkingTopic('quiz')">Networking Quiz</button>
+            </div>
+
+            <!-- TOPIC 1 CONTAINER: IP ADDRESSING & PORTS -->
+            <div id="topic-ip-ports" class="networking-topic-content">
+                <div class="info-box">
+                    <strong>Core Concept:</strong> An <strong>IP Address</strong> identifies the <em>physical or virtual host machine</em> on a network (like an apartment building's street address). A <strong>Port Number</strong> identifies the specific <em>software process/service</em> running inside that host (like the apartment room number).
+                </div>
+
+                <!-- Interactive Component 1: 32-bit IPv4 Analyzer -->
+                <div class="interactive-panel">
+                    <div class="panel-header">
+                        <h2 class="panel-title">Interactive Tool 1: 32-bit IPv4 Binary & Scope Analyzer</h2>
+                        <span id="ip-type-badge" class="card-badge badge-private">PRIVATE LAN (RFC 1918)</span>
+                    </div>
+
+                    <div class="preset-bar">
+                        <span class="preset-label">Quick Presets:</span>
+                        <button class="preset-chip" onclick="loadIPPreset('192.168.1.1')">192.168.1.1 (Home Wi-Fi)</button>
+                        <button class="preset-chip" onclick="loadIPPreset('8.8.8.8')">8.8.8.8 (Google DNS)</button>
+                        <button class="preset-chip" onclick="loadIPPreset('127.0.0.1')">127.0.0.1 (Localhost)</button>
+                        <button class="preset-chip" onclick="loadIPPreset('10.0.0.15')">10.0.0.15 (Corporate LAN)</button>
+                        <button class="preset-chip" onclick="loadIPPreset('172.16.5.1')">172.16.5.1 (Private Class B)</button>
+                    </div>
+
+                    <div class="input-group">
+                        <input type="text" id="ip-input" class="text-input" value="192.168.1.1" placeholder="Enter IPv4 (e.g. 192.168.1.1)" autocomplete="off">
+                        <button class="btn-primary" onclick="analyzeIP()">Analyze IP</button>
+                    </div>
+
+                    <!-- Octet Grid -->
+                    <div class="octets-container" id="octets-grid">
+                        <!-- Populated dynamically by networking.js -->
+                    </div>
+
+                    <div id="ip-explanation" class="info-box" style="margin-top: 1rem;">
+                        <!-- Explanation populated by networking.js -->
+                    </div>
+                </div>
+
+                <!-- Interactive Component 2: Port & Service Dispatcher -->
+                <div class="interactive-panel">
+                    <div class="panel-header">
+                        <h2 class="panel-title">Interactive Tool 2: Service Port Inspector & Socket Builder</h2>
+                        <span id="port-security-badge" class="card-badge badge-secure">ENCRYPTED SERVICE</span>
+                    </div>
+
+                    <div class="preset-bar">
+                        <span class="preset-label">Common Ports:</span>
+                        <button class="preset-chip" onclick="loadPortPreset(80)">Port 80 (HTTP)</button>
+                        <button class="preset-chip" onclick="loadPortPreset(443)">Port 443 (HTTPS)</button>
+                        <button class="preset-chip" onclick="loadPortPreset(53)">Port 53 (DNS)</button>
+                        <button class="preset-chip" onclick="loadPortPreset(22)">Port 22 (SSH)</button>
+                        <button class="preset-chip" onclick="loadPortPreset(21)">Port 21 (FTP)</button>
+                        <button class="preset-chip" onclick="loadPortPreset(25)">Port 25 (SMTP)</button>
+                        <button class="preset-chip" onclick="loadPortPreset(3000)">Port 3000 (CYBERLAB)</button>
+                    </div>
+
+                    <div class="input-group">
+                        <input type="number" id="port-input" class="text-input" value="443" min="0" max="65535" placeholder="Port Number (0 - 65535)">
+                        <button class="btn-primary" onclick="inspectPort()">Inspect Port</button>
+                    </div>
+
+                    <!-- Visual Socket Flow -->
+                    <div class="packet-display">
+                        <h3 style="font-size: 0.95rem; color: var(--text-secondary); margin-bottom: 0.5rem;">Visual Socket Addressing:</h3>
+                        <div class="socket-flow">
+                            <div class="socket-endpoint">
+                                <div class="socket-title">Client Host (Source)</div>
+                                <div class="socket-value" id="disp-source-socket">192.168.1.100:54321</div>
+                                <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.25rem;">Random Ephemeral Port</div>
+                            </div>
+
+                            <div class="flow-arrow">
+                                <span>&xrarr;</span>
+                                <span class="flow-label" id="disp-transport-proto">TCP Transport</span>
+                            </div>
+
+                            <div class="socket-endpoint">
+                                <div class="socket-title">Target Host (Destination)</div>
+                                <div class="socket-value" id="disp-dest-socket">93.184.216.34:443</div>
+                                <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.25rem;" id="disp-service-name">HTTPS Web Server</div>
+                            </div>
+                        </div>
+
+                        <div id="port-details-box" class="info-box">
+                            <!-- Populated dynamically by networking.js -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TOPIC 2-5 PLACEHOLDERS (To be built in next milestones) -->
+            <div id="topic-dns" class="networking-topic-content" style="display: none;">
+                <div class="interactive-panel">
+                    <h2 class="panel-title">DNS Resolution Simulator (Coming in Topic 2)</h2>
+                    <p style="color: var(--text-secondary); margin-top: 0.5rem;">Simulating hierarchical resolution: Recursive Resolver &rarr; Root Server &rarr; TLD Server &rarr; Authoritative Server.</p>
+                </div>
+            </div>
+
+            <div id="topic-http" class="networking-topic-content" style="display: none;">
+                <div class="interactive-panel">
+                    <h2 class="panel-title">HTTP Request/Response Inspector (Coming in Topic 3)</h2>
+                    <p style="color: var(--text-secondary); margin-top: 0.5rem;">Interactive header inspection, methods (GET/POST), and status codes (200, 404, 500).</p>
+                </div>
+            </div>
+
+            <div id="topic-tcp" class="networking-topic-content" style="display: none;">
+                <div class="interactive-panel">
+                    <h2 class="panel-title">TCP 3-Way Handshake Simulator (Coming in Topic 4)</h2>
+                    <p style="color: var(--text-secondary); margin-top: 0.5rem;">Interactive 3-step connection visualization: SYN &rarr; SYN-ACK &rarr; ACK.</p>
+                </div>
+            </div>
+
+            <div id="topic-udp" class="networking-topic-content" style="display: none;">
+                <div class="interactive-panel">
+                    <h2 class="panel-title">TCP vs UDP Protocol Comparison (Coming in Topic 5)</h2>
+                    <p style="color: var(--text-secondary); margin-top: 0.5rem;">Reliable stream vs connectionless datagram comparison.</p>
+                </div>
+            </div>
+
+            <!-- NETWORKING QUIZ CONTAINER -->
+            <div id="topic-quiz" class="networking-topic-content" style="display: none;">
+                <div class="quiz-container">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                        <div>
+                            <h2 style="font-size: 1.35rem; font-weight: 700;">Networking Knowledge Check</h2>
+                            <p style="color: var(--text-secondary); font-size: 0.9rem;">Test your understanding. Answers are securely evaluated on the backend server.</p>
+                        </div>
+                        <button class="btn-primary" onclick="loadNetworkingQuiz()">Start Quiz</button>
+                    </div>
+
+                    <div id="quiz-questions-area">
+                        <p style="color: var(--text-muted); text-align: center; padding: 2rem;">Click <strong>Start Quiz</strong> to load questions from the server.</p>
+                    </div>
+
+                    <div id="quiz-submit-bar" style="display: none; text-align: right; margin-top: 1.5rem;">
+                        <button class="btn-primary" onclick="submitNetworkingQuiz()">Submit Answers</button>
+                    </div>
+
+                    <div id="quiz-score-display" class="quiz-score-banner"></div>
+                </div>
+            </div>
+
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="site-footer">
+        <p>CYBERLAB &mdash; An Interactive Cybersecurity Learning Playground &bull; Academic Mini-Project &bull; Port 3000</p>
+    </footer>
+
+    <!-- JavaScript Files -->
+    <script src="js/app.js"></script>
+    <script src="js/dashboard.js"></script>
+    <script src="js/crypto.js"></script>
+    <script src="js/web-security.js"></script>
+    <script src="js/networking.js"></script>
+</body>
+</html>
+
