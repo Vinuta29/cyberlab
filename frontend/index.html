@@ -179,11 +179,118 @@
                 </div>
             </div>
 
-            <!-- TOPIC 2-5 PLACEHOLDERS (To be built in next milestones) -->
+            <!-- TOPIC 2 CONTAINER: DNS RESOLUTION SIMULATOR -->
             <div id="topic-dns" class="networking-topic-content" style="display: none;">
+                <div class="info-box">
+                    <strong>Core Concept:</strong> The <strong>Domain Name System (DNS)</strong> is the "phonebook of the Internet". While humans remember names like <code>cyberlab.edu</code>, network routers strictly route packets using numerical IP addresses. DNS translates domain names into IP addresses through a <strong>hierarchical query chain</strong> (Client &rarr; Recursive Resolver &rarr; Root &rarr; TLD &rarr; Authoritative).
+                    <div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.4rem;">
+                        <em>Notice: This is an educational simulator using safe, controlled zone records for learning purposes.</em>
+                    </div>
+                </div>
+
                 <div class="interactive-panel">
-                    <h2 class="panel-title">DNS Resolution Simulator (Coming in Topic 2)</h2>
-                    <p style="color: var(--text-secondary); margin-top: 0.5rem;">Simulating hierarchical resolution: Recursive Resolver &rarr; Root Server &rarr; TLD Server &rarr; Authoritative Server.</p>
+                    <div class="panel-header">
+                        <h2 class="panel-title">Interactive DNS Query Hierarchy & Resolution Engine</h2>
+                        <span id="dns-status-badge" class="card-badge badge-private">READY TO QUERY</span>
+                    </div>
+
+                    <!-- Domain selector & controls -->
+                    <div class="preset-bar">
+                        <span class="preset-label">Sample Domains:</span>
+                        <button class="preset-chip" onclick="loadDNSPreset('cyberlab.edu')">cyberlab.edu</button>
+                        <button class="preset-chip" onclick="loadDNSPreset('google.com')">google.com</button>
+                        <button class="preset-chip" onclick="loadDNSPreset('wikipedia.org')">wikipedia.org</button>
+                        <button class="preset-chip" onclick="loadDNSPreset('bank-secure.com')">bank-secure.com</button>
+                        <button class="preset-chip" onclick="loadDNSPreset('github.com')">github.com</button>
+                    </div>
+
+                    <div class="input-group">
+                        <input type="text" id="dns-input" class="text-input" value="cyberlab.edu" placeholder="Enter domain (e.g. cyberlab.edu)" autocomplete="off">
+                        <button class="btn-primary" id="btn-dns-step" onclick="stepDNSQuery()">Step Through Query &rarr;</button>
+                        <button class="btn-secondary" id="btn-dns-auto" onclick="autoResolveDNS()">Resolve Automatically</button>
+                        <button class="btn-secondary" onclick="resetDNSQuery()">Reset</button>
+                    </div>
+
+                    <!-- 4-Tier Interactive DNS Hierarchy Visualization -->
+                    <div class="dns-hierarchy-grid">
+                        <!-- Node 1: Browser/Stub -->
+                        <div class="dns-node-card" id="dns-node-client">
+                            <span class="dns-node-step">CLIENT</span>
+                            <div class="dns-node-icon">💻</div>
+                            <div class="dns-node-name">Web Browser</div>
+                            <div class="dns-node-role">Stub Resolver (Local Host)</div>
+                            <div class="dns-node-status" id="status-client">Waiting for URL request...</div>
+                        </div>
+
+                        <!-- Node 2: Recursive Resolver -->
+                        <div class="dns-node-card" id="dns-node-resolver">
+                            <span class="dns-node-step">RESOLVER</span>
+                            <div class="dns-node-icon">🕵️‍♂️</div>
+                            <div class="dns-node-name">Recursive Resolver</div>
+                            <div class="dns-node-role">ISP / Public DNS (8.8.8.8)</div>
+                            <div class="dns-node-status" id="status-resolver">Idle (Cache ready)</div>
+                        </div>
+
+                        <!-- Node 3: Root Nameserver -->
+                        <div class="dns-node-card" id="dns-node-root">
+                            <span class="dns-node-step">ROOT (.)</span>
+                            <div class="dns-node-icon">🌐</div>
+                            <div class="dns-node-name">Root Nameserver</div>
+                            <div class="dns-node-role">13 Global Clusters (ICANN)</div>
+                            <div class="dns-node-status" id="status-root">Manages Root Zone (.)</div>
+                        </div>
+
+                        <!-- Node 4: TLD Nameserver -->
+                        <div class="dns-node-card" id="dns-node-tld">
+                            <span class="dns-node-step">TLD SERVER</span>
+                            <div class="dns-node-icon">🏢</div>
+                            <div class="dns-node-name" id="name-tld">TLD Server</div>
+                            <div class="dns-node-role" id="role-tld">.edu Registry</div>
+                            <div class="dns-node-status" id="status-tld">Manages TLD Registry</div>
+                        </div>
+
+                        <!-- Node 5: Authoritative Nameserver -->
+                        <div class="dns-node-card" id="dns-node-auth">
+                            <span class="dns-node-step">AUTHORITATIVE</span>
+                            <div class="dns-node-icon">🏛️</div>
+                            <div class="dns-node-name">Authoritative Server</div>
+                            <div class="dns-node-role" id="role-auth">ns1.cyberlab.edu</div>
+                            <div class="dns-node-status" id="status-auth">Holds Final Zone File</div>
+                        </div>
+                    </div>
+
+                    <!-- Live Query Trace Console -->
+                    <div class="dns-terminal">
+                        <div class="terminal-header">
+                            <span class="terminal-dot dot-red"></span>
+                            <span class="terminal-dot dot-yellow"></span>
+                            <span class="terminal-dot dot-green"></span>
+                            <span>DNS Query Execution Trace (UDP Port 53)</span>
+                        </div>
+                        <div id="dns-terminal-logs">
+                            <div class="terminal-log-line log-info">System initialized. Enter a domain name and click "Step Through Query" or "Resolve Automatically".</div>
+                        </div>
+                    </div>
+
+                    <!-- DNS Zone Records Inspector -->
+                    <div style="margin-top: 1.5rem;">
+                        <h3 style="font-size: 1.05rem; font-weight: 600; margin-bottom: 0.5rem;">
+                            Zone File Records for <span id="dns-zone-domain" style="color: var(--accent-cyan);">cyberlab.edu</span>:
+                        </h3>
+                        <table class="dns-table">
+                            <thead>
+                                <tr>
+                                    <th>Record Type</th>
+                                    <th>Purpose</th>
+                                    <th>Target Value / IP</th>
+                                    <th>TTL (Time To Live)</th>
+                                </tr>
+                            </thead>
+                            <tbody id="dns-records-tbody">
+                                <!-- Populated dynamically by networking.js -->
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
             </div>
 

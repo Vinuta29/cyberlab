@@ -352,9 +352,317 @@ async function submitNetworkingQuiz() {
     }
 }
 
+// ==========================================================================
+// TOPIC 2: DNS RESOLUTION SIMULATOR
+// ==========================================================================
+
+// Simulated DNS Database with Zone Records
+const DNS_DATABASE = {
+    'cyberlab.edu': {
+        ip: '192.0.2.45',
+        ipv6: '2001:db8:85a3::8a2e:370:7334',
+        tld: '.edu',
+        rootServer: 'a.root-servers.net (198.41.0.4)',
+        tldServer: 'a.edu-servers.net (192.5.6.30)',
+        authServer: 'ns1.cyberlab.edu (198.51.100.10)',
+        records: [
+            { type: 'A', purpose: 'Host IPv4 Address', value: '192.0.2.45', ttl: '3600s (1h)' },
+            { type: 'AAAA', purpose: 'Host IPv6 Address', value: '2001:db8:85a3::8a2e:370:7334', ttl: '3600s (1h)' },
+            { type: 'CNAME', purpose: 'Canonical Alias (www)', value: 'cyberlab.edu', ttl: '86400s (24h)' },
+            { type: 'MX', purpose: 'Mail Server Exchange', value: '10 mail.cyberlab.edu', ttl: '3600s (1h)' },
+            { type: 'TXT', purpose: 'SPF Domain Verification', value: '"v=spf1 include:_spf.cyberlab.edu ~all"', ttl: '3600s (1h)' }
+        ]
+    },
+    'google.com': {
+        ip: '142.250.190.46',
+        ipv6: '2607:f8b0:4005:805::200e',
+        tld: '.com',
+        rootServer: 'a.root-servers.net (198.41.0.4)',
+        tldServer: 'a.gtld-servers.net (192.5.6.30)',
+        authServer: 'ns1.google.com (216.239.32.10)',
+        records: [
+            { type: 'A', purpose: 'Host IPv4 Address', value: '142.250.190.46', ttl: '300s (5m)' },
+            { type: 'AAAA', purpose: 'Host IPv6 Address', value: '2607:f8b0:4005:805::200e', ttl: '300s (5m)' },
+            { type: 'MX', purpose: 'Mail Server Exchange', value: 'smtp.google.com', ttl: '3600s (1h)' },
+            { type: 'TXT', purpose: 'Domain Ownership Check', value: '"google-site-verification=abc123xyz"', ttl: '3600s (1h)' }
+        ]
+    },
+    'wikipedia.org': {
+        ip: '208.80.154.224',
+        ipv6: '2620:0:861:ed1a::1',
+        tld: '.org',
+        rootServer: 'a.root-servers.net (198.41.0.4)',
+        tldServer: 'a0.org.afilias-nst.info (199.19.56.1)',
+        authServer: 'ns0.wikimedia.org (208.80.154.238)',
+        records: [
+            { type: 'A', purpose: 'Host IPv4 Address', value: '208.80.154.224', ttl: '600s (10m)' },
+            { type: 'AAAA', purpose: 'Host IPv6 Address', value: '2620:0:861:ed1a::1', ttl: '600s (10m)' },
+            { type: 'MX', purpose: 'Mail Server Exchange', value: '10 mx1001.wikimedia.org', ttl: '3600s (1h)' },
+            { type: 'TXT', purpose: 'SPF Policy', value: '"v=spf1 include:wikimedia.org ~all"', ttl: '3600s (1h)' }
+        ]
+    },
+    'bank-secure.com': {
+        ip: '198.51.100.88',
+        ipv6: '2001:db8:bank::88',
+        tld: '.com',
+        rootServer: 'a.root-servers.net (198.41.0.4)',
+        tldServer: 'a.gtld-servers.net (192.5.6.30)',
+        authServer: 'ns1.bank-secure.com (198.51.100.2)',
+        records: [
+            { type: 'A', purpose: 'Host IPv4 Address', value: '198.51.100.88', ttl: '300s (5m)' },
+            { type: 'AAAA', purpose: 'Host IPv6 Address', value: '2001:db8:bank::88', ttl: '300s (5m)' },
+            { type: 'MX', purpose: 'High-Priority Mail Gateway', value: '5 mail.bank-secure.com', ttl: '300s (5m)' },
+            { type: 'TXT', purpose: 'Strict DMARC Policy', value: '"v=DMARC1; p=reject; sp=reject;"', ttl: '3600s (1h)' }
+        ]
+    },
+    'github.com': {
+        ip: '140.82.121.4',
+        ipv6: '2606:50c0:8000::154',
+        tld: '.com',
+        rootServer: 'a.root-servers.net (198.41.0.4)',
+        tldServer: 'a.gtld-servers.net (192.5.6.30)',
+        authServer: 'dns1.p01.nsone.net (198.51.44.1)',
+        records: [
+            { type: 'A', purpose: 'Host IPv4 Address', value: '140.82.121.4', ttl: '60s (1m)' },
+            { type: 'AAAA', purpose: 'Host IPv6 Address', value: '2606:50c0:8000::154', ttl: '60s (1m)' },
+            { type: 'MX', purpose: 'Mail Server Exchange', value: '10 aspmx.l.google.com', ttl: '3600s (1h)' },
+            { type: 'TXT', purpose: 'Domain Verification Token', value: '"github-verification=abc789"', ttl: '3600s (1h)' }
+        ]
+    }
+};
+
+let currentDNSStep = 0;
+let isAutoResolving = false;
+
+/**
+ * Load DNS Domain Preset
+ */
+function loadDNSPreset(domain) {
+    const input = document.getElementById('dns-input');
+    if (input) {
+        input.value = domain;
+        resetDNSQuery();
+    }
+}
+
+/**
+ * Reset DNS Simulator to initial idle state
+ */
+function resetDNSQuery() {
+    currentDNSStep = 0;
+    isAutoResolving = false;
+
+    // Reset node card visual classes
+    const nodes = document.querySelectorAll('.dns-node-card');
+    nodes.forEach(n => {
+        n.classList.remove('active-node', 'resolved-node');
+    });
+
+    // Reset node status labels
+    document.getElementById('status-client').textContent = 'Waiting for URL request...';
+    document.getElementById('status-resolver').textContent = 'Idle (Cache ready)';
+    document.getElementById('status-root').textContent = 'Manages Root Zone (.)';
+    document.getElementById('status-tld').textContent = 'Manages TLD Registry';
+    document.getElementById('status-auth').textContent = 'Holds Final Zone File';
+
+    // Reset badge & button
+    const badge = document.getElementById('dns-status-badge');
+    badge.className = 'card-badge badge-private';
+    badge.textContent = 'READY TO QUERY';
+
+    const stepBtn = document.getElementById('btn-dns-step');
+    stepBtn.textContent = 'Step Through Query →';
+    stepBtn.disabled = false;
+
+    // Clear terminal logs
+    const logs = document.getElementById('dns-terminal-logs');
+    logs.innerHTML = '<div class="terminal-log-line log-info">System initialized. Click "Step Through Query" or "Resolve Automatically".</div>';
+
+    // Update zone table for current input
+    const domain = (document.getElementById('dns-input').value || 'cyberlab.edu').trim().toLowerCase();
+    renderDNSZoneTable(domain);
+}
+
+/**
+ * Append formatted log line to DNS terminal trace
+ */
+function appendDNSLog(typeClass, prefix, message) {
+    const logs = document.getElementById('dns-terminal-logs');
+    const time = new Date().toLocaleTimeString();
+    const line = document.createElement('div');
+    line.className = `terminal-log-line ${typeClass}`;
+    line.innerHTML = `<span style="color: var(--text-muted);">[${time}]</span> <strong>[${prefix}]</strong> ${message}`;
+    logs.appendChild(line);
+    logs.scrollTop = logs.scrollHeight;
+}
+
+/**
+ * Render Zone File Records in the table
+ */
+function renderDNSZoneTable(domain) {
+    const zoneDomainSpan = document.getElementById('dns-zone-domain');
+    const tbody = document.getElementById('dns-records-tbody');
+    const info = DNS_DATABASE[domain] || DNS_DATABASE['cyberlab.edu'];
+
+    if (zoneDomainSpan) zoneDomainSpan.textContent = domain;
+    if (!tbody) return;
+
+    tbody.innerHTML = info.records.map(r => `
+        <tr>
+            <td><span class="card-badge badge-private">${r.type}</span></td>
+            <td>${r.purpose}</td>
+            <td style="color: var(--accent-cyan); font-weight: 600;">${r.value}</td>
+            <td>${r.ttl}</td>
+        </tr>
+    `).join('');
+
+    // Update dynamic node labels for this domain
+    const tld = domain.substring(domain.lastIndexOf('.'));
+    document.getElementById('role-tld').textContent = `${tld} Registry Server`;
+    document.getElementById('name-tld').textContent = `${tld.toUpperCase()} TLD Server`;
+    document.getElementById('role-auth').textContent = info.authServer.split(' ')[0];
+}
+
+/**
+ * Step Through the 5-Stage DNS Recursive Query Hierarchy
+ */
+function stepDNSQuery() {
+    const input = document.getElementById('dns-input');
+    const domain = (input.value || 'cyberlab.edu').trim().toLowerCase();
+    const info = DNS_DATABASE[domain] || {
+        ip: '203.0.113.99',
+        ipv6: '2001:db8:custom::1',
+        tld: '.' + (domain.split('.').pop() || 'com'),
+        rootServer: 'a.root-servers.net (198.41.0.4)',
+        tldServer: `a.${domain.split('.').pop() || 'com'}-servers.net`,
+        authServer: `ns1.${domain} (203.0.113.10)`,
+        records: [
+            { type: 'A', purpose: 'Host IPv4 Address', value: '203.0.113.99', ttl: '300s' }
+        ]
+    };
+
+    renderDNSZoneTable(domain);
+
+    const clientNode = document.getElementById('dns-node-client');
+    const resolverNode = document.getElementById('dns-node-resolver');
+    const rootNode = document.getElementById('dns-node-root');
+    const tldNode = document.getElementById('dns-node-tld');
+    const authNode = document.getElementById('dns-node-auth');
+    const badge = document.getElementById('dns-status-badge');
+    const stepBtn = document.getElementById('btn-dns-step');
+
+    currentDNSStep++;
+
+    // Clear previous active nodes
+    document.querySelectorAll('.dns-node-card').forEach(n => n.classList.remove('active-node'));
+
+    switch (currentDNSStep) {
+        case 1:
+            // STEP 1: Browser -> Local Recursive Resolver
+            badge.className = 'card-badge badge-private';
+            badge.textContent = 'STEP 1: BROWSER → RESOLVER';
+            clientNode.classList.add('active-node');
+            resolverNode.classList.add('active-node');
+
+            document.getElementById('status-client').textContent = `Looking up ${domain}...`;
+            document.getElementById('status-resolver').textContent = 'Checking local cache (Miss)...';
+
+            appendDNSLog('log-query', 'QUERY', `Client Browser queries Recursive Resolver (8.8.8.8) for <strong>${domain}</strong> [A Record] over UDP 53.`);
+            appendDNSLog('log-info', 'CACHE', `Recursive Resolver checks local RAM cache. Cache miss! Beginning iterative resolution...`);
+            stepBtn.textContent = 'Step 2: Ask Root Server (.) →';
+            break;
+
+        case 2:
+            // STEP 2: Recursive Resolver -> Root Server (.)
+            badge.className = 'card-badge badge-private';
+            badge.textContent = 'STEP 2: RESOLVER → ROOT (.)';
+            resolverNode.classList.add('active-node');
+            rootNode.classList.add('active-node');
+
+            document.getElementById('status-root').textContent = `Directs to ${info.tld} TLD`;
+            document.getElementById('status-resolver').textContent = `Queried Root Server`;
+
+            appendDNSLog('log-query', 'QUERY', `Resolver queries Root Nameserver (a.root-servers.net): "Where is ${domain}?"`);
+            appendDNSLog('log-referral', 'REFERRAL', `Root Server replies: "I don't know ${domain}, but here is the referral to the <strong>${info.tld} TLD Nameserver</strong> (${info.tldServer})."`);
+            stepBtn.textContent = 'Step 3: Ask TLD Server →';
+            break;
+
+        case 3:
+            // STEP 3: Recursive Resolver -> TLD Server
+            badge.className = 'card-badge badge-private';
+            badge.textContent = `STEP 3: RESOLVER → ${info.tld.toUpperCase()} TLD`;
+            resolverNode.classList.add('active-node');
+            tldNode.classList.add('active-node');
+
+            document.getElementById('status-tld').textContent = `Directs to ${info.authServer.split(' ')[0]}`;
+            document.getElementById('status-resolver').textContent = `Queried TLD Server`;
+
+            appendDNSLog('log-query', 'QUERY', `Resolver queries ${info.tld} TLD Server: "Who manages authoritative records for ${domain}?"`);
+            appendDNSLog('log-referral', 'REFERRAL', `${info.tld} TLD Server replies: "Referral to Authoritative Nameserver <strong>${info.authServer}</strong>."`);
+            stepBtn.textContent = 'Step 4: Query Authoritative Server →';
+            break;
+
+        case 4:
+            // STEP 4: Recursive Resolver -> Authoritative Server
+            badge.className = 'card-badge badge-secure';
+            badge.textContent = 'STEP 4: AUTHORITATIVE ANSWER';
+            resolverNode.classList.add('active-node');
+            authNode.classList.add('active-node');
+
+            document.getElementById('status-auth').textContent = `Returned A Record: ${info.ip}`;
+            document.getElementById('status-resolver').textContent = `Got A Record: ${info.ip}`;
+
+            appendDNSLog('log-query', 'QUERY', `Resolver queries Authoritative Server (${info.authServer.split(' ')[0]}): "Give me the definitive A record for ${domain}."`);
+            appendDNSLog('log-answer', 'ANSWER', `Authoritative Server answers: <strong>${domain} IN A ${info.ip}</strong> (TTL: 3600 seconds).`);
+            stepBtn.textContent = 'Step 5: Deliver to Client →';
+            break;
+
+        case 5:
+            // STEP 5: Delivery & Caching to Client
+            badge.className = 'card-badge badge-public';
+            badge.textContent = `RESOLVED: ${info.ip}`;
+            clientNode.classList.add('resolved-node');
+            resolverNode.classList.add('resolved-node');
+            authNode.classList.add('resolved-node');
+
+            document.getElementById('status-client').textContent = `Connected to ${info.ip}`;
+            document.getElementById('status-resolver').textContent = `Cached ${domain} -> ${info.ip}`;
+
+            appendDNSLog('log-answer', 'COMPLETE', `Recursive Resolver caches record in RAM and delivers <strong>${info.ip}</strong> to Client.`);
+            appendDNSLog('log-info', 'CONNECT', `Client browser can now establish a TCP 3-way handshake to <strong>${info.ip}:443</strong>! Resolution completed.`);
+
+            stepBtn.textContent = '✓ Resolution Finished (Click Reset)';
+            stepBtn.disabled = true;
+            isAutoResolving = false;
+            break;
+    }
+}
+
+/**
+ * Automatically advance through all DNS steps with smooth timing
+ */
+function autoResolveDNS() {
+    if (currentDNSStep >= 5) {
+        resetDNSQuery();
+    }
+    isAutoResolving = true;
+
+    function nextStep() {
+        if (!isAutoResolving || currentDNSStep >= 5) return;
+        stepDNSQuery();
+        if (currentDNSStep < 5) {
+            setTimeout(nextStep, 1100);
+        }
+    }
+
+    nextStep();
+}
+
 // Auto-run analysis for default preset when page loads
 document.addEventListener('DOMContentLoaded', () => {
     analyzeIP();
     inspectPort();
+    renderDNSZoneTable('cyberlab.edu');
 });
+
 
