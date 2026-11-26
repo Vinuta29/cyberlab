@@ -658,11 +658,432 @@ function autoResolveDNS() {
     nextStep();
 }
 
+// ==========================================================================
+// TOPIC 3: HTTP REQUEST & RESPONSE INSPECTOR
+// ==========================================================================
+
+// Method metadata
+const HTTP_METHODS = {
+    GET:    { safe: true,  idempotent: true,  body: false, desc: 'Retrieves a resource. Safe and idempotent — repeated calls produce no side effects on the server. No request body.' },
+    POST:   { safe: false, idempotent: false, body: true,  desc: 'Submits data to create a new resource. Not idempotent — sending the same POST twice creates two records.' },
+    PUT:    { safe: false, idempotent: true,  body: true,  desc: 'Replaces an existing resource entirely. Idempotent — the second identical PUT has no additional effect.' },
+    DELETE: { safe: false, idempotent: true,  body: false, desc: 'Removes a resource. Idempotent — deleting the same resource twice results in the same final state (gone).' },
+    HEAD:   { safe: true,  idempotent: true,  body: false, desc: 'Identical to GET but the server returns headers only, with no response body. Used to check if a resource exists or its size.' }
+};
+
+// Status code definitions
+const HTTP_STATUS_CODES = {
+    200: { text: 'OK',                   cls: 'http-status-200', cat: '2xx SUCCESS',   body: '{\n  "moduleId": "networking",\n  "completed": false,\n  "attemptsCount": 2,\n  "bestScore": 4\n}', desc: 'The request was fully successful. The response body contains the requested data.' },
+    201: { text: 'Created',              cls: 'http-status-200', cat: '2xx SUCCESS',   body: '{\n  "moduleId": "networking",\n  "score": 4,\n  "totalQuestions": 4,\n  "percentage": 100\n}', desc: 'A new resource was created as a result of the request (e.g. a quiz attempt row inserted in the database). Used with POST.' },
+    301: { text: 'Moved Permanently',   cls: 'http-status-3xx', cat: '3xx REDIRECT',  body: '', desc: 'The resource has permanently moved to a new URL. Browsers and search engines should update their bookmarks. The Location header gives the new URL.' },
+    400: { text: 'Bad Request',         cls: 'http-status-4xx', cat: '4xx CLIENT ERROR', body: '{\n  "error": "Invalid submission: answers must be an array"\n}', desc: 'The server could not parse the request because the client sent malformed or invalid data. Fix the request before retrying.' },
+    401: { text: 'Unauthorized',        cls: 'http-status-4xx', cat: '4xx CLIENT ERROR', body: '{\n  "error": "Authentication required"\n}', desc: 'The client must authenticate first (login) before the server will process the request.' },
+    403: { text: 'Forbidden',           cls: 'http-status-4xx', cat: '4xx CLIENT ERROR', body: '{\n  "error": "You do not have permission to access this resource"\n}', desc: 'The server recognized the client but refuses access. Authentication would not help — the user is logged in but lacks permission.' },
+    404: { text: 'Not Found',           cls: 'http-status-4xx', cat: '4xx CLIENT ERROR', body: '{\n  "error": "Invalid module ID"\n}', desc: 'The requested resource does not exist on this server. Check the URL for typos.' },
+    500: { text: 'Internal Server Error', cls: 'http-status-5xx', cat: '5xx SERVER ERROR', body: '{\n  "error": "Internal server error"\n}', desc: 'An unexpected condition occurred on the server. This is a backend bug — the client request was likely fine.' }
+};
+
+let currentHTTPMethod = 'GET';
+
+function setHTTPMethod(method) {
+    currentHTTPMethod = method;
+    buildHTTPRequest();
+}
+
+function buildHTTPRequest() {
+    const path = document.getElementById('http-url-input').value.trim() || '/api/health';
+    const info = HTTP_METHODS[currentHTTPMethod] || HTTP_METHODS.GET;
+    const badge = document.getElementById('http-method-badge');
+    const startLine = document.getElementById('req-start-line');
+    const headersBlock = document.getElementById('req-headers-block');
+    const bodySection = document.getElementById('req-body-section');
+    const bodyBlock = document.getElementById('req-body-block');
+    const explanation = document.getElementById('http-method-explanation');
+
+    // Badge
+    const isSafe = info.safe;
+    badge.className = `card-badge ${isSafe ? 'badge-secure' : 'badge-insecure'}`;
+    badge.textContent = `${currentHTTPMethod} — ${isSafe ? 'SAFE' : 'MODIFYING'}`;
+
+    // Start line
+    startLine.innerHTML = `<span class="http-method-text">${currentHTTPMethod}</span> ${path} <span class="http-version">HTTP/1.1</span>`;
+
+    // Headers
+    const headers = [
+        { k: 'Host',            v: 'localhost:3000' },
+        { k: 'User-Agent',      v: 'Mozilla/5.0 (CYBERLAB Browser 1.0)' },
+        { k: 'Accept',          v: 'application/json' },
+        { k: 'Accept-Language', v: 'en-US,en;q=0.9' },
+        { k: 'Connection',      v: 'keep-alive' }
+    ];
+
+    if (info.body) {
+        headers.push({ k: 'Content-Type',   v: 'application/json' });
+        headers.push({ k: 'Content-Length', v: '47' });
+    }
+
+    headersBlock.innerHTML = headers.map(h =>
+        `<div class="packet-header-line"><span class="hk">${h.k}:</span> <span class="hv">${h.v}</span></div>`
+    ).join('');
+
+    // Body
+    if (info.body) {
+        bodySection.style.display = 'block';
+        bodyBlock.textContent = '{\n  "answers": [\n    { "questionId": "net-q1", "selectedIndex": 1 }\n  ]\n}';
+    } else {
+        bodySection.style.display = 'none';
+    }
+
+    // Explanation
+    explanation.innerHTML = `
+        <strong>HTTP ${currentHTTPMethod}:</strong> ${info.desc}
+        <br><strong>Safe:</strong> ${info.safe ? 'Yes (read-only, no server state change)' : 'No (modifies server state)'}
+        &nbsp;&nbsp;<strong>Idempotent:</strong> ${info.idempotent ? 'Yes (repeating is harmless)' : 'No (repeating creates duplicates)'}
+    `;
+
+    // Also refresh response to match current path context
+    showHTTPStatus(200);
+}
+
+function showHTTPStatus(code) {
+    const info = HTTP_STATUS_CODES[code];
+    if (!info) return;
+
+    const badge = document.getElementById('http-status-badge');
+    const statusLine = document.getElementById('res-status-line');
+    const headersBlock = document.getElementById('res-headers-block');
+    const bodyBlock = document.getElementById('res-body-block');
+    const explanation = document.getElementById('http-status-explanation');
+
+    // Badge
+    badge.className = `card-badge ${code < 300 ? 'badge-secure' : code < 400 ? 'badge-loopback' : 'badge-invalid'}`;
+    badge.textContent = info.cat;
+
+    // Status line
+    statusLine.innerHTML = `<span class="http-version">HTTP/1.1</span> <span class="${info.cls}">${code} ${info.text}</span>`;
+
+    // Response headers
+    const now = new Date().toUTCString();
+    const resHeaders = [
+        { k: 'Date',           v: now },
+        { k: 'Content-Type',   v: 'application/json; charset=utf-8' },
+        { k: 'Content-Length', v: info.body ? String(info.body.length) : '0' },
+        { k: 'X-Powered-By',   v: 'Express (CYBERLAB Backend)' },
+        { k: 'Connection',     v: 'keep-alive' }
+    ];
+    if (code === 301) {
+        resHeaders.push({ k: 'Location', v: 'https://localhost:3000/api/progress/networking' });
+    }
+
+    headersBlock.innerHTML = resHeaders.map(h =>
+        `<div class="packet-header-line"><span class="hk">${h.k}:</span> <span class="hv">${h.v}</span></div>`
+    ).join('');
+
+    // Response body
+    bodyBlock.textContent = info.body || '(Empty response body)';
+
+    // Explanation
+    explanation.innerHTML = `<strong>HTTP ${code} ${info.text}:</strong> ${info.desc}`;
+}
+
+// ==========================================================================
+// TOPIC 4: TCP THREE-WAY HANDSHAKE SIMULATOR
+// ==========================================================================
+
+const TCP_PRESETS = {
+    web: {
+        clientSocket: '192.168.1.100:54321',
+        serverSocket: '93.184.216.34:443',
+        serverName: 'Web Server (HTTPS)',
+        seqC: 1000,
+        seqS: 4000
+    },
+    ssh: {
+        clientSocket: '192.168.1.100:52849',
+        serverSocket: '10.0.0.5:22',
+        serverName: 'SSH Server',
+        seqC: 2500,
+        seqS: 8800
+    },
+    api: {
+        clientSocket: '127.0.0.1:50123',
+        serverSocket: '127.0.0.1:3000',
+        serverName: 'CYBERLAB API Server',
+        seqC: 500,
+        seqS: 1200
+    }
+};
+
+let tcpStep = 0;
+let tcpPreset = TCP_PRESETS.web;
+let tcpAutoTimer = null;
+
+function loadTCPPreset(key) {
+    tcpPreset = TCP_PRESETS[key] || TCP_PRESETS.web;
+    document.getElementById('tcp-client-ip').textContent = tcpPreset.clientSocket;
+    document.getElementById('tcp-server-ip').textContent = tcpPreset.serverSocket;
+    document.getElementById('tcp-server-name').textContent = tcpPreset.serverName;
+    resetTCPHandshake();
+}
+
+function resetTCPHandshake() {
+    tcpStep = 0;
+    if (tcpAutoTimer) clearTimeout(tcpAutoTimer);
+
+    // Reset host boxes
+    document.getElementById('tcp-client-box').className = 'tcp-host-box';
+    document.getElementById('tcp-server-box').className = 'tcp-host-box';
+
+    // Reset state pills
+    const clientPill = document.getElementById('tcp-client-state');
+    const serverPill = document.getElementById('tcp-server-state');
+    clientPill.className = 'tcp-state-pill';
+    clientPill.textContent = 'CLOSED';
+    serverPill.className = 'tcp-state-pill';
+    serverPill.textContent = 'LISTEN';
+
+    // Reset step nodes
+    ['tcp-step-1','tcp-step-2','tcp-step-3'].forEach(id => {
+        document.getElementById(id).className = 'tcp-step-node';
+    });
+    ['tcp-conn-1','tcp-conn-2'].forEach(id => {
+        document.getElementById(id).className = 'tcp-step-connector';
+    });
+
+    // Reset packet bubbles
+    ['tcp-pkt-1','tcp-pkt-2','tcp-pkt-3'].forEach(id => {
+        const el = document.getElementById(id);
+        el.style.display = 'none';
+        el.className = 'tcp-packet-bubble';
+    });
+
+    // Reset badge and button
+    const badge = document.getElementById('tcp-state-badge');
+    badge.className = 'card-badge badge-private';
+    badge.textContent = 'CLOSED';
+
+    const btn = document.getElementById('btn-tcp-step');
+    btn.textContent = 'Start Handshake (SYN) →';
+    btn.disabled = false;
+
+    // Reset breakdown
+    document.getElementById('tcp-breakdown-content').innerHTML =
+        '<span style="color: var(--text-muted);">Click "Start Handshake" to inspect the first TCP segment.</span>';
+
+    // Clear log
+    document.getElementById('tcp-log').innerHTML = '';
+
+    // Reset IPs from preset
+    document.getElementById('tcp-client-ip').textContent = tcpPreset.clientSocket;
+    document.getElementById('tcp-server-ip').textContent = tcpPreset.serverSocket;
+    document.getElementById('tcp-server-name').textContent = tcpPreset.serverName;
+}
+
+function appendTCPLog(text, cls = 'log-info') {
+    const log = document.getElementById('tcp-log');
+    const t = new Date().toLocaleTimeString();
+    const line = document.createElement('div');
+    line.className = `terminal-log-line ${cls}`;
+    line.innerHTML = `<span style="color:var(--text-muted);">[${t}]</span> ${text}`;
+    log.appendChild(line);
+    log.scrollTop = log.scrollHeight;
+}
+
+function animateTCPPacket(bubbleId, cssClass, label, fromRight = false) {
+    const bubble = document.getElementById(bubbleId);
+    bubble.className = `tcp-packet-bubble ${cssClass}`;
+    bubble.textContent = label;
+    bubble.style.display = 'block';
+    bubble.style.left = fromRight ? '85%' : '5%';
+    setTimeout(() => {
+        bubble.style.left = fromRight ? '5%' : '85%';
+    }, 50);
+}
+
+function stepTCPHandshake() {
+    tcpStep++;
+    const badge = document.getElementById('tcp-state-badge');
+    const clientPill = document.getElementById('tcp-client-state');
+    const serverPill = document.getElementById('tcp-server-state');
+    const btn = document.getElementById('btn-tcp-step');
+    const clientBox = document.getElementById('tcp-client-box');
+    const serverBox = document.getElementById('tcp-server-box');
+    const breakdown = document.getElementById('tcp-breakdown-content');
+    const { seqC, seqS } = tcpPreset;
+
+    if (tcpStep === 1) {
+        // ---- SYN ----
+        clientBox.classList.add('tcp-active');
+        clientPill.className = 'tcp-state-pill state-syn';
+        clientPill.textContent = 'SYN_SENT';
+
+        document.getElementById('tcp-step-1').className = 'tcp-step-node step-active';
+        badge.className = 'card-badge badge-loopback';
+        badge.textContent = 'SYN SENT';
+
+        animateTCPPacket('tcp-pkt-1', 'tcp-bubble-syn', 'SYN');
+
+        breakdown.innerHTML = `
+            <div class="breakdown-row"><span class="breakdown-field">SYN</span><span class="breakdown-eq">=</span><span class="breakdown-val">1</span><span class="breakdown-note">(Synchronize flag set — requesting connection)</span></div>
+            <div class="breakdown-row"><span class="breakdown-field">SEQ</span><span class="breakdown-eq">=</span><span class="breakdown-val">${seqC}</span><span class="breakdown-note">(Client's randomly chosen Initial Sequence Number)</span></div>
+            <div class="breakdown-row"><span class="breakdown-field">ACK</span><span class="breakdown-eq">=</span><span class="breakdown-val">0</span><span class="breakdown-note">(No acknowledgement yet — first packet)</span></div>
+            <div class="breakdown-row"><span class="breakdown-field">SOURCE</span><span class="breakdown-eq">=</span><span class="breakdown-val">${tcpPreset.clientSocket}</span></div>
+            <div class="breakdown-row"><span class="breakdown-field">DEST</span><span class="breakdown-eq">=</span><span class="breakdown-val">${tcpPreset.serverSocket}</span></div>
+        `;
+
+        appendTCPLog(`<strong>[CLIENT → SERVER]</strong> SYN segment sent. Seq=${seqC}. "Hello Server, I want to connect!"`, 'log-query');
+        btn.textContent = 'Step 2: Server Replies (SYN-ACK) →';
+
+    } else if (tcpStep === 2) {
+        // ---- SYN-ACK ----
+        serverBox.classList.add('tcp-active');
+        serverPill.className = 'tcp-state-pill state-syn';
+        serverPill.textContent = 'SYN_RCVD';
+
+        document.getElementById('tcp-step-2').className = 'tcp-step-node step-active';
+        document.getElementById('tcp-step-1').className = 'tcp-step-node step-done';
+        document.getElementById('tcp-conn-1').className = 'tcp-step-connector conn-done';
+        badge.className = 'card-badge badge-private';
+        badge.textContent = 'SYN-ACK SENT';
+
+        animateTCPPacket('tcp-pkt-2', 'tcp-bubble-synack', 'SYN-ACK', true);
+
+        breakdown.innerHTML = `
+            <div class="breakdown-row"><span class="breakdown-field">SYN</span><span class="breakdown-eq">=</span><span class="breakdown-val">1</span><span class="breakdown-note">(Server also sets its own SYN to agree)</span></div>
+            <div class="breakdown-row"><span class="breakdown-field">ACK</span><span class="breakdown-eq">=</span><span class="breakdown-val">1</span><span class="breakdown-note">(Server acknowledges the client's SYN)</span></div>
+            <div class="breakdown-row"><span class="breakdown-field">SEQ</span><span class="breakdown-eq">=</span><span class="breakdown-val">${seqS}</span><span class="breakdown-note">(Server's own randomly chosen ISN)</span></div>
+            <div class="breakdown-row"><span class="breakdown-field">ACK_NUM</span><span class="breakdown-eq">=</span><span class="breakdown-val">${seqC + 1}</span><span class="breakdown-note">(Client's SEQ + 1 means: "I received up to byte ${seqC}, send ${seqC + 1} next")</span></div>
+            <div class="breakdown-row"><span class="breakdown-field">SOURCE</span><span class="breakdown-eq">=</span><span class="breakdown-val">${tcpPreset.serverSocket}</span></div>
+        `;
+
+        appendTCPLog(`<strong>[SERVER → CLIENT]</strong> SYN-ACK sent. Seq=${seqS}, Ack=${seqC + 1}. "Hello Client! I'm ready. Got your SYN."`, 'log-referral');
+        btn.textContent = 'Step 3: Client Confirms (ACK) →';
+
+    } else if (tcpStep === 3) {
+        // ---- ACK ----
+        clientBox.classList.remove('tcp-active');
+        clientBox.classList.add('tcp-established');
+        serverBox.classList.remove('tcp-active');
+        serverBox.classList.add('tcp-established');
+
+        clientPill.className = 'tcp-state-pill state-established';
+        clientPill.textContent = 'ESTABLISHED';
+        serverPill.className = 'tcp-state-pill state-established';
+        serverPill.textContent = 'ESTABLISHED';
+
+        document.getElementById('tcp-step-3').className = 'tcp-step-node step-active';
+        document.getElementById('tcp-step-2').className = 'tcp-step-node step-done';
+        document.getElementById('tcp-conn-2').className = 'tcp-step-connector conn-done';
+        badge.className = 'card-badge badge-secure';
+        badge.textContent = 'ESTABLISHED ✓';
+
+        animateTCPPacket('tcp-pkt-3', 'tcp-bubble-ack', 'ACK');
+
+        breakdown.innerHTML = `
+            <div class="breakdown-row"><span class="breakdown-field">SYN</span><span class="breakdown-eq">=</span><span class="breakdown-val">0</span><span class="breakdown-note">(No new SYN — connection already agreed)</span></div>
+            <div class="breakdown-row"><span class="breakdown-field">ACK</span><span class="breakdown-eq">=</span><span class="breakdown-val">1</span><span class="breakdown-note">(Acknowledging the Server's SYN-ACK)</span></div>
+            <div class="breakdown-row"><span class="breakdown-field">SEQ</span><span class="breakdown-eq">=</span><span class="breakdown-val">${seqC + 1}</span><span class="breakdown-note">(Incremented — client ready to send data from here)</span></div>
+            <div class="breakdown-row"><span class="breakdown-field">ACK_NUM</span><span class="breakdown-eq">=</span><span class="breakdown-val">${seqS + 1}</span><span class="breakdown-note">("I received up to byte ${seqS} from server, send ${seqS + 1} next")</span></div>
+            <div class="breakdown-row" style="margin-top: 0.5rem;"><span class="breakdown-val" style="font-size: 0.95rem;">✓ Connection ESTABLISHED — both hosts ready to exchange application data!</span></div>
+        `;
+
+        appendTCPLog(`<strong>[CLIENT → SERVER]</strong> Final ACK sent. Ack=${seqS + 1}.`, 'log-answer');
+        appendTCPLog(`<strong>[ESTABLISHED]</strong> Full-duplex TCP connection active. HTTP/HTTPS data can now flow.`, 'log-answer');
+
+        document.getElementById('tcp-step-3').className = 'tcp-step-node step-done';
+        btn.textContent = '✓ Handshake Complete (Click Reset)';
+        btn.disabled = true;
+    }
+}
+
+function autoTCPHandshake() {
+    resetTCPHandshake();
+    function next() {
+        if (tcpStep >= 3) return;
+        stepTCPHandshake();
+        if (tcpStep < 3) {
+            tcpAutoTimer = setTimeout(next, 1000);
+        }
+    }
+    setTimeout(next, 300);
+}
+
+// ==========================================================================
+// TOPIC 5: TCP vs UDP PACKET LOSS SIMULATOR
+// ==========================================================================
+
+function simulateTCPLoss() {
+    const track = document.getElementById('tcp-loss-track');
+    const result = document.getElementById('tcp-loss-result');
+    track.innerHTML = '';
+    result.textContent = 'Transmitting...';
+
+    const droppedPackets = new Set([3, 6, 8]); // packets that "get lost"
+    let i = 1;
+
+    const addPacket = () => {
+        if (i > 10) {
+            // TCP retransmits the dropped ones
+            setTimeout(() => {
+                droppedPackets.forEach(n => {
+                    const retx = document.createElement('div');
+                    retx.className = 'loss-pkt pkt-retx';
+                    retx.textContent = `${n}R`;
+                    retx.title = `Packet ${n} retransmitted by TCP`;
+                    track.appendChild(retx);
+                });
+                result.textContent = `✓ All 10 packets delivered (${droppedPackets.size} required retransmission). TCP guarantees reliability.`;
+            }, 400);
+            return;
+        }
+
+        const pkt = document.createElement('div');
+        pkt.className = `loss-pkt ${droppedPackets.has(i) ? 'pkt-lost' : 'pkt-ok'}`;
+        pkt.textContent = droppedPackets.has(i) ? `✕` : `${i}`;
+        pkt.title = droppedPackets.has(i) ? `Packet ${i} dropped by router` : `Packet ${i} delivered`;
+        track.appendChild(pkt);
+        i++;
+        setTimeout(addPacket, 150);
+    };
+
+    addPacket();
+}
+
+function simulateUDPLoss() {
+    const track = document.getElementById('udp-loss-track');
+    const result = document.getElementById('udp-result');
+    track.innerHTML = '';
+    result.textContent = 'Transmitting...';
+
+    const droppedPackets = new Set([3, 6, 8]);
+    let i = 1;
+
+    const addPacket = () => {
+        if (i > 10) {
+            result.textContent = `⚠ ${10 - droppedPackets.size}/10 packets received. Packets ${[...droppedPackets].join(', ')} lost and gone forever — UDP does NOT retransmit.`;
+            return;
+        }
+
+        const pkt = document.createElement('div');
+        pkt.className = `loss-pkt ${droppedPackets.has(i) ? 'pkt-lost' : 'pkt-ok'}`;
+        pkt.textContent = droppedPackets.has(i) ? `✕` : `${i}`;
+        pkt.title = droppedPackets.has(i) ? `Packet ${i} dropped — lost forever` : `Packet ${i} delivered`;
+        track.appendChild(pkt);
+        i++;
+        setTimeout(addPacket, 150);
+    };
+
+    addPacket();
+}
+
 // Auto-run analysis for default preset when page loads
 document.addEventListener('DOMContentLoaded', () => {
     analyzeIP();
     inspectPort();
     renderDNSZoneTable('cyberlab.edu');
+    buildHTTPRequest();
+    showHTTPStatus(200);
+    loadTCPPreset('web');
 });
 
 

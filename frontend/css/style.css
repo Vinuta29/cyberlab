@@ -712,3 +712,386 @@ body {
 }
 
 
+
+/* --- HTTP Inspector Styles --- */
+.http-packet {
+    background-color: #050811;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    padding: 1.25rem;
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    margin-top: 1.25rem;
+    overflow-x: auto;
+}
+
+.http-response-packet {
+    border-color: rgba(16, 185, 129, 0.25);
+}
+
+.packet-label {
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    color: var(--accent-cyan);
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.packet-section {
+    margin-bottom: 0.9rem;
+}
+
+.packet-section-label {
+    display: block;
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 0.4rem;
+}
+
+.packet-line {
+    padding: 0.4rem 0.75rem;
+    background: rgba(6, 182, 212, 0.05);
+    border-left: 2px solid var(--accent-cyan);
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    white-space: pre-wrap;
+    word-break: break-all;
+}
+
+.packet-headers {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding: 0.5rem 0.75rem;
+    border-left: 2px solid var(--border-highlight);
+}
+
+.packet-header-line {
+    color: var(--text-secondary);
+}
+
+.packet-header-line span.hk {
+    color: var(--accent-amber);
+}
+
+.packet-header-line span.hv {
+    color: var(--text-primary);
+}
+
+.packet-body {
+    background: rgba(16, 185, 129, 0.05);
+    border-left: 2px solid var(--accent-green);
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    padding: 0.5rem 0.75rem;
+    color: var(--accent-green);
+    white-space: pre;
+    overflow-x: auto;
+}
+
+.http-method-text {
+    color: var(--accent-cyan);
+    font-weight: 700;
+}
+
+.http-version {
+    color: var(--text-muted);
+}
+
+.http-status-200 { color: var(--accent-green); font-weight: 700; }
+.http-status-3xx { color: var(--accent-amber); font-weight: 700; }
+.http-status-4xx { color: var(--accent-red); font-weight: 700; }
+.http-status-5xx { color: #f43f5e; font-weight: 700; }
+
+/* --- TCP Handshake Simulator Styles --- */
+.tcp-hosts-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.75rem;
+    flex-wrap: wrap;
+}
+
+.tcp-host-box {
+    background-color: var(--bg-input);
+    border: 2px solid var(--border-color);
+    border-radius: var(--radius-md);
+    padding: 1.25rem;
+    text-align: center;
+    min-width: 165px;
+    flex: 1;
+    transition: border-color 0.3s, box-shadow 0.3s;
+}
+
+.tcp-host-box.tcp-active {
+    border-color: var(--accent-cyan);
+    box-shadow: 0 0 18px rgba(6, 182, 212, 0.3);
+}
+
+.tcp-host-box.tcp-established {
+    border-color: var(--accent-green);
+    box-shadow: 0 0 18px rgba(16, 185, 129, 0.3);
+}
+
+.tcp-host-icon { font-size: 2rem; margin-bottom: 0.4rem; }
+.tcp-host-name { font-weight: 700; color: var(--text-primary); font-size: 0.95rem; }
+.tcp-host-ip { font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-muted); margin: 0.25rem 0; }
+
+.tcp-state-pill {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 0.2rem 0.6rem;
+    border-radius: 9999px;
+    background: rgba(100, 116, 139, 0.2);
+    border: 1px solid var(--border-highlight);
+    color: var(--text-muted);
+    margin-top: 0.5rem;
+    transition: all 0.3s;
+}
+
+.tcp-state-pill.state-syn { background: rgba(245, 158, 11, 0.15); border-color: var(--accent-amber); color: var(--accent-amber); }
+.tcp-state-pill.state-established { background: rgba(16, 185, 129, 0.15); border-color: var(--accent-green); color: var(--accent-green); }
+
+.tcp-channel {
+    flex: 2;
+    min-width: 100px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.tcp-packet-track {
+    width: 100%;
+    position: relative;
+    height: 50px;
+    display: flex;
+    align-items: center;
+}
+
+.tcp-packet-line {
+    width: 100%;
+    height: 2px;
+    background: var(--border-highlight);
+}
+
+.tcp-packet-bubble {
+    position: absolute;
+    left: 0;
+    padding: 0.2rem 0.5rem;
+    border-radius: 9999px;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    font-weight: 700;
+    white-space: nowrap;
+    transition: left 0.6s ease;
+}
+
+.tcp-bubble-syn   { background: rgba(245, 158, 11, 0.2); border: 1px solid var(--accent-amber); color: var(--accent-amber); }
+.tcp-bubble-synack { background: rgba(59, 130, 246, 0.2); border: 1px solid var(--accent-blue); color: var(--accent-blue); }
+.tcp-bubble-ack   { background: rgba(16, 185, 129, 0.2); border: 1px solid var(--accent-green); color: var(--accent-green); }
+
+/* TCP Step Progress Track */
+.tcp-progress-track {
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 0;
+    margin: 0.5rem 0 1.5rem 0;
+}
+
+.tcp-step-node {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 90px;
+    opacity: 0.4;
+    transition: opacity 0.3s;
+}
+
+.tcp-step-node.step-active { opacity: 1; }
+
+.tcp-step-circle {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 2px solid var(--border-highlight);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    color: var(--text-muted);
+    background: var(--bg-input);
+    transition: all 0.3s;
+}
+
+.tcp-step-node.step-active .tcp-step-circle {
+    border-color: var(--accent-cyan);
+    color: var(--accent-cyan);
+    box-shadow: 0 0 12px rgba(6, 182, 212, 0.4);
+}
+
+.tcp-step-node.step-done .tcp-step-circle {
+    background: var(--accent-green);
+    border-color: var(--accent-green);
+    color: white;
+}
+
+.tcp-step-node.step-done { opacity: 1; }
+
+.tcp-step-title { font-weight: 700; font-size: 0.85rem; margin-top: 0.4rem; color: var(--text-secondary); }
+.tcp-step-desc  { font-size: 0.72rem; color: var(--text-muted); text-align: center; line-height: 1.4; margin-top: 0.2rem; }
+
+.tcp-step-connector {
+    flex: 1;
+    height: 2px;
+    background: var(--border-highlight);
+    margin-top: 17px;
+    transition: background 0.3s;
+}
+
+.tcp-step-connector.conn-done { background: var(--accent-green); }
+
+.tcp-packet-breakdown {
+    background-color: var(--bg-input);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-sm);
+    padding: 1rem 1.25rem;
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+}
+
+.breakdown-title {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 0.6rem;
+}
+
+.breakdown-row {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 0.4rem;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.breakdown-field {
+    background: rgba(6, 182, 212, 0.08);
+    border: 1px solid rgba(6, 182, 212, 0.2);
+    border-radius: var(--radius-sm);
+    padding: 0.2rem 0.5rem;
+    font-size: 0.75rem;
+    color: var(--accent-cyan);
+}
+
+.breakdown-eq   { color: var(--text-muted); }
+.breakdown-val  { color: var(--accent-green); font-weight: 600; }
+.breakdown-note { color: var(--text-secondary); font-size: 0.75rem; }
+
+/* --- TCP vs UDP Comparison Styles --- */
+.protocol-compare-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+}
+
+.protocol-card {
+    border-radius: var(--radius-md);
+    padding: 1.5rem;
+    border: 2px solid var(--border-color);
+    background-color: var(--bg-input);
+}
+
+.tcp-card { border-color: rgba(6, 182, 212, 0.3); }
+.udp-card { border-color: rgba(245, 158, 11, 0.3); }
+
+.protocol-title { font-size: 1.5rem; font-weight: 800; margin-bottom: 0.25rem; }
+.tcp-card .protocol-title { color: var(--accent-cyan); }
+.udp-card .protocol-title { color: var(--accent-amber); }
+
+.protocol-subtitle { font-size: 0.8rem; color: var(--text-muted); margin-bottom: 1.25rem; }
+
+.protocol-feature-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    margin-bottom: 1.25rem;
+    font-size: 0.9rem;
+}
+
+.feature-yes { color: var(--accent-green); }
+.feature-no  { color: var(--accent-red); }
+
+.protocol-use-cases { border-top: 1px solid var(--border-color); padding-top: 1rem; }
+.use-case-label { font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 0.5rem; }
+.use-case-chips { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.use-case-chip {
+    font-size: 0.75rem;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--border-highlight);
+    border-radius: 9999px;
+    padding: 0.2rem 0.6rem;
+    color: var(--text-secondary);
+    font-family: var(--font-mono);
+}
+
+/* Packet Loss Simulator */
+.packet-loss-simulator {
+    background-color: var(--bg-input);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    padding: 1.5rem;
+}
+
+.loss-compare-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1.5rem;
+}
+
+.loss-panel {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-sm);
+    padding: 1.25rem;
+}
+
+.loss-title { font-size: 0.95rem; font-weight: 700; margin-bottom: 1rem; }
+.tcp-title  { color: var(--accent-cyan); }
+.udp-title  { color: var(--accent-amber); }
+
+.loss-track {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    min-height: 44px;
+    margin-bottom: 0.75rem;
+}
+
+.loss-pkt {
+    width: 32px;
+    height: 32px;
+    border-radius: var(--radius-sm);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 700;
+    transition: all 0.3s;
+}
+
+.pkt-ok   { background: rgba(16, 185, 129, 0.2); border: 1px solid var(--accent-green); color: var(--accent-green); }
+.pkt-lost { background: rgba(239, 68, 68, 0.15); border: 1px solid var(--accent-red); color: var(--accent-red); text-decoration: line-through; }
+.pkt-retx { background: rgba(6, 182, 212, 0.15); border: 1px solid var(--accent-cyan); color: var(--accent-cyan); }
+
+.loss-result { font-size: 0.85rem; color: var(--text-secondary); min-height: 1.2rem; }
