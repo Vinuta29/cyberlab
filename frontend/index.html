@@ -1,15 +1,22 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>CYBERLAB — Interactive Cybersecurity Workbench</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
     <link rel="stylesheet" href="css/style.css">
+feature/web-security
+    <link rel="stylesheet" href="crypto-demo.css">
     <link rel="stylesheet" href="css/web-security.css">
+main
 </head>
+
 <body>
 
     <!-- Header & Navigation -->
@@ -17,9 +24,10 @@
         <div class="header-container">
             <button type="button" class="brand" onclick="navigateTo('dashboard')" aria-label="CYBERLAB Dashboard Home">
                 <span class="brand-icon" aria-hidden="true">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
-                        <path d="M9 12l2 2 4-4"/>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                        <path d="M9 12l2 2 4-4" />
                     </svg>
                 </span>
                 <span class="brand-text-group">
@@ -28,19 +36,25 @@
                 </span>
             </button>
 
-            <button type="button" class="mobile-nav-toggle" id="mobile-nav-toggle" onclick="toggleMobileNav()" aria-expanded="false" aria-controls="primary-nav" aria-label="Toggle navigation menu">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <line x1="3" y1="6" x2="21" y2="6"/>
-                    <line x1="3" y1="12" x2="21" y2="12"/>
-                    <line x1="3" y1="18" x2="21" y2="18"/>
+            <button type="button" class="mobile-nav-toggle" id="mobile-nav-toggle" onclick="toggleMobileNav()"
+                aria-expanded="false" aria-controls="primary-nav" aria-label="Toggle navigation menu">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <line x1="3" y1="6" x2="21" y2="6" />
+                    <line x1="3" y1="12" x2="21" y2="12" />
+                    <line x1="3" y1="18" x2="21" y2="18" />
                 </svg>
             </button>
 
             <nav class="nav-links" id="primary-nav" aria-label="Primary module navigation">
-                <button type="button" class="nav-btn active" id="nav-dashboard" onclick="navigateTo('dashboard')">Dashboard</button>
-                <button type="button" class="nav-btn" id="nav-cryptography" onclick="navigateTo('cryptography')">Cryptography</button>
-                <button type="button" class="nav-btn" id="nav-web-security" onclick="navigateTo('web-security')">Web Security</button>
-                <button type="button" class="nav-btn" id="nav-networking" onclick="navigateTo('networking')">Networking</button>
+                <button type="button" class="nav-btn active" id="nav-dashboard"
+                    onclick="navigateTo('dashboard')">Dashboard</button>
+                <button type="button" class="nav-btn" id="nav-cryptography"
+                    onclick="navigateTo('cryptography')">Cryptography</button>
+                <button type="button" class="nav-btn" id="nav-web-security" onclick="navigateTo('web-security')">Web
+                    Security</button>
+                <button type="button" class="nav-btn" id="nav-networking"
+                    onclick="navigateTo('networking')">Networking</button>
             </nav>
 
             <div class="auth-header-controls" id="auth-header-controls">
@@ -63,7 +77,8 @@
                 <div class="dashboard-welcome-text">
                     <div class="workbench-eyebrow">SECURITY LEARNING WORKBENCH</div>
                     <h1 class="section-title">Learning Dashboard</h1>
-                    <p class="section-subtitle">Track module completion, verify quiz mastery, and launch interactive security labs.</p>
+                    <p class="section-subtitle">Track module completion, verify quiz mastery, and launch interactive
+                        security labs.</p>
                 </div>
                 <div class="dashboard-status-bar" id="dashboard-status-bar" aria-label="Overall progress telemetry">
                     <!-- Populated by dashboard.js -->
@@ -73,20 +88,34 @@
             <!-- Module Progress Cards -->
             <div class="dashboard-section-header">
                 <h2 class="dashboard-section-label">
-                    <svg class="section-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <rect x="3" y="3" width="7" height="7" rx="1"/>
-                        <rect x="14" y="3" width="7" height="7" rx="1"/>
-                        <rect x="3" y="14" width="7" height="7" rx="1"/>
-                        <rect x="14" y="14" width="7" height="7" rx="1"/>
+                    <svg class="section-icon" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"
+                        aria-hidden="true">
+                        <rect x="3" y="3" width="7" height="7" rx="1" />
+                        <rect x="14" y="3" width="7" height="7" rx="1" />
+                        <rect x="3" y="14" width="7" height="7" rx="1" />
+                        <rect x="14" y="14" width="7" height="7" rx="1" />
                     </svg>
                     Core Security Modules
                 </h2>
             </div>
             <div class="card-grid" id="dashboard-progress-cards">
                 <!-- Loading skeleton shown until data arrives -->
-                <div class="card dashboard-skeleton"><div class="skeleton-line wide"></div><div class="skeleton-line"></div><div class="skeleton-line short"></div></div>
-                <div class="card dashboard-skeleton"><div class="skeleton-line wide"></div><div class="skeleton-line"></div><div class="skeleton-line short"></div></div>
-                <div class="card dashboard-skeleton"><div class="skeleton-line wide"></div><div class="skeleton-line"></div><div class="skeleton-line short"></div></div>
+                <div class="card dashboard-skeleton">
+                    <div class="skeleton-line wide"></div>
+                    <div class="skeleton-line"></div>
+                    <div class="skeleton-line short"></div>
+                </div>
+                <div class="card dashboard-skeleton">
+                    <div class="skeleton-line wide"></div>
+                    <div class="skeleton-line"></div>
+                    <div class="skeleton-line short"></div>
+                </div>
+                <div class="card dashboard-skeleton">
+                    <div class="skeleton-line wide"></div>
+                    <div class="skeleton-line"></div>
+                    <div class="skeleton-line short"></div>
+                </div>
             </div>
 
         </section>
@@ -98,16 +127,310 @@
             <div class="section-header">
                 <div class="workbench-eyebrow">MODULE 01 &bull; MEMBER 2</div>
                 <h1 class="section-title">Cryptography Playground</h1>
-                <p class="section-subtitle">Explore Caesar ciphers, symmetric encryption, and SHA-256 cryptographic hashing.</p>
+                <p class="section-subtitle">Explore Caesar ciphers, symmetric encryption, and SHA-256 cryptographic
+                    hashing.</p>
             </div>
 
             <!-- Member 2's content goes here — DO NOT overwrite -->
             <div class="card integration-slot-card" id="crypto-module-content">
-                <div class="panel-header">
-                    <h2 class="card-title">Cryptography Lab Workspace</h2>
-                    <span class="card-badge badge-private">INTEGRATION SLOT</span>
-                </div>
-                <p class="text-secondary">Reserved for Member 2 (`frontend/js/crypto.js`). Mount interactive Caesar cipher, encryption/decryption, and SHA-256 tools inside `#crypto-module-content`.</p>
+                <!-- Module 1: Caesar Cipher -->
+                <section class="lab-card" id="caesar-section">
+                    <div class="card-top">
+                        <div class="card-title-group">
+                            <span class="step-indicator">01</span>
+                            <h2 class="card-title">Caesar Cipher</h2>
+                        </div>
+                        <span class="card-tag tag-blue">Classical Substitution</span>
+                    </div>
+                    <p class="card-subtitle">
+                        The Caesar cipher shifts each letter in the English alphabet by a fixed integer key <em>k</em>.
+                        When
+                        shifting past Z, the cipher wraps around back to A using modular arithmetic:
+                        <code>C = (P + k) mod 26</code>.
+                    </p>
+
+                    <div class="concept-callout">
+                        <span>&bull;</span>
+                        <div>
+                            <strong>Key Concept:</strong> Substitution ciphers provide <em>reversible symmetric
+                                encryption</em>. The same key is used to both scramble and restore the original text,
+                            while
+                            preserving spaces and punctuation.
+                        </div>
+                    </div>
+
+                    <div class="form-grid-shift">
+                        <div class="form-field">
+                            <label for="caesar-text" class="field-label">
+                                <span>Input Message</span>
+                                <span class="field-hint" id="caesar-char-count">17 characters</span>
+                            </label>
+                            <textarea id="caesar-text" class="input-textarea"
+                                placeholder="Type a message to encrypt or decrypt...">Attack at dawn! 0500</textarea>
+                        </div>
+
+                        <div class="form-field">
+                            <label for="caesar-shift" class="field-label">
+                                <span>Shift Key (k)</span>
+                                <span class="field-hint">Integers only</span>
+                            </label>
+                            <input type="number" id="caesar-shift" class="input-text" value="3" step="1">
+                            <div class="presets-group" style="margin-top: 10px;">
+                                <span class="preset-label">Presets:</span>
+                                <button type="button" class="chip-btn" data-caesar-shift="3">Shift 3 (Caesar)</button>
+                                <button type="button" class="chip-btn" data-caesar-shift="13">Shift 13 (ROT13)</button>
+                                <button type="button" class="chip-btn" data-caesar-shift="-1">Shift -1 (Back)</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="presets-group" style="margin-bottom: 8px;">
+                        <span class="preset-label">Sample Texts:</span>
+                        <button type="button" class="chip-btn"
+                            data-caesar-text="The quick brown fox jumps over the lazy dog.">Pangram</button>
+                        <button type="button" class="chip-btn"
+                            data-caesar-text="CYBERLAB{classical_cryptography_101}">Flag
+                            Format</button>
+                    </div>
+
+                    <div class="actions-row">
+                        <button type="button" id="btn-caesar-encrypt" class="btn btn-primary">
+                            <span>Encrypt Message &rarr;</span>
+                        </button>
+                        <button type="button" id="btn-caesar-decrypt" class="btn btn-secondary">
+                            <span>&larr; Decrypt Message</span>
+                        </button>
+                        <button type="button" id="btn-caesar-swap" class="btn btn-secondary btn-sm"
+                            title="Copy output back into input to test reverse operation">
+                            <span>Swap Output to Input</span>
+                        </button>
+                    </div>
+
+                    <div id="caesar-error" class="alert-box alert-error" role="alert"></div>
+
+                    <div class="output-panel">
+                        <div class="output-header">
+                            <span class="output-title">Cipher Output</span>
+                            <div class="output-actions">
+                                <button type="button" id="btn-caesar-copy" class="btn-copy">Copy Result</button>
+                            </div>
+                        </div>
+                        <div id="caesar-result" class="output-body">Dwwdfn dw gdzq! 0500</div>
+                    </div>
+
+                    <!-- Dynamic Learning Feedback: Caesar Cipher -->
+                    <div class="feedback-panel" id="caesar-feedback">
+                        <div class="feedback-header">
+                            <span class="feedback-badge badge-blue">Interactive Learning Feedback</span>
+                            <span class="feedback-title">Shift Mechanics &amp; Character Mapping</span>
+                        </div>
+                        <div class="feedback-body" id="caesar-feedback-body">
+                            <!-- Populated dynamically by crypto-demo.js -->
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Module 2: SHA-256 Hashing -->
+                <section class="lab-card" id="sha256-section">
+                    <div class="card-top">
+                        <div class="card-title-group">
+                            <span class="step-indicator">02</span>
+                            <h2 class="card-title">SHA-256 Cryptographic Hashing</h2>
+                        </div>
+                        <span class="card-tag tag-emerald">Integrity &amp; One-Way</span>
+                    </div>
+                    <p class="card-subtitle">
+                        Cryptographic hashing is a one-way mathematical function. It compresses any message into a
+                        unique,
+                        fixed-length 256-bit (64 hexadecimal characters) digest. Unlike encryption, a hash cannot be
+                        decrypted back into the original plaintext.
+                    </p>
+
+                    <div class="concept-callout">
+                        <span>&bull;</span>
+                        <div>
+                            <strong>Key Concept:</strong> Hashes guarantee <em>data integrity</em>. Even a single
+                            changed
+                            byte produces an entirely distinct hash, allowing verification that a file or password has
+                            not
+                            been tampered with.
+                        </div>
+                    </div>
+
+                    <div class="form-field">
+                        <label for="sha256-text" class="field-label">
+                            <span>Input Data</span>
+                            <span class="field-hint" id="sha256-char-count">8 characters (8 bytes)</span>
+                        </label>
+                        <textarea id="sha256-text" class="input-textarea"
+                            placeholder="Enter any string, password, or message to compute its hash...">cyberlab</textarea>
+                    </div>
+
+                    <div class="presets-group">
+                        <span class="preset-label">Transform Input:</span>
+                        <button type="button" class="chip-btn" id="btn-sha256-lowercase">Lowercase Input</button>
+                        <button type="button" class="chip-btn" id="btn-sha256-capitalize">Capitalize First
+                            Letter</button>
+                        <span class="preset-label" style="margin-left: 8px;">Presets:</span>
+                        <button type="button" class="chip-btn" data-sha256-sample="">Empty String</button>
+                        <button type="button" class="chip-btn"
+                            data-sha256-sample="The quick brown fox jumps over the lazy dog">Standard Pangram</button>
+                    </div>
+
+                    <div class="actions-row">
+                        <button type="button" id="btn-sha256-hash" class="btn btn-primary">
+                            <span>Compute SHA-256 Hash</span>
+                        </button>
+                    </div>
+
+                    <div id="sha256-error" class="alert-box alert-error" role="alert"></div>
+
+                    <div class="output-panel">
+                        <div class="output-header">
+                            <span class="output-title">SHA-256 Hex Digest (64 Characters / 256 Bits)</span>
+                            <div class="output-actions">
+                                <button type="button" id="btn-sha256-copy" class="btn-copy">Copy Hash</button>
+                            </div>
+                        </div>
+                        <div id="sha256-result" class="output-body hash-display">-</div>
+                    </div>
+
+                    <!-- Dynamic Learning Feedback: SHA-256 -->
+                    <div class="feedback-panel" id="sha256-feedback">
+                        <div class="feedback-header">
+                            <span class="feedback-badge badge-emerald">Interactive Learning Feedback</span>
+                            <span class="feedback-title">Digest Properties &amp; One-Way Verification</span>
+                        </div>
+                        <div class="feedback-body" id="sha256-feedback-body">
+                            <!-- Populated dynamically by crypto-demo.js -->
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Module 3: Avalanche Effect -->
+                <section class="lab-card" id="avalanche-section">
+                    <div class="card-top">
+                        <div class="card-title-group">
+                            <span class="step-indicator">03</span>
+                            <h2 class="card-title">Avalanche Effect Visualizer</h2>
+                        </div>
+                        <span class="card-tag tag-indigo">Diffusion Analysis</span>
+                    </div>
+                    <p class="card-subtitle">
+                        A secure hash function must exhibit the <strong>avalanche effect</strong> (high diffusion). When
+                        an
+                        input changes by even a single bit or character, each output bit should have a 50% chance of
+                        flipping, completely breaking any correlation between input and output.
+                    </p>
+
+                    <div class="concept-callout">
+                        <span>&bull;</span>
+                        <div>
+                            <strong>Why 50% is the Target:</strong> If only 5% of bits change, the output leaks
+                            patterns. If
+                            100% change, the output is just an inversion. Approximately ~50% bit divergence demonstrates
+                            complete
+                            pseudorandom diffusion.
+                        </div>
+                    </div>
+
+                    <div class="form-grid-2">
+                        <div class="form-field">
+                            <label for="avalanche-input-1" class="field-label">
+                                <span>Message A (Baseline)</span>
+                            </label>
+                            <input type="text" id="avalanche-input-1" class="input-text" value="cyberlab">
+                        </div>
+                        <div class="form-field">
+                            <label for="avalanche-input-2" class="field-label">
+                                <span>Message B (Modified)</span>
+                            </label>
+                            <input type="text" id="avalanche-input-2" class="input-text" value="cyberlab!">
+                        </div>
+                    </div>
+
+                    <div class="presets-group">
+                        <span class="preset-label">Comparison Scenarios:</span>
+                        <button type="button" class="chip-btn" data-avalanche-pair="cyberlab|cyberlab!">Add 1 Character
+                            (!)</button>
+                        <button type="button" class="chip-btn" data-avalanche-pair="password123|Password123">Case Change
+                            (p &rarr; P)</button>
+                        <button type="button" class="chip-btn" data-avalanche-pair="attack at 0500|attack at 0501">1
+                            Digit Flip (0 &rarr; 1)</button>
+                    </div>
+
+                    <div class="actions-row">
+                        <button type="button" id="btn-avalanche-compare" class="btn btn-primary">
+                            <span>Analyze Hash Differences</span>
+                        </button>
+                    </div>
+
+                    <div id="avalanche-error" class="alert-box alert-error" role="alert"></div>
+
+                    <!-- Visual Hash Character Stream Comparison -->
+                    <div class="avalanche-hashes-wrapper">
+                        <div class="hash-row">
+                            <div class="hash-row-header">
+                                <span>Hash Digest A</span>
+                                <span id="label-hash-1-len">64 hex chars</span>
+                            </div>
+                            <div id="avalanche-hash-1-stream" class="hash-chars-stream">-</div>
+                        </div>
+
+                        <div class="hash-row">
+                            <div class="hash-row-header">
+                                <span>Hash Digest B <span class="hash-highlight-note">(Highlighted characters differ
+                                        from Digest A)</span></span>
+                                <span id="label-hash-2-len">64 hex chars</span>
+                            </div>
+                            <div id="avalanche-hash-2-stream" class="hash-chars-stream">-</div>
+                        </div>
+                    </div>
+
+                    <!-- Metrics Dashboard -->
+                    <div class="stats-container">
+                        <div class="metric-card">
+                            <div id="stat-bits-diff" class="metric-value">0 / 256</div>
+                            <div class="metric-label">Differing Bits</div>
+                            <div class="metric-sub">Measured via Bitwise XOR</div>
+                        </div>
+
+                        <div class="metric-card">
+                            <div id="stat-bit-percent" class="metric-value metric-blue">0%</div>
+                            <div class="metric-label">Bit Change Rate</div>
+                            <div class="metric-sub">Optimal target is ~50%</div>
+                        </div>
+
+                        <div class="metric-card">
+                            <div id="stat-hex-diff" class="metric-value">0 / 64</div>
+                            <div class="metric-label">Hex Characters Altered</div>
+                            <div class="metric-sub" id="stat-hex-percent">0% character change</div>
+                        </div>
+                    </div>
+
+                    <!-- Visual Gauge Indicator -->
+                    <div class="avalanche-gauge">
+                        <div class="gauge-header">
+                            <span>Bit Divergence Gauge</span>
+                            <span class="gauge-target">Target: 50% (Ideal Diffusion)</span>
+                        </div>
+                        <div class="gauge-track">
+                            <div class="gauge-target-line" title="Ideal 50% Diffusion Target"></div>
+                            <div id="avalanche-gauge-fill" class="gauge-fill"></div>
+                        </div>
+                    </div>
+
+                    <!-- Dynamic Learning Feedback: Avalanche Effect -->
+                    <div class="feedback-panel" id="avalanche-feedback">
+                        <div class="feedback-header">
+                            <span class="feedback-badge badge-indigo">Interactive Learning Feedback</span>
+                            <span class="feedback-title">Statistical Analysis &amp; Bit vs. Hex Interpretation</span>
+                        </div>
+                        <div class="feedback-body" id="avalanche-feedback-body">
+                            <!-- Populated dynamically by crypto-demo.js -->
+                        </div>
+                    </div>
+                </section>
             </div>
 
             <!-- Quiz trigger for cryptography — always visible at bottom of module -->
@@ -115,17 +438,20 @@
                 <div class="module-quiz-trigger-inner">
                     <div class="module-quiz-trigger-meta">
                         <span class="module-quiz-icon" aria-hidden="true">
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
-                                <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+                                <path d="M7 11V7a5 5 0 0 1 10 0v4" />
                             </svg>
                         </span>
                         <div>
                             <h3 class="module-quiz-trigger-title">Cryptography Knowledge Check</h3>
-                            <p class="module-quiz-trigger-subtitle">3 server-graded questions covering ciphers, hashing, and encryption.</p>
+                            <p class="module-quiz-trigger-subtitle">3 server-graded questions covering ciphers, hashing,
+                                and encryption.</p>
                         </div>
                     </div>
-                    <button type="button" class="btn-primary" onclick="openModuleQuiz('cryptography', 'Cryptography Quiz')">Start Quiz</button>
+                    <button type="button" class="btn-primary"
+                        onclick="openModuleQuiz('cryptography', 'Cryptography Quiz')">Start Quiz</button>
                 </div>
             </div>
         </section>
@@ -137,7 +463,8 @@
             <div class="section-header">
                 <div class="workbench-eyebrow">MODULE 02 &bull; MEMBER 3</div>
                 <h1 class="section-title">Web Application Security</h1>
-                <p class="section-subtitle">Learn about SQL Injection and Reflected XSS in controlled educational environments.</p>
+                <p class="section-subtitle">Learn about SQL Injection and Reflected XSS in controlled educational
+                    environments.</p>
             </div>
 
             <!-- Member 3's content goes here — DO NOT overwrite -->
@@ -146,7 +473,8 @@
                     <h2 class="card-title">Web Security Lab Workspace</h2>
                     <span class="card-badge badge-private">INTEGRATION SLOT</span>
                 </div>
-                <p class="text-secondary">Reserved for Member 3 (`frontend/js/web-security.js`). Mount isolated SQL Injection and Reflected XSS demonstrations inside `#websec-module-content`.</p>
+                <p class="text-secondary">Reserved for Member 3 (`frontend/js/web-security.js`). Mount isolated SQL
+                    Injection and Reflected XSS demonstrations inside `#websec-module-content`.</p>
             </div>
 
             <!-- Quiz trigger for web-security -->
@@ -154,16 +482,19 @@
                 <div class="module-quiz-trigger-inner">
                     <div class="module-quiz-trigger-meta">
                         <span class="module-quiz-icon" aria-hidden="true">
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
                             </svg>
                         </span>
                         <div>
                             <h3 class="module-quiz-trigger-title">Web Security Knowledge Check</h3>
-                            <p class="module-quiz-trigger-subtitle">3 server-graded questions covering SQL Injection, parameterized queries, and Reflected XSS.</p>
+                            <p class="module-quiz-trigger-subtitle">3 server-graded questions covering SQL Injection,
+                                parameterized queries, and Reflected XSS.</p>
                         </div>
                     </div>
-                    <button type="button" class="btn-primary" onclick="openModuleQuiz('web-security', 'Web Security Quiz')">Start Quiz</button>
+                    <button type="button" class="btn-primary"
+                        onclick="openModuleQuiz('web-security', 'Web Security Quiz')">Start Quiz</button>
                 </div>
             </div>
         </section>
@@ -174,23 +505,33 @@
         <section id="view-networking" class="view-section">
             <div class="section-header">
                 <h1 class="section-title">Computer Networking &amp; Web Protocols</h1>
-                <p class="section-subtitle">Interactive simulations explaining how computers address, connect, and transfer data across the Internet.</p>
+                <p class="section-subtitle">Interactive simulations explaining how computers address, connect, and
+                    transfer data across the Internet.</p>
             </div>
 
             <!-- Networking Subtopic Navigation -->
             <div class="subtopic-tabs">
-                <button class="subtopic-btn active" id="subnav-ip-ports" onclick="switchNetworkingTopic('ip-ports')">1. IP &amp; Ports</button>
-                <button class="subtopic-btn" id="subnav-dns" onclick="switchNetworkingTopic('dns')">2. DNS Resolution</button>
-                <button class="subtopic-btn" id="subnav-http" onclick="switchNetworkingTopic('http')">3. HTTP Protocol</button>
-                <button class="subtopic-btn" id="subnav-tcp" onclick="switchNetworkingTopic('tcp')">4. TCP Handshake</button>
-                <button class="subtopic-btn" id="subnav-udp" onclick="switchNetworkingTopic('udp')">5. TCP vs UDP</button>
-                <button class="subtopic-btn" id="subnav-quiz" onclick="switchNetworkingTopic('quiz')">Networking Quiz</button>
+                <button class="subtopic-btn active" id="subnav-ip-ports" onclick="switchNetworkingTopic('ip-ports')">1.
+                    IP &amp; Ports</button>
+                <button class="subtopic-btn" id="subnav-dns" onclick="switchNetworkingTopic('dns')">2. DNS
+                    Resolution</button>
+                <button class="subtopic-btn" id="subnav-http" onclick="switchNetworkingTopic('http')">3. HTTP
+                    Protocol</button>
+                <button class="subtopic-btn" id="subnav-tcp" onclick="switchNetworkingTopic('tcp')">4. TCP
+                    Handshake</button>
+                <button class="subtopic-btn" id="subnav-udp" onclick="switchNetworkingTopic('udp')">5. TCP vs
+                    UDP</button>
+                <button class="subtopic-btn" id="subnav-quiz" onclick="switchNetworkingTopic('quiz')">Networking
+                    Quiz</button>
             </div>
 
             <!-- TOPIC 1 CONTAINER: IP ADDRESSING & PORTS -->
             <div id="topic-ip-ports" class="networking-topic-content">
                 <div class="info-box">
-                    <strong>Core Concept:</strong> An <strong>IP Address</strong> identifies the <em>physical or virtual host machine</em> on a network (like an apartment building's street address). A <strong>Port Number</strong> identifies the specific <em>software process/service</em> running inside that host (like the apartment room number).
+                    <strong>Core Concept:</strong> An <strong>IP Address</strong> identifies the <em>physical or virtual
+                        host machine</em> on a network (like an apartment building's street address). A <strong>Port
+                        Number</strong> identifies the specific <em>software process/service</em> running inside that
+                    host (like the apartment room number).
                 </div>
 
                 <!-- Interactive Component 1: 32-bit IPv4 Analyzer -->
@@ -202,15 +543,19 @@
 
                     <div class="preset-bar">
                         <span class="preset-label">Quick Presets:</span>
-                        <button class="preset-chip" onclick="loadIPPreset('192.168.1.1')">192.168.1.1 (Home Wi-Fi)</button>
+                        <button class="preset-chip" onclick="loadIPPreset('192.168.1.1')">192.168.1.1 (Home
+                            Wi-Fi)</button>
                         <button class="preset-chip" onclick="loadIPPreset('8.8.8.8')">8.8.8.8 (Google DNS)</button>
                         <button class="preset-chip" onclick="loadIPPreset('127.0.0.1')">127.0.0.1 (Localhost)</button>
-                        <button class="preset-chip" onclick="loadIPPreset('10.0.0.15')">10.0.0.15 (Corporate LAN)</button>
-                        <button class="preset-chip" onclick="loadIPPreset('172.16.5.1')">172.16.5.1 (Private Class B)</button>
+                        <button class="preset-chip" onclick="loadIPPreset('10.0.0.15')">10.0.0.15 (Corporate
+                            LAN)</button>
+                        <button class="preset-chip" onclick="loadIPPreset('172.16.5.1')">172.16.5.1 (Private Class
+                            B)</button>
                     </div>
 
                     <div class="input-group">
-                        <input type="text" id="ip-input" class="text-input" value="192.168.1.1" placeholder="Enter IPv4 (e.g. 192.168.1.1)" autocomplete="off">
+                        <input type="text" id="ip-input" class="text-input" value="192.168.1.1"
+                            placeholder="Enter IPv4 (e.g. 192.168.1.1)" autocomplete="off">
                         <button class="btn-primary" onclick="analyzeIP()">Analyze IP</button>
                     </div>
 
@@ -243,18 +588,21 @@
                     </div>
 
                     <div class="input-group">
-                        <input type="number" id="port-input" class="text-input" value="443" min="0" max="65535" placeholder="Port Number (0 - 65535)">
+                        <input type="number" id="port-input" class="text-input" value="443" min="0" max="65535"
+                            placeholder="Port Number (0 - 65535)">
                         <button class="btn-primary" onclick="inspectPort()">Inspect Port</button>
                     </div>
 
                     <!-- Visual Socket Flow -->
                     <div class="packet-display">
-                        <h3 style="font-size: 0.95rem; color: var(--text-secondary); margin-bottom: 0.5rem;">Visual Socket Addressing:</h3>
+                        <h3 style="font-size: 0.95rem; color: var(--text-secondary); margin-bottom: 0.5rem;">Visual
+                            Socket Addressing:</h3>
                         <div class="socket-flow">
                             <div class="socket-endpoint">
                                 <div class="socket-title">Client Host (Source)</div>
                                 <div class="socket-value" id="disp-source-socket">192.168.1.100:54321</div>
-                                <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.25rem;">Random Ephemeral Port</div>
+                                <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.25rem;">Random
+                                    Ephemeral Port</div>
                             </div>
 
                             <div class="flow-arrow">
@@ -265,7 +613,8 @@
                             <div class="socket-endpoint">
                                 <div class="socket-title">Target Host (Destination)</div>
                                 <div class="socket-value" id="disp-dest-socket">93.184.216.34:443</div>
-                                <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.25rem;" id="disp-service-name">HTTPS Web Server</div>
+                                <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.25rem;"
+                                    id="disp-service-name">HTTPS Web Server</div>
                             </div>
                         </div>
 
@@ -279,9 +628,14 @@
             <!-- TOPIC 2 CONTAINER: DNS RESOLUTION SIMULATOR -->
             <div id="topic-dns" class="networking-topic-content" style="display: none;">
                 <div class="info-box">
-                    <strong>Core Concept:</strong> The <strong>Domain Name System (DNS)</strong> is the "phonebook of the Internet". While humans remember names like <code>cyberlab.edu</code>, network routers strictly route packets using numerical IP addresses. DNS translates domain names into IP addresses through a <strong>hierarchical query chain</strong> (Client &rarr; Recursive Resolver &rarr; Root &rarr; TLD &rarr; Authoritative).
+                    <strong>Core Concept:</strong> The <strong>Domain Name System (DNS)</strong> is the "phonebook of
+                    the Internet". While humans remember names like <code>cyberlab.edu</code>, network routers strictly
+                    route packets using numerical IP addresses. DNS translates domain names into IP addresses through a
+                    <strong>hierarchical query chain</strong> (Client &rarr; Recursive Resolver &rarr; Root &rarr; TLD
+                    &rarr; Authoritative).
                     <div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.4rem;">
-                        <em>Notice: This is an educational simulator using safe, controlled zone records for learning purposes.</em>
+                        <em>Notice: This is an educational simulator using safe, controlled zone records for learning
+                            purposes.</em>
                     </div>
                 </div>
 
@@ -302,9 +656,12 @@
                     </div>
 
                     <div class="input-group">
-                        <input type="text" id="dns-input" class="text-input" value="cyberlab.edu" placeholder="Enter domain (e.g. cyberlab.edu)" autocomplete="off">
-                        <button class="btn-primary" id="btn-dns-step" onclick="stepDNSQuery()">Step Through Query &rarr;</button>
-                        <button class="btn-secondary" id="btn-dns-auto" onclick="autoResolveDNS()">Resolve Automatically</button>
+                        <input type="text" id="dns-input" class="text-input" value="cyberlab.edu"
+                            placeholder="Enter domain (e.g. cyberlab.edu)" autocomplete="off">
+                        <button class="btn-primary" id="btn-dns-step" onclick="stepDNSQuery()">Step Through Query
+                            &rarr;</button>
+                        <button class="btn-secondary" id="btn-dns-auto" onclick="autoResolveDNS()">Resolve
+                            Automatically</button>
                         <button class="btn-secondary" onclick="resetDNSQuery()">Reset</button>
                     </div>
 
@@ -365,14 +722,16 @@
                             <span>DNS Query Execution Trace (UDP Port 53)</span>
                         </div>
                         <div id="dns-terminal-logs">
-                            <div class="terminal-log-line log-info">System initialized. Enter a domain name and click "Step Through Query" or "Resolve Automatically".</div>
+                            <div class="terminal-log-line log-info">System initialized. Enter a domain name and click
+                                "Step Through Query" or "Resolve Automatically".</div>
                         </div>
                     </div>
 
                     <!-- DNS Zone Records Inspector -->
                     <div style="margin-top: 1.5rem;">
                         <h3 style="font-size: 1.05rem; font-weight: 600; margin-bottom: 0.5rem;">
-                            Zone File Records for <span id="dns-zone-domain" style="color: var(--accent-cyan);">cyberlab.edu</span>:
+                            Zone File Records for <span id="dns-zone-domain"
+                                style="color: var(--accent-cyan);">cyberlab.edu</span>:
                         </h3>
                         <div class="table-scroll-wrap">
                             <table class="dns-table">
@@ -396,7 +755,11 @@
             <!-- TOPIC 3: HTTP REQUEST & RESPONSE INSPECTOR -->
             <div id="topic-http" class="networking-topic-content" style="display: none;">
                 <div class="info-box">
-                    <strong>Core Concept:</strong> <strong>HTTP (Hypertext Transfer Protocol)</strong> is the application-layer protocol that the web runs on. Every time your browser loads a page, it sends an HTTP <em>Request</em> to a server, and the server replies with an HTTP <em>Response</em>. Both messages are structured text with a <strong>start line</strong>, <strong>headers</strong>, and an optional <strong>body</strong>.
+                    <strong>Core Concept:</strong> <strong>HTTP (Hypertext Transfer Protocol)</strong> is the
+                    application-layer protocol that the web runs on. Every time your browser loads a page, it sends an
+                    HTTP <em>Request</em> to a server, and the server replies with an HTTP <em>Response</em>. Both
+                    messages are structured text with a <strong>start line</strong>, <strong>headers</strong>, and an
+                    optional <strong>body</strong>.
                 </div>
 
                 <!-- Tool 1: Request Builder -->
@@ -416,7 +779,8 @@
                     </div>
 
                     <div class="input-group">
-                        <input type="text" id="http-url-input" class="text-input" value="/api/progress/networking" placeholder="Request path (e.g. /api/health)" autocomplete="off">
+                        <input type="text" id="http-url-input" class="text-input" value="/api/progress/networking"
+                            placeholder="Request path (e.g. /api/health)" autocomplete="off">
                         <button class="btn-primary" onclick="buildHTTPRequest()">Build Request</button>
                     </div>
 
@@ -425,7 +789,8 @@
                         <div class="packet-label">▶ HTTP REQUEST PACKET</div>
                         <div class="packet-section">
                             <span class="packet-section-label">Start Line:</span>
-                            <div class="packet-line" id="req-start-line"><span class="http-method-text">GET</span> /api/progress/networking <span class="http-version">HTTP/1.1</span></div>
+                            <div class="packet-line" id="req-start-line"><span class="http-method-text">GET</span>
+                                /api/progress/networking <span class="http-version">HTTP/1.1</span></div>
                         </div>
                         <div class="packet-section">
                             <span class="packet-section-label">Request Headers:</span>
@@ -464,7 +829,8 @@
                         <div class="packet-label">◀ HTTP RESPONSE PACKET</div>
                         <div class="packet-section">
                             <span class="packet-section-label">Status Line:</span>
-                            <div class="packet-line" id="res-status-line"><span class="http-version">HTTP/1.1</span> <span class="http-status-200">200 OK</span></div>
+                            <div class="packet-line" id="res-status-line"><span class="http-version">HTTP/1.1</span>
+                                <span class="http-status-200">200 OK</span></div>
                         </div>
                         <div class="packet-section">
                             <span class="packet-section-label">Response Headers:</span>
@@ -483,7 +849,11 @@
             <!-- TOPIC 4: TCP THREE-WAY HANDSHAKE SIMULATOR -->
             <div id="topic-tcp" class="networking-topic-content" style="display: none;">
                 <div class="info-box">
-                    <strong>Core Concept:</strong> Before two computers can exchange any application data, <strong>TCP (Transmission Control Protocol)</strong> requires both sides to mutually agree on connection parameters through a <strong>Three-Way Handshake</strong>. This ensures that both hosts are ready to send and receive, and that the network path is stable. No data flows until all three steps are confirmed.
+                    <strong>Core Concept:</strong> Before two computers can exchange any application data, <strong>TCP
+                        (Transmission Control Protocol)</strong> requires both sides to mutually agree on connection
+                    parameters through a <strong>Three-Way Handshake</strong>. This ensures that both hosts are ready to
+                    send and receive, and that the network path is stable. No data flows until all three steps are
+                    confirmed.
                 </div>
 
                 <div class="interactive-panel">
@@ -527,8 +897,10 @@
                     </div>
 
                     <!-- Step-by-Step Controls -->
-                    <div style="display: flex; gap: 0.75rem; margin-bottom: 1.5rem; flex-wrap: wrap; justify-content: center;">
-                        <button class="btn-primary" id="btn-tcp-step" onclick="stepTCPHandshake()">Start Handshake (SYN) →</button>
+                    <div
+                        style="display: flex; gap: 0.75rem; margin-bottom: 1.5rem; flex-wrap: wrap; justify-content: center;">
+                        <button class="btn-primary" id="btn-tcp-step" onclick="stepTCPHandshake()">Start Handshake (SYN)
+                            →</button>
                         <button class="btn-secondary" onclick="autoTCPHandshake()">Auto Animate</button>
                         <button class="btn-secondary" onclick="resetTCPHandshake()">Reset</button>
                     </div>
@@ -557,7 +929,8 @@
                     <!-- Packet Flag Breakdown -->
                     <div class="tcp-packet-breakdown" id="tcp-breakdown-panel">
                         <div class="breakdown-title">TCP Segment Breakdown:</div>
-                        <div id="tcp-breakdown-content" style="color: var(--text-secondary);">Click "Start Handshake" to inspect the first TCP segment.</div>
+                        <div id="tcp-breakdown-content" style="color: var(--text-secondary);">Click "Start Handshake" to
+                            inspect the first TCP segment.</div>
                     </div>
 
                     <!-- Live Log -->
@@ -576,7 +949,11 @@
             <!-- TOPIC 5: TCP vs UDP COMPARISON -->
             <div id="topic-udp" class="networking-topic-content" style="display: none;">
                 <div class="info-box">
-                    <strong>Core Concept:</strong> TCP and UDP are both <strong>Transport Layer (Layer 4)</strong> protocols that deliver data between applications using port numbers, but they make fundamentally different trade-offs: <strong>TCP</strong> prioritizes <em>reliable, ordered delivery</em> at the cost of connection overhead. <strong>UDP</strong> prioritizes <em>raw speed and low latency</em> at the cost of reliability.
+                    <strong>Core Concept:</strong> TCP and UDP are both <strong>Transport Layer (Layer 4)</strong>
+                    protocols that deliver data between applications using port numbers, but they make fundamentally
+                    different trade-offs: <strong>TCP</strong> prioritizes <em>reliable, ordered delivery</em> at the
+                    cost of connection overhead. <strong>UDP</strong> prioritizes <em>raw speed and low latency</em> at
+                    the cost of reliability.
                 </div>
 
                 <!-- Side-by-Side Comparison -->
@@ -637,22 +1014,28 @@
 
                     <!-- Packet Loss Simulator -->
                     <div class="packet-loss-simulator">
-                        <h3 class="panel-title" style="margin-bottom: 1.25rem;">Interactive: Packet Loss Demonstration</h3>
+                        <h3 class="panel-title" style="margin-bottom: 1.25rem;">Interactive: Packet Loss Demonstration
+                        </h3>
                         <p style="color: var(--text-secondary); font-size: 0.95rem; margin-bottom: 1.25rem;">
-                            Click <strong>Send 10 Packets</strong> under each protocol and observe what happens when 3 packets are dropped by a congested router mid-network.
+                            Click <strong>Send 10 Packets</strong> under each protocol and observe what happens when 3
+                            packets are dropped by a congested router mid-network.
                         </p>
                         <div class="loss-compare-row">
                             <div class="loss-panel">
                                 <div class="loss-title tcp-title">TCP Transmission (Reliable)</div>
                                 <div class="loss-track" id="tcp-loss-track"></div>
-                                <div class="loss-result" id="tcp-loss-result">All packets delivered — TCP retransmits dropped ones.</div>
-                                <button class="btn-primary" style="margin-top: 1rem;" onclick="simulateTCPLoss()">Send 10 Packets (TCP)</button>
+                                <div class="loss-result" id="tcp-loss-result">All packets delivered — TCP retransmits
+                                    dropped ones.</div>
+                                <button class="btn-primary" style="margin-top: 1rem;" onclick="simulateTCPLoss()">Send
+                                    10 Packets (TCP)</button>
                             </div>
                             <div class="loss-panel">
                                 <div class="loss-title udp-title">UDP Transmission (Best Effort)</div>
                                 <div class="loss-track" id="udp-loss-track"></div>
-                                <div class="loss-result" id="udp-result">UDP drops lost packets — no retransmission.</div>
-                                <button class="btn-primary" style="margin-top: 1rem;" onclick="simulateUDPLoss()">Send 10 Packets (UDP)</button>
+                                <div class="loss-result" id="udp-result">UDP drops lost packets — no retransmission.
+                                </div>
+                                <button class="btn-primary" style="margin-top: 1rem;" onclick="simulateUDPLoss()">Send
+                                    10 Packets (UDP)</button>
                             </div>
                         </div>
                     </div>
@@ -662,16 +1045,19 @@
             <!-- NETWORKING QUIZ CONTAINER -->
             <div id="topic-quiz" class="networking-topic-content" style="display: none;">
                 <div class="quiz-container">
-                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                    <div
+                        style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
                         <div>
                             <h2 style="font-size: 1.35rem; font-weight: 700;">Networking Knowledge Check</h2>
-                            <p style="color: var(--text-secondary); font-size: 0.9rem;">Test your understanding. Answers are securely evaluated on the backend server.</p>
+                            <p style="color: var(--text-secondary); font-size: 0.9rem;">Test your understanding. Answers
+                                are securely evaluated on the backend server.</p>
                         </div>
                         <button class="btn-primary" onclick="loadNetworkingQuiz()">Start Quiz</button>
                     </div>
 
                     <div id="quiz-questions-area">
-                        <p style="color: var(--text-muted); text-align: center; padding: 2rem;">Click <strong>Start Quiz</strong> to load questions from the server.</p>
+                        <p style="color: var(--text-muted); text-align: center; padding: 2rem;">Click <strong>Start
+                                Quiz</strong> to load questions from the server.</p>
                     </div>
 
                     <div id="quiz-submit-bar" style="display: none; text-align: right; margin-top: 1.5rem;">
@@ -686,15 +1072,18 @@
     </main>
 
     <!-- Unified Reusable Quiz Modal (Works from Dashboard, Cryptography, Web Security) -->
-    <div id="dashboard-quiz-panel" class="quiz-modal-overlay" style="display:none;" role="dialog" aria-modal="true" aria-labelledby="quiz-panel-title">
+    <div id="dashboard-quiz-panel" class="quiz-modal-overlay" style="display:none;" role="dialog" aria-modal="true"
+        aria-labelledby="quiz-panel-title">
         <div class="quiz-modal-dialog">
             <div class="quiz-header-row">
                 <div>
                     <div class="workbench-eyebrow">SERVER-GRADED ASSESSMENT</div>
                     <h2 class="quiz-panel-title" id="quiz-panel-title">Module Quiz</h2>
-                    <p class="quiz-panel-subtitle">Answers are evaluated securely on the backend server. No answer keys are sent to the browser.</p>
+                    <p class="quiz-panel-subtitle">Answers are evaluated securely on the backend server. No answer keys
+                        are sent to the browser.</p>
                 </div>
-                <button type="button" class="btn-secondary" id="quiz-close-btn" onclick="closeQuizPanel()" aria-label="Close quiz">Close</button>
+                <button type="button" class="btn-secondary" id="quiz-close-btn" onclick="closeQuizPanel()"
+                    aria-label="Close quiz">Close</button>
             </div>
 
             <!-- Live question progress & clickable step pills -->
@@ -708,14 +1097,16 @@
 
             <!-- Navigation buttons -->
             <div id="dashboard-quiz-nav" class="quiz-nav-row" style="display:none;">
-                <button type="button" class="btn-secondary" id="quiz-btn-prev" onclick="quizNavigate(-1)">Previous</button>
+                <button type="button" class="btn-secondary" id="quiz-btn-prev"
+                    onclick="quizNavigate(-1)">Previous</button>
                 <span id="quiz-counter-display" class="quiz-counter-text">Question 1 of 4</span>
                 <button type="button" class="btn-secondary" id="quiz-btn-next" onclick="quizNavigate(1)">Next</button>
             </div>
 
             <!-- Submit button -->
             <div id="dashboard-quiz-submit" class="quiz-submit-row" style="display:none;">
-                <button type="button" class="btn-primary" id="quiz-submit-btn" onclick="submitDashboardQuiz()">Submit Answers</button>
+                <button type="button" class="btn-primary" id="quiz-submit-btn" onclick="submitDashboardQuiz()">Submit
+                    Answers</button>
             </div>
 
             <!-- Results / error banner -->
@@ -724,36 +1115,44 @@
     </div>
 
     <!-- Student Authentication Modal -->
-    <div id="auth-modal-overlay" class="quiz-modal-overlay" style="display:none;" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
+    <div id="auth-modal-overlay" class="quiz-modal-overlay" style="display:none;" role="dialog" aria-modal="true"
+        aria-labelledby="auth-modal-title">
         <div class="quiz-modal-dialog auth-modal-dialog">
             <div class="quiz-header-row">
                 <div>
                     <div class="workbench-eyebrow">STUDENT ACCOUNT</div>
                     <h2 class="quiz-panel-title" id="auth-modal-title">Sign In to CYBERLAB</h2>
-                    <p class="quiz-panel-subtitle" id="auth-modal-subtitle">Save your module completion and quiz scores across sessions.</p>
+                    <p class="quiz-panel-subtitle" id="auth-modal-subtitle">Save your module completion and quiz scores
+                        across sessions.</p>
                 </div>
-                <button type="button" class="btn-secondary" id="auth-close-btn" onclick="closeAuthModal()" aria-label="Close sign in dialog">Close</button>
+                <button type="button" class="btn-secondary" id="auth-close-btn" onclick="closeAuthModal()"
+                    aria-label="Close sign in dialog">Close</button>
             </div>
 
             <div class="auth-mode-tabs" role="group" aria-label="Authentication mode">
-                <button type="button" class="auth-mode-btn active" id="auth-tab-login" aria-pressed="true" onclick="setAuthMode('login')">Sign In</button>
-                <button type="button" class="auth-mode-btn" id="auth-tab-register" aria-pressed="false" onclick="setAuthMode('register')">Create Account</button>
+                <button type="button" class="auth-mode-btn active" id="auth-tab-login" aria-pressed="true"
+                    onclick="setAuthMode('login')">Sign In</button>
+                <button type="button" class="auth-mode-btn" id="auth-tab-register" aria-pressed="false"
+                    onclick="setAuthMode('register')">Create Account</button>
             </div>
 
             <form id="auth-form" class="auth-form" onsubmit="submitAuthForm(event)" novalidate>
                 <div class="auth-field" id="auth-name-group" style="display:none;">
                     <label class="auth-label" for="auth-name">Full Name</label>
-                    <input type="text" id="auth-name" class="text-input" placeholder="e.g. Aanya Sharma" autocomplete="name" maxlength="80">
+                    <input type="text" id="auth-name" class="text-input" placeholder="e.g. Aanya Sharma"
+                        autocomplete="name" maxlength="80">
                 </div>
 
                 <div class="auth-field">
                     <label class="auth-label" for="auth-email">Email Address</label>
-                    <input type="email" id="auth-email" class="text-input" placeholder="student@college.edu" autocomplete="email" required maxlength="120">
+                    <input type="email" id="auth-email" class="text-input" placeholder="student@college.edu"
+                        autocomplete="email" required maxlength="120">
                 </div>
 
                 <div class="auth-field">
                     <label class="auth-label" for="auth-password">Password</label>
-                    <input type="password" id="auth-password" class="text-input" placeholder="At least 6 characters" autocomplete="current-password" required maxlength="128">
+                    <input type="password" id="auth-password" class="text-input" placeholder="At least 6 characters"
+                        autocomplete="current-password" required maxlength="128">
                 </div>
 
                 <div id="auth-error-banner" class="auth-error-banner" style="display:none;" aria-live="polite"></div>
@@ -767,15 +1166,17 @@
 
     <!-- Footer -->
     <footer class="site-footer">
-        <p>CYBERLAB &mdash; An Interactive Cybersecurity Learning Playground &bull; Academic Mini-Project &bull; Port 3000</p>
+        <p>CYBERLAB &mdash; An Interactive Cybersecurity Learning Playground &bull; Academic Mini-Project &bull; Port
+            3000</p>
     </footer>
 
     <!-- JavaScript Files — ORDER MATTERS: app.js first, then module files -->
     <script src="js/app.js"></script>
     <script src="js/dashboard.js"></script>
     <script src="js/crypto.js"></script>
+    <script src="crypto-demo.js"></script>
     <script src="js/web-security.js"></script>
     <script src="js/networking.js"></script>
 </body>
-</html>
 
+</html>
