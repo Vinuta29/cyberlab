@@ -1,11 +1,11 @@
 /* ==========================================================================
    CYBERLAB - Web Security Playground Stylesheet
    Module: Web Security (Member 3)
-   Scope: Strictly scoped under :is(#web-security-container, #websec-module-content)
+   Scope: Strictly scoped under #view-web-security :is(#web-security-container, #websec-module-content)
    Theme: Modern Dark Cybersecurity Palette (Deep Navy / Electric Blue / Violet)
    ========================================================================== */
 
-:is(#web-security-container, #websec-module-content) {
+#view-web-security :is(#web-security-container, #websec-module-content) {
   --ws-bg-base: #0d1117;
   --ws-bg-card: #161b22;
   --ws-bg-inner: #0d131a;
@@ -34,14 +34,14 @@
   box-sizing: border-box;
 }
 
-#web-security-container {
+#view-web-security #web-security-container {
   max-width: 1200px;
   margin: 0 auto;
   padding: 1.5rem 1rem;
   background-color: var(--ws-bg-base);
 }
 
-:is(#web-security-container, #websec-module-content) * {
+#view-web-security :is(#web-security-container, #websec-module-content) * {
   box-sizing: border-box;
 }
 
@@ -49,13 +49,13 @@
    Header & Subheader
    ========================================================================== */
 
-:is(#web-security-container, #websec-module-content) .ws-header {
+#view-web-security :is(#web-security-container, #websec-module-content) .ws-header {
   margin-bottom: 2rem;
   border-bottom: 1px solid var(--ws-border);
   padding-bottom: 1.25rem;
 }
 
-:is(#web-security-container, #websec-module-content) .ws-title-row {
+#view-web-security :is(#web-security-container, #websec-module-content) .ws-title-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -63,7 +63,7 @@
   gap: 1rem;
 }
 
-:is(#web-security-container, #websec-module-content) .ws-main-title {
+#view-web-security :is(#web-security-container, #websec-module-content) .ws-main-title {
   font-size: 1.85rem;
   font-weight: 700;
   color: var(--ws-text-bright);
@@ -76,7 +76,7 @@
   -webkit-text-fill-color: transparent;
 }
 
-:is(#web-security-container, #websec-module-content) .ws-badge {
+#view-web-security :is(#web-security-container, #websec-module-content) .ws-badge {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
@@ -91,19 +91,19 @@
   color: var(--ws-text-muted);
 }
 
-:is(#web-security-container, #websec-module-content) .ws-badge-simulated {
+#view-web-security :is(#web-security-container, #websec-module-content) .ws-badge-simulated {
   border-color: rgba(210, 153, 34, 0.4);
   background: rgba(210, 153, 34, 0.12);
   color: #e3b341;
 }
 
-:is(#web-security-container, #websec-module-content) .ws-badge-secure {
+#view-web-security :is(#web-security-container, #websec-module-content) .ws-badge-secure {
   border-color: rgba(63, 185, 80, 0.4);
   background: rgba(63, 185, 80, 0.12);
   color: #56d364;
 }
 
-:is(#web-security-container, #websec-module-content) .ws-subtitle {
+#view-web-security :is(#web-security-container, #websec-module-content) .ws-subtitle {
   margin-top: 0.6rem;
   margin-bottom: 0;
   font-size: 0.95rem;
@@ -115,7 +115,7 @@
    Navigation Tabs (SQLi vs XSS)
    ========================================================================== */
 
-:is(#web-security-container, #websec-module-content) .ws-nav-tabs {
+#view-web-security :is(#web-security-container, #websec-module-content) .ws-nav-tabs {
   display: flex;
   gap: 0.5rem;
   margin-bottom: 1.75rem;
@@ -124,7 +124,7 @@
   overflow-x: auto;
 }
 
-:is(#web-security-container, #websec-module-content) .ws-tab-btn {
+#view-web-security :is(#web-security-container, #websec-module-content) .ws-tab-btn {
   background: transparent;
   color: var(--ws-text-muted);
   border: 1px solid transparent;
@@ -140,12 +140,12 @@
   white-space: nowrap;
 }
 
-:is(#web-security-container, #websec-module-content) .ws-tab-btn:hover {
+#view-web-security :is(#web-security-container, #websec-module-content) .ws-tab-btn:hover {
   color: var(--ws-text-bright);
   background: rgba(255, 255, 255, 0.04);
 }
 
-:is(#web-security-container, #websec-module-content) .ws-tab-btn.active {
+#view-web-security :is(#web-security-container, #websec-module-content) .ws-tab-btn.active {
   color: var(--ws-text-bright);
   background: var(--ws-bg-card);
   border-color: var(--ws-border);
@@ -153,7 +153,7 @@
   position: relative;
 }
 
-:is(#web-security-container, #websec-module-content) .ws-tab-btn.active::after {
+#view-web-security :is(#web-security-container, #websec-module-content) .ws-tab-btn.active::after {
   content: "";
   position: absolute;
   bottom: -0.55rem;
@@ -168,12 +168,12 @@
    Section Views
    ========================================================================== */
 
-:is(#web-security-container, #websec-module-content) .ws-section {
+#view-web-security :is(#web-security-container, #websec-module-content) .ws-section {
   display: none;
   animation: wsFadeIn 0.25s ease-out;
 }
 
-:is(#web-security-container, #websec-module-content) .ws-section.active {
+#view-web-security :is(#web-security-container, #websec-module-content) .ws-section.active {
   display: block;
 }
 
@@ -186,7 +186,7 @@
    Cards & Layout Grids
    ========================================================================== */
 
-:is(#web-security-container, #websec-module-content) .ws-card {
+#view-web-security :is(#web-security-container, #websec-module-content) .ws-card {
   background: var(--ws-bg-card);
   border: 1px solid var(--ws-border);
   border-radius: 8px;
@@ -196,11 +196,11 @@
   transition: border-color 0.2s ease;
 }
 
-:is(#web-security-container, #websec-module-content) .ws-card:hover {
+#view-web-security :is(#web-security-container, #websec-module-content) .ws-card:hover {
   border-color: var(--ws-border-hover);
 }
 
-:is(#web-security-container, #websec-module-content) .ws-card-header {
+#view-web-security :is(#web-security-container, #websec-module-content) .ws-card-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -209,21 +209,21 @@
   margin-bottom: 1rem;
 }
 
-:is(#web-security-container, #websec-module-content) .ws-card-title {
+#view-web-security :is(#web-security-container, #websec-module-content) .ws-card-title {
   margin: 0;
   font-size: 1.2rem;
   font-weight: 600;
   color: var(--ws-text-bright);
 }
 
-:is(#web-security-container, #websec-module-content) .ws-grid-2col {
+#view-web-security :is(#web-security-container, #websec-module-content) .ws-grid-2col {
   display: grid;
   grid-template-columns: 1fr;
   gap: 1.25rem;
 }
 
 @media (min-width: 900px) {
-  :is(#web-security-container, #websec-module-content) .ws-grid-2col {
+  #view-web-security :is(#web-security-container, #websec-module-content) .ws-grid-2col {
     grid-template-columns: 1fr 1fr;
   }
 }
@@ -232,11 +232,11 @@
    Input Controls & Presets
    ========================================================================== */
 
-:is(#web-security-container, #websec-module-content) .ws-form-group {
+#view-web-security :is(#web-security-container, #websec-module-content) .ws-form-group {
   margin-bottom: 1rem;
 }
 
-:is(#web-security-container, #websec-module-content) .ws-label {
+#view-web-security :is(#web-security-container, #websec-module-content) .ws-label {
   display: block;
   font-size: 0.85rem;
   font-weight: 600;
@@ -244,7 +244,7 @@
   margin-bottom: 0.4rem;
 }
 
-:is(#web-security-container, #websec-module-content) .ws-input {
+#view-web-security :is(#web-security-container, #websec-module-content) .ws-input {
   width: 100%;
   padding: 0.65rem 0.85rem;
   font-family: var(--ws-font-mono);
@@ -257,16 +257,16 @@
   transition: all 0.2s ease;
 }
 
-:is(#web-security-container, #websec-module-content) .ws-input:focus {
+#view-web-security :is(#web-security-container, #websec-module-content) .ws-input:focus {
   border-color: var(--ws-accent-blue);
   box-shadow: 0 0 0 3px var(--ws-blue-glow);
 }
 
-:is(#web-security-container, #websec-module-content) .ws-presets-wrapper {
+#view-web-security :is(#web-security-container, #websec-module-content) .ws-presets-wrapper {
   margin-top: 0.75rem;
 }
 
-:is(#web-security-container, #websec-module-content) .ws-presets-title {
+#view-web-security :is(#web-security-container, #websec-module-content) .ws-presets-title {
   font-size: 0.78rem;
   text-transform: uppercase;
   color: var(--ws-text-muted);
@@ -275,13 +275,13 @@
   margin-bottom: 0.4rem;
 }
 
-:is(#web-security-container, #websec-module-content) .ws-chip-group {
+#view-web-security :is(#web-security-container, #websec-module-content) .ws-chip-group {
   display: flex;
   flex-wrap: wrap;
   gap: 0.45rem;
 }
 
-:is(#web-security-container, #websec-module-content) .ws-chip {
+#view-web-security :is(#web-security-container, #websec-module-content) .ws-chip {
   background: var(--ws-bg-inner);
   border: 1px solid var(--ws-border);
   color: var(--ws-accent-blue);
@@ -293,29 +293,29 @@
   transition: all 0.15s ease;
 }
 
-:is(#web-security-container, #websec-module-content) .ws-chip:hover {
+#view-web-security :is(#web-security-container, #websec-module-content) .ws-chip:hover {
   background: rgba(88, 166, 255, 0.1);
   border-color: var(--ws-accent-blue);
   color: var(--ws-text-bright);
 }
 
-:is(#web-security-container, #websec-module-content) .ws-chip-danger {
+#view-web-security :is(#web-security-container, #websec-module-content) .ws-chip-danger {
   color: #ff7b72;
 }
 
-:is(#web-security-container, #websec-module-content) .ws-chip-danger:hover {
+#view-web-security :is(#web-security-container, #websec-module-content) .ws-chip-danger:hover {
   background: rgba(248, 81, 73, 0.1);
   border-color: var(--ws-accent-red);
 }
 
-:is(#web-security-container, #websec-module-content) .ws-actions-row {
+#view-web-security :is(#web-security-container, #websec-module-content) .ws-actions-row {
   display: flex;
   align-items: center;
   gap: 0.75rem;
   margin-top: 1rem;
 }
 
-:is(#web-security-container, #websec-module-content) .ws-btn {
+#view-web-security :is(#web-security-container, #websec-module-content) .ws-btn {
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
@@ -328,23 +328,23 @@
   transition: all 0.2s ease;
 }
 
-:is(#web-security-container, #websec-module-content) .ws-btn-primary {
+#view-web-security :is(#web-security-container, #websec-module-content) .ws-btn-primary {
   background: #238636;
   color: #ffffff;
   border-color: rgba(240, 246, 252, 0.1);
 }
 
-:is(#web-security-container, #websec-module-content) .ws-btn-primary:hover {
+#view-web-security :is(#web-security-container, #websec-module-content) .ws-btn-primary:hover {
   background: #2ea043;
 }
 
-:is(#web-security-container, #websec-module-content) .ws-btn-secondary {
+#view-web-security :is(#web-security-container, #websec-module-content) .ws-btn-secondary {
   background: var(--ws-bg-inner);
   color: var(--ws-text-main);
   border-color: var(--ws-border);
 }
 
-:is(#web-security-container, #websec-module-content) .ws-btn-secondary:hover {
+#view-web-security :is(#web-security-container, #websec-module-content) .ws-btn-secondary:hover {
   background: rgba(255, 255, 255, 0.05);
   border-color: var(--ws-text-muted);
 }
@@ -353,7 +353,7 @@
    Code & Query Inspection Panels
    ========================================================================== */
 
-:is(#web-security-container, #websec-module-content) .ws-code-panel {
+#view-web-security :is(#web-security-container, #websec-module-content) .ws-code-panel {
   background: var(--ws-bg-code);
   border: 1px solid var(--ws-border);
   border-radius: 6px;
@@ -363,7 +363,7 @@
   overflow-x: auto;
 }
 
-:is(#web-security-container, #websec-module-content) .ws-code-panel-label {
+#view-web-security :is(#web-security-container, #websec-module-content) .ws-code-panel-label {
   font-size: 0.72rem;
   text-transform: uppercase;
   letter-spacing: 0.05em;
@@ -374,19 +374,19 @@
   justify-content: space-between;
 }
 
-:is(#web-security-container, #websec-module-content) .ws-code-panel-label.label-vulnerable {
+#view-web-security :is(#web-security-container, #websec-module-content) .ws-code-panel-label.label-vulnerable {
   color: var(--ws-accent-red);
 }
 
-:is(#web-security-container, #websec-module-content) .ws-code-panel-label.label-secure {
+#view-web-security :is(#web-security-container, #websec-module-content) .ws-code-panel-label.label-secure {
   color: var(--ws-accent-green);
 }
 
-:is(#web-security-container, #websec-module-content) .ws-code-panel-label.label-neutral {
+#view-web-security :is(#web-security-container, #websec-module-content) .ws-code-panel-label.label-neutral {
   color: var(--ws-accent-cyan);
 }
 
-:is(#web-security-container, #websec-module-content) pre.ws-code-pre {
+#view-web-security :is(#web-security-container, #websec-module-content) pre.ws-code-pre {
   margin: 0;
   font-family: var(--ws-font-mono);
   font-size: 0.85rem;
@@ -396,7 +396,7 @@
   color: var(--ws-text-main);
 }
 
-:is(#web-security-container, #websec-module-content) .ws-highlight-injected {
+#view-web-security :is(#web-security-container, #websec-module-content) .ws-highlight-injected {
   background: rgba(248, 81, 73, 0.25);
   color: #ffa198;
   padding: 0.1rem 0.3rem;
@@ -405,7 +405,7 @@
   font-weight: 700;
 }
 
-:is(#web-security-container, #websec-module-content) .ws-highlight-safe {
+#view-web-security :is(#web-security-container, #websec-module-content) .ws-highlight-safe {
   background: rgba(63, 185, 80, 0.2);
   color: #7ee787;
   padding: 0.1rem 0.3rem;
@@ -414,12 +414,12 @@
   font-weight: 700;
 }
 
-:is(#web-security-container, #websec-module-content) .ws-code-keyword {
+#view-web-security :is(#web-security-container, #websec-module-content) .ws-code-keyword {
   color: #ff7b72;
   font-weight: 600;
 }
 
-:is(#web-security-container, #websec-module-content) .ws-code-literal {
+#view-web-security :is(#web-security-container, #websec-module-content) .ws-code-literal {
   color: #a5d6ff;
 }
 
@@ -427,21 +427,21 @@
    Results Table & Simulated Data Views
    ========================================================================== */
 
-:is(#web-security-container, #websec-module-content) .ws-table-wrapper {
+#view-web-security :is(#web-security-container, #websec-module-content) .ws-table-wrapper {
   overflow-x: auto;
   border: 1px solid var(--ws-border);
   border-radius: 6px;
   background: var(--ws-bg-inner);
 }
 
-:is(#web-security-container, #websec-module-content) .ws-table {
+#view-web-security :is(#web-security-container, #websec-module-content) .ws-table {
   width: 100%;
   border-collapse: collapse;
   font-size: 0.85rem;
   text-align: left;
 }
 
-:is(#web-security-container, #websec-module-content) .ws-table th {
+#view-web-security :is(#web-security-container, #websec-module-content) .ws-table th {
   background: #121820;
   color: var(--ws-text-bright);
   padding: 0.6rem 0.75rem;
@@ -449,7 +449,7 @@
   font-weight: 600;
 }
 
-:is(#web-security-container, #websec-module-content) .ws-table td {
+#view-web-security :is(#web-security-container, #websec-module-content) .ws-table td {
   padding: 0.6rem 0.75rem;
   border-bottom: 1px solid rgba(48, 54, 61, 0.5);
   color: var(--ws-text-main);
@@ -457,15 +457,15 @@
   font-size: 0.82rem;
 }
 
-:is(#web-security-container, #websec-module-content) .ws-table tr:last-child td {
+#view-web-security :is(#web-security-container, #websec-module-content) .ws-table tr:last-child td {
   border-bottom: none;
 }
 
-:is(#web-security-container, #websec-module-content) .ws-table tr:hover td {
+#view-web-security :is(#web-security-container, #websec-module-content) .ws-table tr:hover td {
   background: rgba(255, 255, 255, 0.02);
 }
 
-:is(#web-security-container, #websec-module-content) .ws-status-banner {
+#view-web-security :is(#web-security-container, #websec-module-content) .ws-status-banner {
   padding: 0.75rem 1rem;
   border-radius: 6px;
   font-size: 0.88rem;
@@ -476,19 +476,19 @@
   line-height: 1.45;
 }
 
-:is(#web-security-container, #websec-module-content) .ws-status-alert {
+#view-web-security :is(#web-security-container, #websec-module-content) .ws-status-alert {
   background: rgba(248, 81, 73, 0.12);
   border: 1px solid rgba(248, 81, 73, 0.35);
   color: #ff7b72;
 }
 
-:is(#web-security-container, #websec-module-content) .ws-status-success {
+#view-web-security :is(#web-security-container, #websec-module-content) .ws-status-success {
   background: rgba(63, 185, 80, 0.12);
   border: 1px solid rgba(63, 185, 80, 0.35);
   color: #7ee787;
 }
 
-:is(#web-security-container, #websec-module-content) .ws-status-info {
+#view-web-security :is(#web-security-container, #websec-module-content) .ws-status-info {
   background: rgba(56, 139, 253, 0.12);
   border: 1px solid rgba(56, 139, 253, 0.35);
   color: #79c0ff;
@@ -498,7 +498,7 @@
    Live Safe Preview Box (XSS Demo)
    ========================================================================== */
 
-:is(#web-security-container, #websec-module-content) .ws-preview-box {
+#view-web-security :is(#web-security-container, #websec-module-content) .ws-preview-box {
   background: #080c12;
   border: 1px dashed var(--ws-border);
   border-radius: 6px;
@@ -512,7 +512,7 @@
   align-items: center;
 }
 
-:is(#web-security-container, #websec-module-content) .ws-preview-empty {
+#view-web-security :is(#web-security-container, #websec-module-content) .ws-preview-empty {
   color: var(--ws-text-muted);
   font-style: italic;
   font-size: 0.85rem;
@@ -522,7 +522,7 @@
    Educational Breakdown / Accordion / Info Box
    ========================================================================== */
 
-:is(#web-security-container, #websec-module-content) .ws-explanation-box {
+#view-web-security :is(#web-security-container, #websec-module-content) .ws-explanation-box {
   background: rgba(188, 140, 255, 0.05);
   border: 1px solid rgba(188, 140, 255, 0.2);
   border-radius: 8px;
@@ -530,7 +530,7 @@
   margin-top: 1.25rem;
 }
 
-:is(#web-security-container, #websec-module-content) .ws-explanation-title {
+#view-web-security :is(#web-security-container, #websec-module-content) .ws-explanation-title {
   margin: 0 0 0.5rem 0;
   font-size: 0.95rem;
   font-weight: 700;
@@ -540,29 +540,29 @@
   gap: 0.4rem;
 }
 
-:is(#web-security-container, #websec-module-content) .ws-explanation-text {
+#view-web-security :is(#web-security-container, #websec-module-content) .ws-explanation-text {
   margin: 0;
   font-size: 0.88rem;
   line-height: 1.55;
   color: var(--ws-text-main);
 }
 
-:is(#web-security-container, #websec-module-content) .ws-explanation-text p {
+#view-web-security :is(#web-security-container, #websec-module-content) .ws-explanation-text p {
   margin: 0 0 0.5rem 0;
 }
 
-:is(#web-security-container, #websec-module-content) .ws-explanation-text p:last-child {
+#view-web-security :is(#web-security-container, #websec-module-content) .ws-explanation-text p:last-child {
   margin-bottom: 0;
 }
 
-:is(#web-security-container, #websec-module-content) .ws-entity-grid {
+#view-web-security :is(#web-security-container, #websec-module-content) .ws-entity-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
   gap: 0.5rem;
   margin-top: 0.75rem;
 }
 
-:is(#web-security-container, #websec-module-content) .ws-entity-item {
+#view-web-security :is(#web-security-container, #websec-module-content) .ws-entity-item {
   background: var(--ws-bg-code);
   border: 1px solid var(--ws-border);
   border-radius: 4px;
@@ -574,12 +574,12 @@
   justify-content: space-between;
 }
 
-:is(#web-security-container, #websec-module-content) .ws-entity-char {
+#view-web-security :is(#web-security-container, #websec-module-content) .ws-entity-char {
   color: #ff7b72;
   font-weight: 700;
 }
 
-:is(#web-security-container, #websec-module-content) .ws-entity-encoded {
+#view-web-security :is(#web-security-container, #websec-module-content) .ws-entity-encoded {
   color: #7ee787;
 }
 
@@ -588,25 +588,25 @@
    ========================================================================== */
 
 @media (max-width: 600px) {
-  #web-security-container {
+  #view-web-security #web-security-container {
     padding: 1rem 0.5rem;
   }
 
-  :is(#web-security-container, #websec-module-content) .ws-main-title {
+  #view-web-security :is(#web-security-container, #websec-module-content) .ws-main-title {
     font-size: 1.4rem;
   }
 
-  :is(#web-security-container, #websec-module-content) .ws-tab-btn {
+  #view-web-security :is(#web-security-container, #websec-module-content) .ws-tab-btn {
     padding: 0.5rem 0.75rem;
     font-size: 0.85rem;
   }
 
-  :is(#web-security-container, #websec-module-content) .ws-actions-row {
+  #view-web-security :is(#web-security-container, #websec-module-content) .ws-actions-row {
     flex-direction: column;
     align-items: stretch;
   }
 
-  :is(#web-security-container, #websec-module-content) .ws-btn {
+  #view-web-security :is(#web-security-container, #websec-module-content) .ws-btn {
     justify-content: center;
   }
 }

@@ -714,8 +714,14 @@
   }
 
   // ---------------------------------------------------------------------------
-  // 9. Expose Module Globally for CYBERLAB
+  // 9. Expose Module Globally & Auto-Initialize on DOMContentLoaded
   // ---------------------------------------------------------------------------
   window.initWebSecurity = initWebSecurity;
+
+  document.addEventListener('DOMContentLoaded', () => {
+    if (document.getElementById('websec-module-content')) {
+      initWebSecurity('websec-module-content');
+    }
+  });
 
 })();
