@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cryptography Lab — CYBERLAB</title>
+    <link rel="stylesheet" href="crypto-demo.css">
+</head>
+
+<body>
+    <div class="crypto-wrapper">
+        <!-- Top Navigation -->
+        <nav class="top-nav" aria-label="Module Navigation">
+            <a href="#hero" class="nav-brand">
+                <span class="brand-dot"></span>
+                <span>CYBERLAB</span>
+            </a>
+            <ul class="nav-links">
+                <li><a href="#caesar-section" class="nav-link">Caesar Cipher</a></li>
+                <li><a href="#sha256-section" class="nav-link">SHA-256 Hashing</a></li>
+                <li><a href="#avalanche-section" class="nav-link">Avalanche Effect</a></li>
+                <li><a href="#quiz-section" class="nav-link">Knowledge Quiz</a></li>
+            </ul>
+            <span class="nav-badge">Module 1 &bull; Member 2</span>
+        </nav>
+
+        <!-- Header Hero -->
+        <header id="hero" class="hero">
+            <div class="hero-meta">Interactive Cybersecurity Playground</div>
+            <h1 class="hero-title">Cryptography Lab</h1>
+            <p class="hero-description">
+                Master the foundations of data confidentiality and integrity. Experiment with classical substitution
+                ciphers, explore one-way cryptographic hashing, and observe how cryptographic diffusion protects modern
+                communications.
+            </p>
+        </header>
+
+        <!-- Main Learning Modules -->
+        <main>
+            <!-- --------------------------------------------------------------
+                 Module 1: Caesar Cipher
+                 -------------------------------------------------------------- -->
+            <section class="lab-card" id="caesar-section">
+                <div class="card-top">
+                    <div class="card-title-group">
+                        <span class="step-indicator">01</span>
+                        <h2 class="card-title">Caesar Cipher</h2>
+                    </div>
+                    <span class="card-tag tag-blue">Classical Substitution</span>
+                </div>
+                <p class="card-subtitle">
+                    The Caesar cipher shifts each letter in the English alphabet by a fixed integer key \(k\). When
+                    shifting past Z, the cipher wraps around back to A using modular arithmetic: \(C = (P + k)
+                    \pmod{26}\).
+                </p>
+
+                <div class="concept-callout">
+                    <span>&bull;</span>
+                    <div>
+                        <strong>Key Concept:</strong> Substitution ciphers provide <em>reversible symmetric
+                            encryption</em>. The same key is used to both scramble and restore the original text, while
+                        preserving spaces and punctuation.
+                    </div>
+                </div>
+
+                <div class="form-grid-shift">
+                    <div class="form-field">
+                        <label for="caesar-text" class="field-label">
+                            <span>Input Message</span>
+                            <span class="field-hint" id="caesar-char-count">17 characters</span>
+                        </label>
+                        <textarea id="caesar-text" class="input-textarea"
+                            placeholder="Type a message to encrypt or decrypt...">Attack at dawn! 0500</textarea>
+                    </div>
+
+                    <div class="form-field">
+                        <label for="caesar-shift" class="field-label">
+                            <span>Shift Key (k)</span>
+                            <span class="field-hint">Integers only</span>
+                        </label>
+                        <input type="number" id="caesar-shift" class="input-text" value="3" step="1">
+                        <div class="presets-group" style="margin-top: 10px;">
+                            <span class="preset-label">Presets:</span>
+                            <button type="button" class="chip-btn" data-caesar-shift="3">Shift 3 (Caesar)</button>
+                            <button type="button" class="chip-btn" data-caesar-shift="13">Shift 13 (ROT13)</button>
+                            <button type="button" class="chip-btn" data-caesar-shift="-1">Shift -1 (Back)</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="presets-group" style="margin-bottom: 8px;">
+                    <span class="preset-label">Sample Texts:</span>
+                    <button type="button" class="chip-btn"
+                        data-caesar-text="The quick brown fox jumps over the lazy dog.">Pangram</button>
+                    <button type="button" class="chip-btn" data-caesar-text="CYBERLAB{classical_cryptography_101}">Flag
+                        Format</button>
+                </div>
+
+                <div class="actions-row">
+                    <button type="button" id="btn-caesar-encrypt" class="btn btn-primary">
+                        <span>Encrypt Message &rarr;</span>
+                    </button>
+                    <button type="button" id="btn-caesar-decrypt" class="btn btn-secondary">
+                        <span>&larr; Decrypt Message</span>
+                    </button>
+                    <button type="button" id="btn-caesar-swap" class="btn btn-secondary btn-sm"
+                        title="Copy output back into input to test reverse operation">
+                        <span>Swap Output to Input</span>
+                    </button>
+                </div>
+
+                <div id="caesar-error" class="alert-box alert-error" role="alert"></div>
+
+                <div class="output-panel">
+                    <div class="output-header">
+                        <span class="output-title">Cipher Output</span>
+                        <div class="output-actions">
+                            <button type="button" id="btn-caesar-copy" class="btn-copy">Copy Result</button>
+                        </div>
+                    </div>
+                    <div id="caesar-result" class="output-body">Dwwdfn dw gdzq! 0500</div>
+                </div>
+
+                <!-- Dynamic Learning Feedback: Caesar Cipher -->
+                <div class="feedback-panel" id="caesar-feedback">
+                    <div class="feedback-header">
+                        <span class="feedback-badge badge-blue">Interactive Learning Feedback</span>
+                        <span class="feedback-title">Shift Mechanics & Character Mapping</span>
+                    </div>
+                    <div class="feedback-body" id="caesar-feedback-body">
+                        <!-- Populated dynamically by crypto-demo.js -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- --------------------------------------------------------------
+                 Module 2: SHA-256 Hashing
+                 -------------------------------------------------------------- -->
+            <section class="lab-card" id="sha256-section">
+                <div class="card-top">
+                    <div class="card-title-group">
+                        <span class="step-indicator">02</span>
+                        <h2 class="card-title">SHA-256 Cryptographic Hashing</h2>
+                    </div>
+                    <span class="card-tag tag-emerald">Integrity & One-Way</span>
+                </div>
+                <p class="card-subtitle">
+                    Cryptographic hashing is a one-way mathematical function. It compresses any message into a unique,
+                    fixed-length 256-bit (64 hexadecimal characters) digest. Unlike encryption, a hash cannot be
+                    decrypted back into the original plaintext.
+                </p>
+
+                <div class="concept-callout">
+                    <span>&bull;</span>
+                    <div>
+                        <strong>Key Concept:</strong> Hashes guarantee <em>data integrity</em>. Even a single changed
+                        byte produces an entirely distinct hash, allowing verification that a file or password has not
+                        been tampered with.
+                    </div>
+                </div>
+
+                <div class="form-field">
+                    <label for="sha256-text" class="field-label">
+                        <span>Input Data</span>
+                        <span class="field-hint" id="sha256-char-count">8 characters (8 bytes)</span>
+                    </label>
+                    <textarea id="sha256-text" class="input-textarea" placeholder="Enter any string, password, or message to compute its hash...">cyberlab</textarea>
+                </div>
+
+                <div class="presets-group">
+                    <span class="preset-label">Transform Input:</span>
+                    <button type="button" class="chip-btn" id="btn-sha256-lowercase">Lowercase Input</button>
+                    <button type="button" class="chip-btn" id="btn-sha256-capitalize">Capitalize First Letter</button>
+                    <span class="preset-label" style="margin-left: 8px;">Presets:</span>
+                    <button type="button" class="chip-btn" data-sha256-sample="">Empty String</button>
+                    <button type="button" class="chip-btn"
+                        data-sha256-sample="The quick brown fox jumps over the lazy dog">Standard Pangram</button>
+                </div>
+
+                <div class="actions-row">
+                    <button type="button" id="btn-sha256-hash" class="btn btn-primary">
+                        <span>Compute SHA-256 Hash</span>
+                    </button>
+                </div>
+
+                <div id="sha256-error" class="alert-box alert-error" role="alert"></div>
+
+                <div class="output-panel">
+                    <div class="output-header">
+                        <span class="output-title">SHA-256 Hex Digest (64 Characters / 256 Bits)</span>
+                        <div class="output-actions">
+                            <button type="button" id="btn-sha256-copy" class="btn-copy">Copy Hash</button>
+                        </div>
+                    </div>
+                    <div id="sha256-result" class="output-body hash-display">-</div>
+                </div>
+
+                <!-- Dynamic Learning Feedback: SHA-256 -->
+                <div class="feedback-panel" id="sha256-feedback">
+                    <div class="feedback-header">
+                        <span class="feedback-badge badge-emerald">Interactive Learning Feedback</span>
+                        <span class="feedback-title">Digest Properties & One-Way Verification</span>
+                    </div>
+                    <div class="feedback-body" id="sha256-feedback-body">
+                        <!-- Populated dynamically by crypto-demo.js -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- --------------------------------------------------------------
+                 Module 3: Avalanche Effect
+                 -------------------------------------------------------------- -->
+            <section class="lab-card" id="avalanche-section">
+                <div class="card-top">
+                    <div class="card-title-group">
+                        <span class="step-indicator">03</span>
+                        <h2 class="card-title">Avalanche Effect Visualizer</h2>
+                    </div>
+                    <span class="card-tag tag-indigo">Diffusion Analysis</span>
+                </div>
+                <p class="card-subtitle">
+                    A secure hash function must exhibit the <strong>avalanche effect</strong> (high diffusion). When an
+                    input changes by even a single bit or character, each output bit should have a 50% chance of
+                    flipping, completely breaking any correlation between input and output.
+                </p>
+
+                <div class="concept-callout">
+                    <span>&bull;</span>
+                    <div>
+                        <strong>Why 50% is the Target:</strong> If only 5% of bits change, the output leaks patterns. If
+                        100% change, the output is just an inversion. Exactly ~50% bit divergence demonstrates complete
+                        pseudorandom diffusion.
+                    </div>
+                </div>
+
+                <div class="form-grid-2">
+                    <div class="form-field">
+                        <label for="avalanche-input-1" class="field-label">
+                            <span>Message A (Baseline)</span>
+                        </label>
+                        <input type="text" id="avalanche-input-1" class="input-text" value="cyberlab">
+                    </div>
+                    <div class="form-field">
+                        <label for="avalanche-input-2" class="field-label">
+                            <span>Message B (Modified)</span>
+                        </label>
+                        <input type="text" id="avalanche-input-2" class="input-text" value="cyberlab!">
+                    </div>
+                </div>
+
+                <div class="presets-group">
+                    <span class="preset-label">Comparison Scenarios:</span>
+                    <button type="button" class="chip-btn" data-avalanche-pair="cyberlab|cyberlab!">Add 1 Character
+                        (!)</button>
+                    <button type="button" class="chip-btn" data-avalanche-pair="password123|Password123">Case Change (p
+                        &rarr; P)</button>
+                    <button type="button" class="chip-btn" data-avalanche-pair="attack at 0500|attack at 0501">1 Digit
+                        Flip (0 &rarr; 1)</button>
+                </div>
+
+                <div class="actions-row">
+                    <button type="button" id="btn-avalanche-compare" class="btn btn-primary">
+                        <span>Analyze Hash Differences</span>
+                    </button>
+                </div>
+
+                <div id="avalanche-error" class="alert-box alert-error" role="alert"></div>
+
+                <!-- Visual Hash Character Stream Comparison -->
+                <div class="avalanche-hashes-wrapper">
+                    <div class="hash-row">
+                        <div class="hash-row-header">
+                            <span>Hash Digest A</span>
+                            <span id="label-hash-1-len">64 hex chars</span>
+                        </div>
+                        <div id="avalanche-hash-1-stream" class="hash-chars-stream">-</div>
+                    </div>
+
+                    <div class="hash-row">
+                        <div class="hash-row-header">
+                            <span>Hash Digest B <span
+                                    style="color: var(--accent-amber); font-weight: normal;">(Highlighted characters
+                                    differ from Digest A)</span></span>
+                            <span id="label-hash-2-len">64 hex chars</span>
+                        </div>
+                        <div id="avalanche-hash-2-stream" class="hash-chars-stream">-</div>
+                    </div>
+                </div>
+
+                <!-- Metrics Dashboard -->
+                <div class="stats-container">
+                    <div class="metric-card">
+                        <div id="stat-bits-diff" class="metric-value">0 / 256</div>
+                        <div class="metric-label">Differing Bits</div>
+                        <div class="metric-sub">Measured via Bitwise XOR</div>
+                    </div>
+
+                    <div class="metric-card">
+                        <div id="stat-bit-percent" class="metric-value" style="color: var(--accent-blue);">0%</div>
+                        <div class="metric-label">Bit Change Rate</div>
+                        <div class="metric-sub">Optimal target is ~50%</div>
+                    </div>
+
+                    <div class="metric-card">
+                        <div id="stat-hex-diff" class="metric-value">0 / 64</div>
+                        <div class="metric-label">Hex Characters Altered</div>
+                        <div class="metric-sub" id="stat-hex-percent">0% character change</div>
+                    </div>
+                </div>
+
+                <!-- Visual Gauge Indicator -->
+                <div class="avalanche-gauge">
+                    <div class="gauge-header">
+                        <span>Bit Divergence Gauge</span>
+                        <span class="gauge-target">Target: 50% (Ideal Diffusion)</span>
+                    </div>
+                    <div class="gauge-track">
+                        <div class="gauge-target-line" title="Ideal 50% Diffusion Target"></div>
+                        <div id="avalanche-gauge-fill" class="gauge-fill"></div>
+                    </div>
+                </div>
+
+                <!-- Dynamic Learning Feedback: Avalanche Effect -->
+                <div class="feedback-panel" id="avalanche-feedback">
+                    <div class="feedback-header">
+                        <span class="feedback-badge badge-indigo">Interactive Learning Feedback</span>
+                        <span class="feedback-title">Statistical Analysis & Bit vs. Hex Interpretation</span>
+                    </div>
+                    <div class="feedback-body" id="avalanche-feedback-body">
+                        <!-- Populated dynamically by crypto-demo.js -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- --------------------------------------------------------------
+                 Module 4: Cryptography Knowledge Quiz
+                 -------------------------------------------------------------- -->
+            <section class="lab-card" id="quiz-section">
+                <div class="card-top">
+                    <div class="card-title-group">
+                        <span class="step-indicator">04</span>
+                        <h2 class="card-title">Cryptography Knowledge Quiz</h2>
+                    </div>
+                    <span class="card-tag tag-blue" id="quiz-difficulty-tag">Beginner</span>
+                </div>
+                <p class="card-subtitle">
+                    Test your understanding of classical substitution ciphers, modular arithmetic, one-way cryptographic
+                    hashing, and diffusion properties across Beginner, Intermediate, and Challenge tiers.
+                </p>
+
+                <!-- Quiz Progress Bar & Tracker -->
+                <div class="quiz-tracker-bar">
+                    <div class="tracker-info">
+                        <span id="quiz-progress-text">Question 1 of 15</span>
+                        <span id="quiz-level-indicator" class="level-indicator">Level: Beginner</span>
+                    </div>
+                    <div class="quiz-progress-track">
+                        <div id="quiz-progress-fill" class="quiz-progress-fill" style="width: 6.67%;"></div>
+                    </div>
+                </div>
+
+                <!-- Active Question Container -->
+                <div id="quiz-question-container" class="quiz-question-card">
+                    <h3 id="quiz-question-text" class="question-text">Loading question...</h3>
+                    <div id="quiz-options-container" class="options-grid">
+                        <!-- Options injected dynamically -->
+                    </div>
+                </div>
+
+                <!-- Quiz Navigation Buttons -->
+                <div class="quiz-nav-row" id="quiz-nav-row">
+                    <button type="button" id="btn-quiz-prev" class="btn btn-secondary" disabled>
+                        <span>&larr; Previous</span>
+                    </button>
+                    <div class="nav-spacer"></div>
+                    <button type="button" id="btn-quiz-next" class="btn btn-primary">
+                        <span>Next &rarr;</span>
+                    </button>
+                </div>
+
+                <!-- Quiz Results Panel (Hidden until submission) -->
+                <div id="quiz-results-container" class="quiz-results-panel" style="display: none;">
+                    <div class="results-summary-card">
+                        <div class="score-badge" id="quiz-score-badge">Score: 0 / 15</div>
+                        <h3 class="results-heading" id="quiz-results-heading">Quiz Completed!</h3>
+                        <p class="results-subtext" id="quiz-results-subtext">Review your detailed breakdown and answer
+                            explanations below.</p>
+                        <button type="button" id="btn-quiz-restart" class="btn btn-primary" style="margin-top: 14px;">
+                            <span>&circlearrowright; Restart Quiz</span>
+                        </button>
+                    </div>
+
+                    <div class="review-breakdown-list" id="quiz-review-list">
+                        <!-- Detailed review of all 15 questions injected dynamically -->
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="lab-footer">
+            <p><strong>CYBERLAB &bull; Interactive Cybersecurity Playground</strong></p>
+            <p class="footer-credits">Module 1: Cryptography &bull; Developed by Member 2 &bull; Client-Side Native Web
+                Crypto API</p>
+        </footer>
+    </div>
+
+    <!-- Scripts: Core Crypto Library first, then UI Controller -->
+    <script src="js/crypto.js"></script>
+    <script src="crypto-demo.js"></script>
+</body>
+
+</html>
