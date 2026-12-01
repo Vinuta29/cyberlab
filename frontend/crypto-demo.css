@@ -1,370 +1,241 @@
 /* ==========================================================================
-   CYBERLAB — Cryptography Lab Modern Stylesheet
+   CYBERLAB — Cryptography Lab Integrated Stylesheet
    Author: Member 2 (Cryptography)
    File: frontend/crypto-demo.css
+
+   All selectors are strictly scoped under #view-cryptography so shared
+   dashboard navigation, modals, light theme tokens, and teammate views
+   remain completely unaffected.
    ========================================================================== */
 
-:root {
-    --bg-page: #0a0e17;
-    --bg-surface: #101623;
-    --bg-card: #151d2e;
-    --bg-card-hover: #192338;
-    --bg-inset: #080c14;
-    --border-subtle: rgba(255, 255, 255, 0.08);
-    --border-strong: rgba(255, 255, 255, 0.14);
-    --border-focus: #3b82f6;
+#view-cryptography #crypto-module-content {
+    --crypto-bg-surface: #ffffff;
+    --crypto-bg-card: #f8fafc;
+    --crypto-bg-card-hover: #f1f5f9;
+    --crypto-bg-inset: #f1f5f9;
+    --crypto-border-subtle: #e2e8f0;
+    --crypto-border-strong: #cbd5e1;
+    --crypto-border-focus: #2563eb;
 
-    --text-primary: #f1f5f9;
-    --text-secondary: #94a3b8;
-    --text-muted: #64748b;
-    --text-inverse: #0f172a;
+    --crypto-text-primary: #0f172a;
+    --crypto-text-secondary: #475569;
+    --crypto-text-muted: #64748b;
 
-    --accent-blue: #3b82f6;
-    --accent-blue-hover: #2563eb;
-    --accent-blue-subtle: rgba(59, 130, 246, 0.12);
-    --accent-emerald: #10b981;
-    --accent-emerald-subtle: rgba(16, 185, 129, 0.12);
-    --accent-amber: #f59e0b;
-    --accent-amber-subtle: rgba(245, 158, 11, 0.15);
-    --accent-rose: #ef4444;
-    --accent-rose-subtle: rgba(239, 68, 68, 0.12);
-    --accent-indigo: #6366f1;
+    --crypto-accent-blue: #2563eb;
+    --crypto-accent-blue-hover: #1d4ed8;
+    --crypto-accent-blue-subtle: rgba(37, 99, 235, 0.09);
+    --crypto-accent-emerald: #059669;
+    --crypto-accent-emerald-subtle: rgba(5, 150, 105, 0.1);
+    --crypto-accent-amber: #d97706;
+    --crypto-accent-amber-subtle: rgba(217, 119, 6, 0.14);
+    --crypto-accent-rose: #dc2626;
+    --crypto-accent-rose-subtle: rgba(220, 38, 38, 0.08);
+    --crypto-accent-indigo: #4f46e5;
+    --crypto-accent-indigo-subtle: rgba(79, 70, 229, 0.09);
 
-    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+    --crypto-radius-sm: 6px;
+    --crypto-radius-md: 10px;
+    --crypto-radius-lg: 14px;
+    --crypto-radius-full: 9999px;
 
-    --radius-sm: 6px;
-    --radius-md: 10px;
-    --radius-lg: 14px;
-    --radius-full: 9999px;
+    --crypto-shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
+    --crypto-shadow-md: 0 6px 16px -4px rgba(15, 23, 42, 0.08);
+    --crypto-transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 
-    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.2);
-    --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.35);
-    --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.45);
-
-    --transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-* {
-    box-sizing: border-box;
-    margin: 0;
+    /* Reset integration slot wrapper so each lab card renders cleanly */
+    background: transparent;
+    border: none;
     padding: 0;
-}
-
-html {
-    scroll-behavior: smooth;
-}
-
-body {
-    background-color: var(--bg-page);
-    color: var(--text-primary);
-    font-family: var(--font-sans);
-    font-size: 15px;
-    line-height: 1.6;
-    min-height: 100vh;
-    padding: 32px 20px 60px;
-    -webkit-font-smoothing: antialiased;
-}
-
-.crypto-wrapper {
-    max-width: 1040px;
-    margin: 0 auto;
-}
-
-/* --------------------------------------------------------------------------
-   Top Navigation & Header
-   -------------------------------------------------------------------------- */
-.top-nav {
+    box-shadow: none;
     display: flex;
-    justify-content: space-between;
-    align-items: center;
-    background: rgba(16, 22, 35, 0.85);
-    backdrop-filter: blur(12px);
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-full);
-    padding: 8px 16px;
-    margin-bottom: 36px;
-    position: sticky;
-    top: 16px;
-    z-index: 100;
-    box-shadow: var(--shadow-md);
+    flex-direction: column;
+    gap: 1.5rem;
 }
 
-.nav-brand {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    font-weight: 700;
-    font-size: 0.95rem;
-    color: var(--text-primary);
-    text-decoration: none;
-    letter-spacing: -0.01em;
-}
-
-.brand-dot {
-    width: 8px;
-    height: 8px;
-    border-radius: var(--radius-full);
-    background-color: var(--accent-blue);
-    box-shadow: 0 0 10px var(--accent-blue);
-}
-
-.nav-links {
-    display: flex;
-    gap: 6px;
-    list-style: none;
-}
-
-.nav-link {
-    color: var(--text-secondary);
-    text-decoration: none;
-    font-size: 0.85rem;
-    font-weight: 500;
-    padding: 6px 14px;
-    border-radius: var(--radius-full);
-    transition: var(--transition);
-}
-
-.nav-link:hover {
-    color: var(--text-primary);
-    background: rgba(255, 255, 255, 0.05);
-}
-
-.nav-badge {
-    font-size: 0.72rem;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    padding: 4px 10px;
-    border-radius: var(--radius-full);
-    background: var(--accent-blue-subtle);
-    color: var(--accent-blue);
-    border: 1px solid rgba(59, 130, 246, 0.25);
-}
-
-@media (max-width: 720px) {
-    .nav-links {
-        display: none;
-    }
-}
-
-/* Header Hero */
-.hero {
-    text-align: center;
-    padding: 24px 0 40px;
-    border-bottom: 1px solid var(--border-subtle);
-    margin-bottom: 40px;
-}
-
-.hero-meta {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 0.8rem;
-    color: var(--accent-blue);
-    background: var(--accent-blue-subtle);
-    border: 1px solid rgba(59, 130, 246, 0.25);
-    padding: 4px 14px;
-    border-radius: var(--radius-full);
-    margin-bottom: 16px;
-    font-weight: 500;
-}
-
-.hero-title {
-    font-size: 2.5rem;
-    font-weight: 800;
-    letter-spacing: -0.03em;
-    color: var(--text-primary);
-    margin-bottom: 14px;
-    line-height: 1.2;
-}
-
-.hero-description {
-    font-size: 1.1rem;
-    color: var(--text-secondary);
-    max-width: 660px;
-    margin: 0 auto;
-    font-weight: 400;
-    line-height: 1.6;
+#view-cryptography #crypto-module-content:hover {
+    border-color: transparent;
+    box-shadow: none;
 }
 
 /* --------------------------------------------------------------------------
    Cards & Layout
    -------------------------------------------------------------------------- */
-.lab-card {
-    background-color: var(--bg-surface);
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-lg);
-    padding: 32px;
-    margin-bottom: 40px;
-    box-shadow: var(--shadow-sm);
-    transition: var(--transition);
+#view-cryptography #crypto-module-content .lab-card {
+    background-color: var(--crypto-bg-surface);
+    border: 1px solid var(--crypto-border-subtle);
+    border-radius: var(--crypto-radius-lg);
+    padding: 1.75rem;
+    box-shadow: var(--crypto-shadow-sm);
+    transition: var(--crypto-transition);
 }
 
-.lab-card:hover {
-    border-color: var(--border-strong);
+#view-cryptography #crypto-module-content .lab-card:hover {
+    border-color: var(--crypto-border-strong);
+    box-shadow: var(--crypto-shadow-md);
 }
 
-.card-top {
+#view-cryptography #crypto-module-content .card-top {
     display: flex;
     justify-content: space-between;
     align-items: flex-start;
-    gap: 16px;
+    flex-wrap: wrap;
+    gap: 12px;
     margin-bottom: 10px;
 }
 
-.card-title-group {
+#view-cryptography #crypto-module-content .card-title-group {
     display: flex;
     align-items: center;
     gap: 12px;
 }
 
-.step-indicator {
+#view-cryptography #crypto-module-content .step-indicator {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     width: 28px;
     height: 28px;
-    border-radius: var(--radius-md);
-    background-color: var(--accent-blue-subtle);
-    color: var(--accent-blue);
+    border-radius: var(--crypto-radius-md);
+    background-color: var(--crypto-accent-blue-subtle);
+    color: var(--crypto-accent-blue);
     font-size: 0.85rem;
     font-weight: 700;
     font-family: var(--font-mono);
+    flex-shrink: 0;
 }
 
-.card-title {
-    font-size: 1.45rem;
+#view-cryptography #crypto-module-content .card-title {
+    font-size: 1.3rem;
     font-weight: 700;
     letter-spacing: -0.02em;
-    color: var(--text-primary);
+    color: var(--crypto-text-primary);
+    margin: 0;
 }
 
-.card-tag {
+#view-cryptography #crypto-module-content .card-tag {
     font-size: 0.72rem;
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.05em;
     padding: 3px 10px;
-    border-radius: var(--radius-full);
+    border-radius: var(--crypto-radius-full);
+    white-space: nowrap;
 }
 
-.tag-blue {
-    background: var(--accent-blue-subtle);
-    color: var(--accent-blue);
-    border: 1px solid rgba(59, 130, 246, 0.25);
+#view-cryptography #crypto-module-content .tag-blue {
+    background: var(--crypto-accent-blue-subtle);
+    color: var(--crypto-accent-blue);
+    border: 1px solid rgba(37, 99, 235, 0.22);
 }
 
-.tag-emerald {
-    background: var(--accent-emerald-subtle);
-    color: var(--accent-emerald);
-    border: 1px solid rgba(16, 185, 129, 0.25);
+#view-cryptography #crypto-module-content .tag-emerald {
+    background: var(--crypto-accent-emerald-subtle);
+    color: var(--crypto-accent-emerald);
+    border: 1px solid rgba(5, 150, 105, 0.25);
 }
 
-.tag-indigo {
-    background: rgba(99, 102, 241, 0.12);
-    color: var(--accent-indigo);
-    border: 1px solid rgba(99, 102, 241, 0.25);
+#view-cryptography #crypto-module-content .tag-indigo {
+    background: var(--crypto-accent-indigo-subtle);
+    color: var(--crypto-accent-indigo);
+    border: 1px solid rgba(79, 70, 229, 0.22);
 }
 
-.card-subtitle {
-    color: var(--text-secondary);
+#view-cryptography #crypto-module-content .card-subtitle {
+    color: var(--crypto-text-secondary);
     font-size: 0.95rem;
     line-height: 1.55;
-    margin-bottom: 24px;
+    margin-bottom: 20px;
     max-width: 820px;
 }
 
 /* Callout Banner */
-.concept-callout {
+#view-cryptography #crypto-module-content .concept-callout {
     display: flex;
     gap: 12px;
-    background: var(--bg-card);
-    border-left: 3px solid var(--accent-blue);
-    border-radius: 0 var(--radius-md) var(--radius-md) 0;
+    background: var(--crypto-bg-card);
+    border: 1px solid var(--crypto-border-subtle);
+    border-left: 3px solid var(--crypto-accent-blue);
+    border-radius: 0 var(--crypto-radius-md) var(--crypto-radius-md) 0;
     padding: 12px 16px;
-    margin-bottom: 24px;
+    margin-bottom: 20px;
     font-size: 0.88rem;
-    color: var(--text-secondary);
+    color: var(--crypto-text-secondary);
 }
 
-.concept-callout strong {
-    color: var(--text-primary);
+#view-cryptography #crypto-module-content .concept-callout strong {
+    color: var(--crypto-text-primary);
 }
 
 /* --------------------------------------------------------------------------
    Forms & Inputs
    -------------------------------------------------------------------------- */
-.form-grid-2 {
+#view-cryptography #crypto-module-content .form-grid-2 {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 20px;
     margin-bottom: 16px;
 }
 
-.form-grid-shift {
+#view-cryptography #crypto-module-content .form-grid-shift {
     display: grid;
-    grid-template-columns: 1fr 180px;
+    grid-template-columns: 1fr 220px;
     gap: 20px;
     margin-bottom: 16px;
 }
 
-@media (max-width: 680px) {
-    .form-grid-2,
-    .form-grid-shift {
-        grid-template-columns: 1fr;
-    }
-}
-
-.form-field {
+#view-cryptography #crypto-module-content .form-field {
     display: flex;
     flex-direction: column;
+    min-width: 0;
 }
 
-.field-label {
+#view-cryptography #crypto-module-content .field-label {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    color: var(--text-primary);
+    gap: 8px;
+    color: var(--crypto-text-primary);
     font-size: 0.88rem;
     font-weight: 600;
     margin-bottom: 8px;
 }
 
-.field-hint {
+#view-cryptography #crypto-module-content .field-hint {
     font-size: 0.78rem;
-    color: var(--text-muted);
+    color: var(--crypto-text-muted);
     font-weight: 400;
+    font-family: var(--font-mono);
 }
 
-.input-text,
-.input-textarea {
+#view-cryptography #crypto-module-content .input-text,
+#view-cryptography #crypto-module-content .input-textarea {
     width: 100%;
-    padding: 12px 14px;
-    background-color: var(--bg-inset);
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-md);
-    color: var(--text-primary);
-    font-family: inherit;
-    font-size: 0.95rem;
+    padding: 11px 14px;
+    background-color: var(--crypto-bg-inset);
+    border: 1px solid var(--crypto-border-subtle);
+    border-radius: var(--crypto-radius-md);
+    color: var(--crypto-text-primary);
+    font-family: var(--font-mono);
+    font-size: 0.92rem;
     line-height: 1.5;
-    transition: var(--transition);
+    transition: var(--crypto-transition);
 }
 
-.input-text:focus,
-.input-textarea:focus {
+#view-cryptography #crypto-module-content .input-text:focus,
+#view-cryptography #crypto-module-content .input-textarea:focus {
     outline: none;
-    border-color: var(--border-focus);
-    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+    background-color: var(--crypto-bg-surface);
+    border-color: var(--crypto-border-focus);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
 }
 
-.input-textarea {
+#view-cryptography #crypto-module-content .input-textarea {
     resize: vertical;
     min-height: 88px;
 }
 
 /* Presets & Chips */
-.presets-group {
+#view-cryptography #crypto-module-content .presets-group {
     display: flex;
     align-items: center;
     gap: 8px;
@@ -372,34 +243,34 @@ body {
     margin-top: 10px;
 }
 
-.preset-label {
-    font-size: 0.78rem;
-    color: var(--text-muted);
+#view-cryptography #crypto-module-content .preset-label {
+    font-size: 0.75rem;
+    color: var(--crypto-text-muted);
     text-transform: uppercase;
     letter-spacing: 0.04em;
     font-weight: 600;
 }
 
-.chip-btn {
-    background: var(--bg-card);
-    border: 1px solid var(--border-subtle);
-    color: var(--text-secondary);
+#view-cryptography #crypto-module-content .chip-btn {
+    background: var(--crypto-bg-card);
+    border: 1px solid var(--crypto-border-subtle);
+    color: var(--crypto-text-secondary);
     font-size: 0.8rem;
     font-weight: 500;
     padding: 4px 10px;
-    border-radius: var(--radius-full);
+    border-radius: var(--crypto-radius-full);
     cursor: pointer;
-    transition: var(--transition);
+    transition: var(--crypto-transition);
 }
 
-.chip-btn:hover {
-    color: var(--text-primary);
-    border-color: var(--border-strong);
-    background: var(--bg-card-hover);
+#view-cryptography #crypto-module-content .chip-btn:hover {
+    color: var(--crypto-accent-blue);
+    border-color: rgba(37, 99, 235, 0.35);
+    background: var(--crypto-accent-blue-subtle);
 }
 
-/* Buttons */
-.actions-row {
+/* Buttons (strictly inside #crypto-module-content) */
+#view-cryptography #crypto-module-content .actions-row {
     display: flex;
     align-items: center;
     gap: 12px;
@@ -407,386 +278,410 @@ body {
     margin: 20px 0;
 }
 
-.btn {
+#view-cryptography #crypto-module-content .btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 8px;
-    padding: 10px 20px;
+    padding: 10px 18px;
     font-size: 0.9rem;
     font-weight: 600;
-    border-radius: var(--radius-md);
+    border-radius: var(--crypto-radius-md);
     cursor: pointer;
     border: 1px solid transparent;
-    transition: var(--transition);
+    transition: var(--crypto-transition);
     user-select: none;
 }
 
-.btn:active {
+#view-cryptography #crypto-module-content .btn:active {
     transform: scale(0.98);
 }
 
-.btn-primary {
-    background-color: var(--accent-blue);
+#view-cryptography #crypto-module-content .btn-primary {
+    background-color: var(--crypto-accent-blue);
     color: #ffffff;
 }
 
-.btn-primary:hover {
-    background-color: var(--accent-blue-hover);
-    box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+#view-cryptography #crypto-module-content .btn-primary:hover {
+    background-color: var(--crypto-accent-blue-hover);
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.22);
 }
 
-.btn-secondary {
-    background-color: var(--bg-card);
-    color: var(--text-primary);
-    border-color: var(--border-subtle);
+#view-cryptography #crypto-module-content .btn-secondary {
+    background-color: var(--crypto-bg-card);
+    color: var(--crypto-text-primary);
+    border-color: var(--crypto-border-strong);
 }
 
-.btn-secondary:hover {
-    background-color: var(--bg-card-hover);
-    border-color: var(--border-strong);
+#view-cryptography #crypto-module-content .btn-secondary:hover {
+    background-color: var(--crypto-bg-card-hover);
+    border-color: var(--crypto-accent-blue);
+    color: var(--crypto-accent-blue);
 }
 
-.btn-sm {
-    padding: 6px 12px;
-    font-size: 0.8rem;
+#view-cryptography #crypto-module-content .btn-sm {
+    padding: 7px 12px;
+    font-size: 0.82rem;
 }
 
 /* --------------------------------------------------------------------------
    Outputs & Code Blocks
    -------------------------------------------------------------------------- */
-.output-panel {
-    background-color: var(--bg-card);
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-md);
+#view-cryptography #crypto-module-content .output-panel {
+    background-color: var(--crypto-bg-card);
+    border: 1px solid var(--crypto-border-subtle);
+    border-radius: var(--crypto-radius-md);
     overflow: hidden;
-    margin-top: 20px;
+    margin-top: 18px;
 }
 
-.output-header {
+#view-cryptography #crypto-module-content .output-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 10px;
     padding: 10px 16px;
-    background: rgba(0, 0, 0, 0.15);
-    border-bottom: 1px solid var(--border-subtle);
+    background: var(--crypto-bg-card-hover);
+    border-bottom: 1px solid var(--crypto-border-subtle);
 }
 
-.output-title {
-    font-size: 0.8rem;
+#view-cryptography #crypto-module-content .output-title {
+    font-size: 0.78rem;
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.05em;
-    color: var(--text-muted);
+    color: var(--crypto-text-secondary);
 }
 
-.output-actions {
+#view-cryptography #crypto-module-content .output-actions {
     display: flex;
     gap: 8px;
 }
 
-.btn-copy {
-    background: transparent;
-    border: 1px solid var(--border-subtle);
-    color: var(--text-secondary);
+#view-cryptography #crypto-module-content .btn-copy {
+    background: var(--crypto-bg-surface);
+    border: 1px solid var(--crypto-border-strong);
+    color: var(--crypto-text-secondary);
     font-size: 0.78rem;
     font-weight: 500;
-    padding: 3px 8px;
-    border-radius: var(--radius-sm);
+    padding: 3px 10px;
+    border-radius: var(--crypto-radius-sm);
     cursor: pointer;
-    transition: var(--transition);
+    transition: var(--crypto-transition);
 }
 
-.btn-copy:hover {
-    color: var(--text-primary);
-    border-color: var(--border-strong);
-    background: rgba(255, 255, 255, 0.04);
+#view-cryptography #crypto-module-content .btn-copy:hover {
+    color: var(--crypto-text-primary);
+    border-color: var(--crypto-accent-blue);
+    background: var(--crypto-accent-blue-subtle);
 }
 
-.btn-copy.copied {
-    color: var(--accent-emerald);
-    border-color: var(--accent-emerald);
+#view-cryptography #crypto-module-content .btn-copy.copied {
+    color: var(--crypto-accent-emerald);
+    border-color: var(--crypto-accent-emerald);
+    background: var(--crypto-accent-emerald-subtle);
 }
 
-.output-body {
+#view-cryptography #crypto-module-content .output-body {
     padding: 16px;
     font-family: var(--font-mono);
     font-size: 0.92rem;
     line-height: 1.6;
-    color: var(--text-primary);
+    color: var(--crypto-text-primary);
     word-break: break-all;
     white-space: pre-wrap;
-    background-color: var(--bg-inset);
+    background-color: var(--crypto-bg-surface);
     min-height: 52px;
 }
 
-.hash-display {
-    color: var(--accent-blue);
-    font-size: 0.95rem;
-    letter-spacing: 0.04em;
+#view-cryptography #crypto-module-content .hash-display {
+    color: var(--crypto-accent-blue);
+    font-size: 0.94rem;
+    letter-spacing: 0.03em;
 }
 
-.hash-display.stale {
-    color: var(--text-muted);
+#view-cryptography #crypto-module-content .hash-display.stale {
+    color: var(--crypto-text-muted);
     font-style: italic;
     font-size: 0.88rem;
     letter-spacing: normal;
 }
 
-.ws-char {
+#view-cryptography #crypto-module-content .ws-char {
     display: inline-block;
-    padding: 1px 4px;
-    background: rgba(245, 158, 11, 0.18);
-    color: #fcd34d;
+    padding: 1px 5px;
+    background: var(--crypto-accent-amber-subtle);
+    color: #b45309;
+    border: 1px solid rgba(217, 119, 6, 0.3);
     border-radius: 3px;
     font-size: 0.8em;
     font-weight: 600;
 }
 
 /* Alert Notification */
-.alert-box {
+#view-cryptography #crypto-module-content .alert-box {
     display: none;
     margin: 16px 0;
     padding: 12px 16px;
-    border-radius: var(--radius-md);
+    border-radius: var(--crypto-radius-md);
     font-size: 0.88rem;
     line-height: 1.4;
 }
 
-.alert-box.visible {
+#view-cryptography #crypto-module-content .alert-box.visible {
     display: flex;
     align-items: center;
     gap: 10px;
 }
 
-.alert-error {
-    background-color: var(--accent-rose-subtle);
-    border: 1px solid rgba(239, 68, 68, 0.35);
-    color: #fca5a5;
+#view-cryptography #crypto-module-content .alert-error {
+    background-color: var(--crypto-accent-rose-subtle);
+    border: 1px solid rgba(220, 38, 38, 0.28);
+    color: #b91c1c;
 }
 
 /* --------------------------------------------------------------------------
    Avalanche Visualizer Section
    -------------------------------------------------------------------------- */
-.avalanche-hashes-wrapper {
+#view-cryptography #crypto-module-content .avalanche-hashes-wrapper {
     display: flex;
     flex-direction: column;
     gap: 14px;
     margin-top: 18px;
 }
 
-.hash-row {
-    background: var(--bg-inset);
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-md);
+#view-cryptography #crypto-module-content .hash-row {
+    background: var(--crypto-bg-card);
+    border: 1px solid var(--crypto-border-subtle);
+    border-radius: var(--crypto-radius-md);
     padding: 12px 14px;
 }
 
-.hash-row-header {
+#view-cryptography #crypto-module-content .hash-row-header {
     display: flex;
     justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
     font-size: 0.78rem;
     font-weight: 600;
-    color: var(--text-muted);
+    color: var(--crypto-text-muted);
     text-transform: uppercase;
     letter-spacing: 0.04em;
     margin-bottom: 6px;
 }
 
-.hash-chars-stream {
+#view-cryptography #crypto-module-content .hash-highlight-note {
+    color: var(--crypto-accent-amber);
+    font-weight: 500;
+    text-transform: none;
+}
+
+#view-cryptography #crypto-module-content .hash-chars-stream {
     font-family: var(--font-mono);
     font-size: 0.92rem;
     letter-spacing: 0.03em;
-    line-height: 1.6;
+    line-height: 1.65;
     word-break: break-all;
 }
 
-.char-match {
-    color: var(--text-muted);
+#view-cryptography #crypto-module-content .char-match {
+    color: var(--crypto-text-muted);
 }
 
-.char-diff {
-    color: var(--accent-amber);
-    background: var(--accent-amber-subtle);
-    border-radius: 2px;
+#view-cryptography #crypto-module-content .char-diff {
+    color: #b45309;
+    background: var(--crypto-accent-amber-subtle);
+    border-radius: 3px;
     padding: 1px 2px;
-    font-weight: 600;
+    font-weight: 700;
 }
 
 /* Stats Metric Cards */
-.stats-container {
+#view-cryptography #crypto-module-content .stats-container {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 16px;
-    margin-top: 24px;
+    margin-top: 22px;
 }
 
-@media (max-width: 680px) {
-    .stats-container {
-        grid-template-columns: 1fr;
-    }
-}
-
-.metric-card {
-    background: var(--bg-card);
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-md);
-    padding: 18px;
+#view-cryptography #crypto-module-content .metric-card {
+    background: var(--crypto-bg-card);
+    border: 1px solid var(--crypto-border-subtle);
+    border-radius: var(--crypto-radius-md);
+    padding: 16px;
     text-align: center;
-    transition: var(--transition);
+    transition: var(--crypto-transition);
 }
 
-.metric-value {
-    font-size: 1.9rem;
+#view-cryptography #crypto-module-content .metric-value {
+    font-size: 1.75rem;
     font-weight: 800;
     font-family: var(--font-mono);
-    color: var(--text-primary);
+    color: var(--crypto-text-primary);
     line-height: 1.2;
     margin-bottom: 4px;
 }
 
-.metric-label {
-    font-size: 0.8rem;
-    color: var(--text-secondary);
+#view-cryptography #crypto-module-content .metric-value.metric-blue {
+    color: var(--crypto-accent-blue);
+}
+
+#view-cryptography #crypto-module-content .metric-label {
+    font-size: 0.78rem;
+    color: var(--crypto-text-secondary);
     text-transform: uppercase;
     letter-spacing: 0.05em;
     font-weight: 600;
 }
 
-.metric-sub {
+#view-cryptography #crypto-module-content .metric-sub {
     font-size: 0.78rem;
-    color: var(--text-muted);
+    color: var(--crypto-text-muted);
     margin-top: 6px;
 }
 
 /* Visual Progress Bar */
-.avalanche-gauge {
-    margin-top: 20px;
-    background: var(--bg-card);
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-md);
-    padding: 16px;
+#view-cryptography #crypto-module-content .avalanche-gauge {
+    margin-top: 18px;
+    background: var(--crypto-bg-card);
+    border: 1px solid var(--crypto-border-subtle);
+    border-radius: var(--crypto-radius-md);
+    padding: 14px 16px;
 }
 
-.gauge-header {
+#view-cryptography #crypto-module-content .gauge-header {
     display: flex;
     justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
     font-size: 0.82rem;
-    color: var(--text-secondary);
+    color: var(--crypto-text-secondary);
     margin-bottom: 8px;
 }
 
-.gauge-target {
-    color: var(--accent-emerald);
+#view-cryptography #crypto-module-content .gauge-target {
+    color: var(--crypto-accent-emerald);
     font-weight: 600;
 }
 
-.gauge-track {
-    background: var(--bg-inset);
+#view-cryptography #crypto-module-content .gauge-track {
+    background: var(--crypto-bg-inset);
     height: 10px;
-    border-radius: var(--radius-full);
+    border-radius: var(--crypto-radius-full);
     position: relative;
     overflow: hidden;
-    border: 1px solid var(--border-subtle);
+    border: 1px solid var(--crypto-border-subtle);
 }
 
-.gauge-fill {
+#view-cryptography #crypto-module-content .gauge-fill {
     height: 100%;
     width: 0%;
-    background: linear-gradient(90deg, var(--accent-blue), var(--accent-indigo));
-    border-radius: var(--radius-full);
+    background: linear-gradient(90deg, var(--crypto-accent-blue), var(--crypto-accent-indigo));
+    border-radius: var(--crypto-radius-full);
     transition: width 0.5s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.gauge-target-line {
+#view-cryptography #crypto-module-content .gauge-target-line {
     position: absolute;
     top: 0;
     bottom: 0;
     left: 50%;
     width: 2px;
-    background-color: var(--accent-emerald);
+    background-color: var(--crypto-accent-emerald);
     z-index: 2;
-    box-shadow: 0 0 6px var(--accent-emerald);
 }
 
 /* --------------------------------------------------------------------------
    Dynamic Educational Feedback Panels
    -------------------------------------------------------------------------- */
-.feedback-panel {
-    margin-top: 20px;
-    background: rgba(16, 22, 35, 0.7);
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-md);
-    padding: 16px 20px;
-    border-left: 3px solid var(--accent-blue);
-    transition: var(--transition);
+#view-cryptography #crypto-module-content .feedback-panel {
+    margin-top: 18px;
+    background: var(--crypto-bg-card);
+    border: 1px solid var(--crypto-border-subtle);
+    border-radius: var(--crypto-radius-md);
+    padding: 16px 18px;
+    border-left: 3px solid var(--crypto-accent-blue);
+    transition: var(--crypto-transition);
 }
 
-.feedback-header {
+#view-cryptography #crypto-module-content .feedback-header {
     display: flex;
     align-items: center;
+    flex-wrap: wrap;
     gap: 10px;
     margin-bottom: 12px;
 }
 
-.feedback-badge {
+#view-cryptography #crypto-module-content .feedback-badge {
     font-size: 0.72rem;
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.05em;
     padding: 2px 8px;
-    border-radius: var(--radius-full);
+    border-radius: var(--crypto-radius-full);
 }
 
-.badge-blue {
-    background: var(--accent-blue-subtle);
-    color: var(--accent-blue);
-    border: 1px solid rgba(59, 130, 246, 0.25);
+#view-cryptography #crypto-module-content .badge-blue {
+    background: var(--crypto-accent-blue-subtle);
+    color: var(--crypto-accent-blue);
+    border: 1px solid rgba(37, 99, 235, 0.22);
 }
 
-.badge-emerald {
-    background: var(--accent-emerald-subtle);
-    color: var(--accent-emerald);
-    border: 1px solid rgba(16, 185, 129, 0.25);
+#view-cryptography #crypto-module-content .badge-emerald {
+    background: var(--crypto-accent-emerald-subtle);
+    color: var(--crypto-accent-emerald);
+    border: 1px solid rgba(5, 150, 105, 0.25);
 }
 
-.badge-indigo {
-    background: rgba(99, 102, 241, 0.12);
-    color: var(--accent-indigo);
-    border: 1px solid rgba(99, 102, 241, 0.25);
+#view-cryptography #crypto-module-content .badge-indigo {
+    background: var(--crypto-accent-indigo-subtle);
+    color: var(--crypto-accent-indigo);
+    border: 1px solid rgba(79, 70, 229, 0.22);
 }
 
-.feedback-title {
-    font-size: 0.85rem;
+#view-cryptography #crypto-module-content .feedback-title {
+    font-size: 0.86rem;
     font-weight: 600;
-    color: var(--text-primary);
+    color: var(--crypto-text-primary);
 }
 
-.feedback-body {
+#view-cryptography #crypto-module-content .feedback-body {
     font-size: 0.9rem;
-    color: var(--text-secondary);
+    color: var(--crypto-text-secondary);
     line-height: 1.6;
 }
 
-.feedback-body p {
+#view-cryptography #crypto-module-content .feedback-body p {
     margin-bottom: 8px;
 }
 
-.feedback-body p:last-child {
+#view-cryptography #crypto-module-content .feedback-body p:last-child {
     margin-bottom: 0;
 }
 
-.feedback-body strong {
-    color: var(--text-primary);
+#view-cryptography #crypto-module-content .feedback-body strong {
+    color: var(--crypto-text-primary);
 }
 
-.feedback-body em {
-    color: var(--accent-amber);
+#view-cryptography #crypto-module-content .feedback-body em {
+    color: #b45309;
     font-style: normal;
 }
 
+#view-cryptography #crypto-module-content .feedback-body code {
+    font-family: var(--font-mono);
+    font-size: 0.85em;
+    background: var(--crypto-bg-surface);
+    border: 1px solid var(--crypto-border-subtle);
+    border-radius: 4px;
+    padding: 1px 5px;
+    color: var(--crypto-text-primary);
+}
+
 /* Character mapping chips */
-.mapping-chips-container {
+#view-cryptography #crypto-module-content .mapping-chips-container {
     display: flex;
     align-items: center;
     gap: 8px;
@@ -794,352 +689,62 @@ body {
     margin: 8px 0 12px;
 }
 
-.map-chip {
+#view-cryptography #crypto-module-content .map-chip {
     font-family: var(--font-mono);
     font-size: 0.82rem;
     padding: 3px 8px;
-    background: var(--bg-inset);
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-sm);
-    color: var(--accent-blue);
+    background: var(--crypto-bg-surface);
+    border: 1px solid var(--crypto-border-subtle);
+    border-radius: var(--crypto-radius-sm);
+    color: var(--crypto-accent-blue);
 }
 
-.wrap-notice {
+#view-cryptography #crypto-module-content .wrap-notice {
     display: flex;
     align-items: flex-start;
     gap: 8px;
-    background: rgba(245, 158, 11, 0.08);
-    border: 1px solid rgba(245, 158, 11, 0.2);
-    border-radius: var(--radius-sm);
+    background: rgba(217, 119, 6, 0.08);
+    border: 1px solid rgba(217, 119, 6, 0.25);
+    border-radius: var(--crypto-radius-sm);
     padding: 8px 12px;
     font-size: 0.85rem;
-    color: var(--text-secondary);
+    color: var(--crypto-text-secondary);
     margin-top: 8px;
 }
 
-.wrap-notice strong {
-    color: var(--accent-amber);
+#view-cryptography #crypto-module-content .wrap-notice strong {
+    color: #b45309;
+}
+
+#view-cryptography #crypto-module-content .wrap-notice.notice-emerald {
+    border-color: rgba(5, 150, 105, 0.25);
+    background: rgba(5, 150, 105, 0.07);
+}
+
+#view-cryptography #crypto-module-content .wrap-notice.notice-emerald strong {
+    color: var(--crypto-accent-emerald);
+}
+
+#view-cryptography #crypto-module-content .wrap-notice.notice-indigo {
+    border-color: rgba(79, 70, 229, 0.25);
+    background: rgba(79, 70, 229, 0.07);
+}
+
+#view-cryptography #crypto-module-content .wrap-notice.notice-indigo strong {
+    color: var(--crypto-accent-indigo);
 }
 
 /* --------------------------------------------------------------------------
-   Module 4: Cryptography Knowledge Quiz
+   Responsive Layout (Desktop, Tablet, Mobile)
    -------------------------------------------------------------------------- */
-.quiz-tracker-bar {
-    background: var(--bg-card);
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-md);
-    padding: 14px 18px;
-    margin-bottom: 24px;
-}
+@media (max-width: 720px) {
+    #view-cryptography #crypto-module-content .lab-card {
+        padding: 1.25rem;
+    }
 
-.tracker-info {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    font-size: 0.85rem;
-    font-weight: 600;
-    color: var(--text-primary);
-    margin-bottom: 8px;
-}
-
-.level-indicator {
-    color: var(--accent-blue);
-    font-size: 0.8rem;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-}
-
-.quiz-progress-track {
-    background: var(--bg-inset);
-    height: 8px;
-    border-radius: var(--radius-full);
-    overflow: hidden;
-    border: 1px solid var(--border-subtle);
-}
-
-.quiz-progress-fill {
-    height: 100%;
-    background: linear-gradient(90deg, var(--accent-blue), var(--accent-emerald));
-    border-radius: var(--radius-full);
-    transition: width 0.3s ease;
-}
-
-.quiz-question-card {
-    background: var(--bg-surface);
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-md);
-    padding: 24px;
-    margin-bottom: 20px;
-}
-
-.question-text {
-    font-size: 1.15rem;
-    font-weight: 600;
-    color: var(--text-primary);
-    line-height: 1.5;
-    margin-bottom: 20px;
-}
-
-.options-grid {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-}
-
-.option-card {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    background: var(--bg-card);
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-md);
-    padding: 14px 18px;
-    cursor: pointer;
-    transition: var(--transition);
-    user-select: none;
-}
-
-.option-card:hover {
-    background: var(--bg-card-hover);
-    border-color: var(--border-strong);
-}
-
-.option-card.selected {
-    background: var(--accent-blue-subtle);
-    border-color: var(--accent-blue);
-    box-shadow: 0 0 0 1px var(--accent-blue);
-}
-
-.option-indicator {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 24px;
-    height: 24px;
-    border-radius: var(--radius-full);
-    border: 2px solid var(--text-muted);
-    font-size: 0.78rem;
-    font-weight: 700;
-    color: var(--text-muted);
-    transition: var(--transition);
-    flex-shrink: 0;
-}
-
-.option-card.selected .option-indicator {
-    border-color: var(--accent-blue);
-    background: var(--accent-blue);
-    color: #ffffff;
-}
-
-.option-text {
-    font-size: 0.95rem;
-    color: var(--text-primary);
-    line-height: 1.4;
-}
-
-.quiz-nav-row {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    margin-top: 20px;
-}
-
-.nav-spacer {
-    flex: 1;
-}
-
-/* Quiz Results & Review Panel */
-.quiz-results-panel {
-    margin-top: 24px;
-}
-
-.results-summary-card {
-    text-align: center;
-    background: var(--bg-card);
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-lg);
-    padding: 32px 20px;
-    margin-bottom: 28px;
-}
-
-.score-badge {
-    display: inline-block;
-    font-size: 2.2rem;
-    font-weight: 800;
-    font-family: var(--font-mono);
-    color: var(--accent-emerald);
-    margin-bottom: 8px;
-}
-
-.results-heading {
-    font-size: 1.4rem;
-    font-weight: 700;
-    color: var(--text-primary);
-    margin-bottom: 6px;
-}
-
-.results-subtext {
-    font-size: 0.95rem;
-    color: var(--text-secondary);
-}
-
-.review-breakdown-list {
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-}
-
-.review-item {
-    background: var(--bg-card);
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-md);
-    padding: 18px 20px;
-    border-left: 4px solid var(--border-subtle);
-}
-
-.review-item.correct {
-    border-left-color: var(--accent-emerald);
-}
-
-.review-item.incorrect {
-    border-left-color: var(--accent-rose);
-}
-
-.review-item-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: 12px;
-    margin-bottom: 10px;
-}
-
-.review-q-title {
-    font-size: 0.98rem;
-    font-weight: 600;
-    color: var(--text-primary);
-}
-
-.review-badge {
-    font-size: 0.72rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    padding: 2px 8px;
-    border-radius: var(--radius-full);
-    flex-shrink: 0;
-}
-
-.badge-correct {
-    background: var(--accent-emerald-subtle);
-    color: var(--accent-emerald);
-    border: 1px solid rgba(16, 185, 129, 0.3);
-}
-
-.badge-incorrect {
-    background: var(--accent-rose-subtle);
-    color: var(--accent-rose);
-    border: 1px solid rgba(239, 68, 68, 0.3);
-}
-
-.review-answers {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    font-size: 0.88rem;
-    margin-bottom: 10px;
-}
-
-.review-ans-row {
-    color: var(--text-secondary);
-}
-
-.review-ans-row strong {
-    color: var(--text-primary);
-}
-
-.review-explanation {
-    background: var(--bg-inset);
-    border-radius: var(--radius-sm);
-    padding: 10px 14px;
-    font-size: 0.85rem;
-    color: var(--text-secondary);
-    line-height: 1.5;
-    border: 1px solid var(--border-subtle);
-}
-
-.review-explanation strong {
-    color: var(--accent-blue);
-}
-
-.tag-amber {
-    background: var(--accent-amber-subtle);
-    color: var(--accent-amber);
-    border: 1px solid rgba(245, 158, 11, 0.3);
-}
-
-.challenge-banner {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    background: rgba(245, 158, 11, 0.08);
-    border: 1px solid rgba(245, 158, 11, 0.25);
-    border-radius: var(--radius-sm);
-    padding: 8px 12px;
-    font-size: 0.84rem;
-    color: var(--text-secondary);
-    margin-bottom: 16px;
-}
-
-.challenge-banner strong {
-    color: var(--accent-amber);
-}
-
-.review-feedback-box {
-    margin-top: 10px;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-}
-
-.feedback-row {
-    font-size: 0.85rem;
-    line-height: 1.5;
-}
-
-.feedback-row.correct-reason {
-    color: var(--text-secondary);
-}
-
-.feedback-row.correct-reason strong {
-    color: var(--accent-emerald);
-}
-
-.feedback-row.incorrect-reason {
-    color: #fca5a5;
-    background: rgba(239, 68, 68, 0.08);
-    border: 1px solid rgba(239, 68, 68, 0.2);
-    border-radius: var(--radius-sm);
-    padding: 6px 10px;
-    margin-bottom: 4px;
-}
-
-.feedback-row.incorrect-reason strong {
-    color: var(--accent-rose);
-}
-
-/* --------------------------------------------------------------------------
-   Footer
-   -------------------------------------------------------------------------- */
-.lab-footer {
-    text-align: center;
-    padding-top: 32px;
-    margin-top: 20px;
-    border-top: 1px solid var(--border-subtle);
-    color: var(--text-muted);
-    font-size: 0.85rem;
-}
-
-.footer-credits {
-    margin-top: 6px;
-    font-size: 0.8rem;
+    #view-cryptography #crypto-module-content .form-grid-2,
+    #view-cryptography #crypto-module-content .form-grid-shift,
+    #view-cryptography #crypto-module-content .stats-container {
+        grid-template-columns: 1fr;
+    }
 }
