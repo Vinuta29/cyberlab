@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CYBERLAB — Interactive Cybersecurity Workbench</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <!-- Header & Navigation -->
+    <header class="site-header">
+        <div class="header-container">
+            <button type="button" class="brand" onclick="navigateTo('dashboard')" aria-label="CYBERLAB Dashboard Home">
+                <span class="brand-icon" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                        <path d="M9 12l2 2 4-4"/>
+                    </svg>
+                </span>
+                <span class="brand-text-group">
+                    <span class="brand-title">CYBERLAB</span>
+                    <span class="brand-badge">WORKBENCH</span>
+                </span>
+            </button>
+
+            <button type="button" class="mobile-nav-toggle" id="mobile-nav-toggle" onclick="toggleMobileNav()" aria-expanded="false" aria-controls="primary-nav" aria-label="Toggle navigation menu">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <line x1="3" y1="6" x2="21" y2="6"/>
+                    <line x1="3" y1="12" x2="21" y2="12"/>
+                    <line x1="3" y1="18" x2="21" y2="18"/>
+                </svg>
+            </button>
+
+            <nav class="nav-links" id="primary-nav" aria-label="Primary module navigation">
+                <button type="button" class="nav-btn active" id="nav-dashboard" onclick="navigateTo('dashboard')">Dashboard</button>
+                <button type="button" class="nav-btn" id="nav-cryptography" onclick="navigateTo('cryptography')">Cryptography</button>
+                <button type="button" class="nav-btn" id="nav-web-security" onclick="navigateTo('web-security')">Web Security</button>
+                <button type="button" class="nav-btn" id="nav-networking" onclick="navigateTo('networking')">Networking</button>
+            </nav>
+
+            <div class="auth-header-controls" id="auth-header-controls">
+                <button type="button" class="btn-secondary btn-sm" onclick="openAuthModal('login')">Sign In</button>
+                <button type="button" class="btn-primary btn-sm" onclick="openAuthModal('register')">Register</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+
+        <!-- ============================================================== -->
+        <!-- VIEW 1: DASHBOARD (Owned by Member 1) -->
+        <!-- ============================================================== -->
+        <section id="view-dashboard" class="view-section active">
+
+            <!-- Telemetry & Welcome Header -->
+            <div class="dashboard-welcome">
+                <div class="dashboard-welcome-text">
+                    <div class="workbench-eyebrow">SECURITY LEARNING WORKBENCH</div>
+                    <h1 class="section-title">Learning Dashboard</h1>
+                    <p class="section-subtitle">Track module completion, verify quiz mastery, and launch interactive security labs.</p>
+                </div>
+                <div class="dashboard-status-bar" id="dashboard-status-bar" aria-label="Overall progress telemetry">
+                    <!-- Populated by dashboard.js -->
+                </div>
+            </div>
+
+            <!-- Module Progress Cards -->
+            <div class="dashboard-section-header">
+                <h2 class="dashboard-section-label">
+                    <svg class="section-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect x="3" y="3" width="7" height="7" rx="1"/>
+                        <rect x="14" y="3" width="7" height="7" rx="1"/>
+                        <rect x="3" y="14" width="7" height="7" rx="1"/>
+                        <rect x="14" y="14" width="7" height="7" rx="1"/>
+                    </svg>
+                    Core Security Modules
+                </h2>
+            </div>
+            <div class="card-grid" id="dashboard-progress-cards">
+                <!-- Loading skeleton shown until data arrives -->
+                <div class="card dashboard-skeleton"><div class="skeleton-line wide"></div><div class="skeleton-line"></div><div class="skeleton-line short"></div></div>
+                <div class="card dashboard-skeleton"><div class="skeleton-line wide"></div><div class="skeleton-line"></div><div class="skeleton-line short"></div></div>
+                <div class="card dashboard-skeleton"><div class="skeleton-line wide"></div><div class="skeleton-line"></div><div class="skeleton-line short"></div></div>
+            </div>
+
+        </section>
+
+        <!-- ============================================================== -->
+        <!-- VIEW 2: CRYPTOGRAPHY (Owned by Member 2) -->
+        <!-- ============================================================== -->
+        <section id="view-cryptography" class="view-section">
+            <div class="section-header">
+                <div class="workbench-eyebrow">MODULE 01 &bull; MEMBER 2</div>
+                <h1 class="section-title">Cryptography Playground</h1>
+                <p class="section-subtitle">Explore Caesar ciphers, symmetric encryption, and SHA-256 cryptographic hashing.</p>
+            </div>
+
+            <!-- Member 2's content goes here — DO NOT overwrite -->
+            <div class="card integration-slot-card" id="crypto-module-content">
+                <div class="panel-header">
+                    <h2 class="card-title">Cryptography Lab Workspace</h2>
+                    <span class="card-badge badge-private">INTEGRATION SLOT</span>
+                </div>
+                <p class="text-secondary">Reserved for Member 2 (`frontend/js/crypto.js`). Mount interactive Caesar cipher, encryption/decryption, and SHA-256 tools inside `#crypto-module-content`.</p>
+            </div>
+
+            <!-- Quiz trigger for cryptography — always visible at bottom of module -->
+            <div class="module-quiz-trigger-card" id="crypto-quiz-trigger">
+                <div class="module-quiz-trigger-inner">
+                    <div class="module-quiz-trigger-meta">
+                        <span class="module-quiz-icon" aria-hidden="true">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                                <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                            </svg>
+                        </span>
+                        <div>
+                            <h3 class="module-quiz-trigger-title">Cryptography Knowledge Check</h3>
+                            <p class="module-quiz-trigger-subtitle">3 server-graded questions covering ciphers, hashing, and encryption.</p>
+                        </div>
+                    </div>
+                    <button type="button" class="btn-primary" onclick="openModuleQuiz('cryptography', 'Cryptography Quiz')">Start Quiz</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============================================================== -->
+        <!-- VIEW 3: WEB SECURITY (Owned by Member 3) -->
+        <!-- ============================================================== -->
+        <section id="view-web-security" class="view-section">
+            <div class="section-header">
+                <div class="workbench-eyebrow">MODULE 02 &bull; MEMBER 3</div>
+                <h1 class="section-title">Web Application Security</h1>
+                <p class="section-subtitle">Learn about SQL Injection and Reflected XSS in controlled educational environments.</p>
+            </div>
+
+            <!-- Member 3's content goes here — DO NOT overwrite -->
+            <div class="card integration-slot-card" id="websec-module-content">
+                <div class="panel-header">
+                    <h2 class="card-title">Web Security Lab Workspace</h2>
+                    <span class="card-badge badge-private">INTEGRATION SLOT</span>
+                </div>
+                <p class="text-secondary">Reserved for Member 3 (`frontend/js/web-security.js`). Mount isolated SQL Injection and Reflected XSS demonstrations inside `#websec-module-content`.</p>
+            </div>
+
+            <!-- Quiz trigger for web-security -->
+            <div class="module-quiz-trigger-card" id="websec-quiz-trigger">
+                <div class="module-quiz-trigger-inner">
+                    <div class="module-quiz-trigger-meta">
+                        <span class="module-quiz-icon" aria-hidden="true">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                            </svg>
+                        </span>
+                        <div>
+                            <h3 class="module-quiz-trigger-title">Web Security Knowledge Check</h3>
+                            <p class="module-quiz-trigger-subtitle">3 server-graded questions covering SQL Injection, parameterized queries, and Reflected XSS.</p>
+                        </div>
+                    </div>
+                    <button type="button" class="btn-primary" onclick="openModuleQuiz('web-security', 'Web Security Quiz')">Start Quiz</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============================================================== -->
+        <!-- VIEW 4: NETWORKING (Owned by Member 4 - DO NOT MODIFY) -->
+        <!-- ============================================================== -->
+        <section id="view-networking" class="view-section">
+            <div class="section-header">
+                <h1 class="section-title">Computer Networking &amp; Web Protocols</h1>
+                <p class="section-subtitle">Interactive simulations explaining how computers address, connect, and transfer data across the Internet.</p>
+            </div>
+
+            <!-- Networking Subtopic Navigation -->
+            <div class="subtopic-tabs">
+                <button class="subtopic-btn active" id="subnav-ip-ports" onclick="switchNetworkingTopic('ip-ports')">1. IP &amp; Ports</button>
+                <button class="subtopic-btn" id="subnav-dns" onclick="switchNetworkingTopic('dns')">2. DNS Resolution</button>
+                <button class="subtopic-btn" id="subnav-http" onclick="switchNetworkingTopic('http')">3. HTTP Protocol</button>
+                <button class="subtopic-btn" id="subnav-tcp" onclick="switchNetworkingTopic('tcp')">4. TCP Handshake</button>
+                <button class="subtopic-btn" id="subnav-udp" onclick="switchNetworkingTopic('udp')">5. TCP vs UDP</button>
+                <button class="subtopic-btn" id="subnav-quiz" onclick="switchNetworkingTopic('quiz')">Networking Quiz</button>
+            </div>
+
+            <!-- TOPIC 1 CONTAINER: IP ADDRESSING & PORTS -->
+            <div id="topic-ip-ports" class="networking-topic-content">
+                <div class="info-box">
+                    <strong>Core Concept:</strong> An <strong>IP Address</strong> identifies the <em>physical or virtual host machine</em> on a network (like an apartment building's street address). A <strong>Port Number</strong> identifies the specific <em>software process/service</em> running inside that host (like the apartment room number).
+                </div>
+
+                <!-- Interactive Component 1: 32-bit IPv4 Analyzer -->
+                <div class="interactive-panel">
+                    <div class="panel-header">
+                        <h2 class="panel-title">Interactive Tool 1: 32-bit IPv4 Binary &amp; Scope Analyzer</h2>
+                        <span id="ip-type-badge" class="card-badge badge-private">PRIVATE LAN (RFC 1918)</span>
+                    </div>
+
+                    <div class="preset-bar">
+                        <span class="preset-label">Quick Presets:</span>
+                        <button class="preset-chip" onclick="loadIPPreset('192.168.1.1')">192.168.1.1 (Home Wi-Fi)</button>
+                        <button class="preset-chip" onclick="loadIPPreset('8.8.8.8')">8.8.8.8 (Google DNS)</button>
+                        <button class="preset-chip" onclick="loadIPPreset('127.0.0.1')">127.0.0.1 (Localhost)</button>
+                        <button class="preset-chip" onclick="loadIPPreset('10.0.0.15')">10.0.0.15 (Corporate LAN)</button>
+                        <button class="preset-chip" onclick="loadIPPreset('172.16.5.1')">172.16.5.1 (Private Class B)</button>
+                    </div>
+
+                    <div class="input-group">
+                        <input type="text" id="ip-input" class="text-input" value="192.168.1.1" placeholder="Enter IPv4 (e.g. 192.168.1.1)" autocomplete="off">
+                        <button class="btn-primary" onclick="analyzeIP()">Analyze IP</button>
+                    </div>
+
+                    <!-- Octet Grid -->
+                    <div class="octets-container" id="octets-grid">
+                        <!-- Populated dynamically by networking.js -->
+                    </div>
+
+                    <div id="ip-explanation" class="info-box" style="margin-top: 1rem;">
+                        <!-- Explanation populated by networking.js -->
+                    </div>
+                </div>
+
+                <!-- Interactive Component 2: Port & Service Dispatcher -->
+                <div class="interactive-panel">
+                    <div class="panel-header">
+                        <h2 class="panel-title">Interactive Tool 2: Service Port Inspector &amp; Socket Builder</h2>
+                        <span id="port-security-badge" class="card-badge badge-secure">ENCRYPTED SERVICE</span>
+                    </div>
+
+                    <div class="preset-bar">
+                        <span class="preset-label">Common Ports:</span>
+                        <button class="preset-chip" onclick="loadPortPreset(80)">Port 80 (HTTP)</button>
+                        <button class="preset-chip" onclick="loadPortPreset(443)">Port 443 (HTTPS)</button>
+                        <button class="preset-chip" onclick="loadPortPreset(53)">Port 53 (DNS)</button>
+                        <button class="preset-chip" onclick="loadPortPreset(22)">Port 22 (SSH)</button>
+                        <button class="preset-chip" onclick="loadPortPreset(21)">Port 21 (FTP)</button>
+                        <button class="preset-chip" onclick="loadPortPreset(25)">Port 25 (SMTP)</button>
+                        <button class="preset-chip" onclick="loadPortPreset(3000)">Port 3000 (CYBERLAB)</button>
+                    </div>
+
+                    <div class="input-group">
+                        <input type="number" id="port-input" class="text-input" value="443" min="0" max="65535" placeholder="Port Number (0 - 65535)">
+                        <button class="btn-primary" onclick="inspectPort()">Inspect Port</button>
+                    </div>
+
+                    <!-- Visual Socket Flow -->
+                    <div class="packet-display">
+                        <h3 style="font-size: 0.95rem; color: var(--text-secondary); margin-bottom: 0.5rem;">Visual Socket Addressing:</h3>
+                        <div class="socket-flow">
+                            <div class="socket-endpoint">
+                                <div class="socket-title">Client Host (Source)</div>
+                                <div class="socket-value" id="disp-source-socket">192.168.1.100:54321</div>
+                                <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.25rem;">Random Ephemeral Port</div>
+                            </div>
+
+                            <div class="flow-arrow">
+                                <span>&xrarr;</span>
+                                <span class="flow-label" id="disp-transport-proto">TCP Transport</span>
+                            </div>
+
+                            <div class="socket-endpoint">
+                                <div class="socket-title">Target Host (Destination)</div>
+                                <div class="socket-value" id="disp-dest-socket">93.184.216.34:443</div>
+                                <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.25rem;" id="disp-service-name">HTTPS Web Server</div>
+                            </div>
+                        </div>
+
+                        <div id="port-details-box" class="info-box">
+                            <!-- Populated dynamically by networking.js -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TOPIC 2 CONTAINER: DNS RESOLUTION SIMULATOR -->
+            <div id="topic-dns" class="networking-topic-content" style="display: none;">
+                <div class="info-box">
+                    <strong>Core Concept:</strong> The <strong>Domain Name System (DNS)</strong> is the "phonebook of the Internet". While humans remember names like <code>cyberlab.edu</code>, network routers strictly route packets using numerical IP addresses. DNS translates domain names into IP addresses through a <strong>hierarchical query chain</strong> (Client &rarr; Recursive Resolver &rarr; Root &rarr; TLD &rarr; Authoritative).
+                    <div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.4rem;">
+                        <em>Notice: This is an educational simulator using safe, controlled zone records for learning purposes.</em>
+                    </div>
+                </div>
+
+                <div class="interactive-panel">
+                    <div class="panel-header">
+                        <h2 class="panel-title">Interactive DNS Query Hierarchy &amp; Resolution Engine</h2>
+                        <span id="dns-status-badge" class="card-badge badge-private">READY TO QUERY</span>
+                    </div>
+
+                    <!-- Domain selector & controls -->
+                    <div class="preset-bar">
+                        <span class="preset-label">Sample Domains:</span>
+                        <button class="preset-chip" onclick="loadDNSPreset('cyberlab.edu')">cyberlab.edu</button>
+                        <button class="preset-chip" onclick="loadDNSPreset('google.com')">google.com</button>
+                        <button class="preset-chip" onclick="loadDNSPreset('wikipedia.org')">wikipedia.org</button>
+                        <button class="preset-chip" onclick="loadDNSPreset('bank-secure.com')">bank-secure.com</button>
+                        <button class="preset-chip" onclick="loadDNSPreset('github.com')">github.com</button>
+                    </div>
+
+                    <div class="input-group">
+                        <input type="text" id="dns-input" class="text-input" value="cyberlab.edu" placeholder="Enter domain (e.g. cyberlab.edu)" autocomplete="off">
+                        <button class="btn-primary" id="btn-dns-step" onclick="stepDNSQuery()">Step Through Query &rarr;</button>
+                        <button class="btn-secondary" id="btn-dns-auto" onclick="autoResolveDNS()">Resolve Automatically</button>
+                        <button class="btn-secondary" onclick="resetDNSQuery()">Reset</button>
+                    </div>
+
+                    <!-- 4-Tier Interactive DNS Hierarchy Visualization -->
+                    <div class="dns-hierarchy-grid">
+                        <!-- Node 1: Browser/Stub -->
+                        <div class="dns-node-card" id="dns-node-client">
+                            <span class="dns-node-step">CLIENT</span>
+                            <div class="dns-node-icon">💻</div>
+                            <div class="dns-node-name">Web Browser</div>
+                            <div class="dns-node-role">Stub Resolver (Local Host)</div>
+                            <div class="dns-node-status" id="status-client">Waiting for URL request...</div>
+                        </div>
+
+                        <!-- Node 2: Recursive Resolver -->
+                        <div class="dns-node-card" id="dns-node-resolver">
+                            <span class="dns-node-step">RESOLVER</span>
+                            <div class="dns-node-icon">🕵️‍♂️</div>
+                            <div class="dns-node-name">Recursive Resolver</div>
+                            <div class="dns-node-role">ISP / Public DNS (8.8.8.8)</div>
+                            <div class="dns-node-status" id="status-resolver">Idle (Cache ready)</div>
+                        </div>
+
+                        <!-- Node 3: Root Nameserver -->
+                        <div class="dns-node-card" id="dns-node-root">
+                            <span class="dns-node-step">ROOT (.)</span>
+                            <div class="dns-node-icon">🌐</div>
+                            <div class="dns-node-name">Root Nameserver</div>
+                            <div class="dns-node-role">13 Global Clusters (ICANN)</div>
+                            <div class="dns-node-status" id="status-root">Manages Root Zone (.)</div>
+                        </div>
+
+                        <!-- Node 4: TLD Nameserver -->
+                        <div class="dns-node-card" id="dns-node-tld">
+                            <span class="dns-node-step">TLD SERVER</span>
+                            <div class="dns-node-icon">🏢</div>
+                            <div class="dns-node-name" id="name-tld">TLD Server</div>
+                            <div class="dns-node-role" id="role-tld">.edu Registry</div>
+                            <div class="dns-node-status" id="status-tld">Manages TLD Registry</div>
+                        </div>
+
+                        <!-- Node 5: Authoritative Nameserver -->
+                        <div class="dns-node-card" id="dns-node-auth">
+                            <span class="dns-node-step">AUTHORITATIVE</span>
+                            <div class="dns-node-icon">🏛️</div>
+                            <div class="dns-node-name">Authoritative Server</div>
+                            <div class="dns-node-role" id="role-auth">ns1.cyberlab.edu</div>
+                            <div class="dns-node-status" id="status-auth">Holds Final Zone File</div>
+                        </div>
+                    </div>
+
+                    <!-- Live Query Trace Console -->
+                    <div class="dns-terminal">
+                        <div class="terminal-header">
+                            <span class="terminal-dot dot-red"></span>
+                            <span class="terminal-dot dot-yellow"></span>
+                            <span class="terminal-dot dot-green"></span>
+                            <span>DNS Query Execution Trace (UDP Port 53)</span>
+                        </div>
+                        <div id="dns-terminal-logs">
+                            <div class="terminal-log-line log-info">System initialized. Enter a domain name and click "Step Through Query" or "Resolve Automatically".</div>
+                        </div>
+                    </div>
+
+                    <!-- DNS Zone Records Inspector -->
+                    <div style="margin-top: 1.5rem;">
+                        <h3 style="font-size: 1.05rem; font-weight: 600; margin-bottom: 0.5rem;">
+                            Zone File Records for <span id="dns-zone-domain" style="color: var(--accent-cyan);">cyberlab.edu</span>:
+                        </h3>
+                        <div class="table-scroll-wrap">
+                            <table class="dns-table">
+                                <thead>
+                                    <tr>
+                                        <th>Record Type</th>
+                                        <th>Purpose</th>
+                                        <th>Target Value / IP</th>
+                                        <th>TTL (Time To Live)</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="dns-records-tbody">
+                                    <!-- Populated dynamically by networking.js -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TOPIC 3: HTTP REQUEST & RESPONSE INSPECTOR -->
+            <div id="topic-http" class="networking-topic-content" style="display: none;">
+                <div class="info-box">
+                    <strong>Core Concept:</strong> <strong>HTTP (Hypertext Transfer Protocol)</strong> is the application-layer protocol that the web runs on. Every time your browser loads a page, it sends an HTTP <em>Request</em> to a server, and the server replies with an HTTP <em>Response</em>. Both messages are structured text with a <strong>start line</strong>, <strong>headers</strong>, and an optional <strong>body</strong>.
+                </div>
+
+                <!-- Tool 1: Request Builder -->
+                <div class="interactive-panel">
+                    <div class="panel-header">
+                        <h2 class="panel-title">Interactive Tool 1: HTTP Request Builder &amp; Header Inspector</h2>
+                        <span id="http-method-badge" class="card-badge badge-public">GET — SAFE</span>
+                    </div>
+
+                    <div class="preset-bar">
+                        <span class="preset-label">Method:</span>
+                        <button class="preset-chip" onclick="setHTTPMethod('GET')">GET</button>
+                        <button class="preset-chip" onclick="setHTTPMethod('POST')">POST</button>
+                        <button class="preset-chip" onclick="setHTTPMethod('PUT')">PUT</button>
+                        <button class="preset-chip" onclick="setHTTPMethod('DELETE')">DELETE</button>
+                        <button class="preset-chip" onclick="setHTTPMethod('HEAD')">HEAD</button>
+                    </div>
+
+                    <div class="input-group">
+                        <input type="text" id="http-url-input" class="text-input" value="/api/progress/networking" placeholder="Request path (e.g. /api/health)" autocomplete="off">
+                        <button class="btn-primary" onclick="buildHTTPRequest()">Build Request</button>
+                    </div>
+
+                    <!-- Live HTTP Request Packet Display -->
+                    <div class="http-packet" id="http-request-packet">
+                        <div class="packet-label">▶ HTTP REQUEST PACKET</div>
+                        <div class="packet-section">
+                            <span class="packet-section-label">Start Line:</span>
+                            <div class="packet-line" id="req-start-line"><span class="http-method-text">GET</span> /api/progress/networking <span class="http-version">HTTP/1.1</span></div>
+                        </div>
+                        <div class="packet-section">
+                            <span class="packet-section-label">Request Headers:</span>
+                            <div id="req-headers-block" class="packet-headers"></div>
+                        </div>
+                        <div class="packet-section" id="req-body-section" style="display: none;">
+                            <span class="packet-section-label">Request Body (JSON):</span>
+                            <div id="req-body-block" class="packet-body"></div>
+                        </div>
+                    </div>
+
+                    <div id="http-method-explanation" class="info-box" style="margin-top: 1rem;"></div>
+                </div>
+
+                <!-- Tool 2: Response Status Code Explorer -->
+                <div class="interactive-panel">
+                    <div class="panel-header">
+                        <h2 class="panel-title">Interactive Tool 2: HTTP Response &amp; Status Code Explorer</h2>
+                        <span id="http-status-badge" class="card-badge badge-secure">2xx SUCCESS</span>
+                    </div>
+
+                    <div class="preset-bar">
+                        <span class="preset-label">Status Codes:</span>
+                        <button class="preset-chip" onclick="showHTTPStatus(200)">200 OK</button>
+                        <button class="preset-chip" onclick="showHTTPStatus(201)">201 Created</button>
+                        <button class="preset-chip" onclick="showHTTPStatus(301)">301 Redirect</button>
+                        <button class="preset-chip" onclick="showHTTPStatus(400)">400 Bad Request</button>
+                        <button class="preset-chip" onclick="showHTTPStatus(401)">401 Unauthorized</button>
+                        <button class="preset-chip" onclick="showHTTPStatus(403)">403 Forbidden</button>
+                        <button class="preset-chip" onclick="showHTTPStatus(404)">404 Not Found</button>
+                        <button class="preset-chip" onclick="showHTTPStatus(500)">500 Server Error</button>
+                    </div>
+
+                    <!-- Live HTTP Response Packet Display -->
+                    <div class="http-packet http-response-packet" id="http-response-packet">
+                        <div class="packet-label">◀ HTTP RESPONSE PACKET</div>
+                        <div class="packet-section">
+                            <span class="packet-section-label">Status Line:</span>
+                            <div class="packet-line" id="res-status-line"><span class="http-version">HTTP/1.1</span> <span class="http-status-200">200 OK</span></div>
+                        </div>
+                        <div class="packet-section">
+                            <span class="packet-section-label">Response Headers:</span>
+                            <div id="res-headers-block" class="packet-headers"></div>
+                        </div>
+                        <div class="packet-section">
+                            <span class="packet-section-label">Response Body (JSON):</span>
+                            <div id="res-body-block" class="packet-body"></div>
+                        </div>
+                    </div>
+
+                    <div id="http-status-explanation" class="info-box" style="margin-top: 1rem;"></div>
+                </div>
+            </div>
+
+            <!-- TOPIC 4: TCP THREE-WAY HANDSHAKE SIMULATOR -->
+            <div id="topic-tcp" class="networking-topic-content" style="display: none;">
+                <div class="info-box">
+                    <strong>Core Concept:</strong> Before two computers can exchange any application data, <strong>TCP (Transmission Control Protocol)</strong> requires both sides to mutually agree on connection parameters through a <strong>Three-Way Handshake</strong>. This ensures that both hosts are ready to send and receive, and that the network path is stable. No data flows until all three steps are confirmed.
+                </div>
+
+                <div class="interactive-panel">
+                    <div class="panel-header">
+                        <h2 class="panel-title">Interactive TCP Three-Way Handshake Simulator</h2>
+                        <span id="tcp-state-badge" class="card-badge badge-private">CLOSED</span>
+                    </div>
+
+                    <div class="preset-bar">
+                        <span class="preset-label">Scenario:</span>
+                        <button class="preset-chip" onclick="loadTCPPreset('web')">Browser → Web Server (443)</button>
+                        <button class="preset-chip" onclick="loadTCPPreset('ssh')">Client → SSH Server (22)</button>
+                        <button class="preset-chip" onclick="loadTCPPreset('api')">App → API Server (3000)</button>
+                    </div>
+
+                    <!-- Host Diagram -->
+                    <div class="tcp-hosts-row">
+                        <div class="tcp-host-box" id="tcp-client-box">
+                            <div class="tcp-host-icon">💻</div>
+                            <div class="tcp-host-name">Client Host</div>
+                            <div class="tcp-host-ip" id="tcp-client-ip">192.168.1.100 : 54321</div>
+                            <div class="tcp-state-pill" id="tcp-client-state">CLOSED</div>
+                        </div>
+
+                        <!-- Animated Packet Channel -->
+                        <div class="tcp-channel">
+                            <div class="tcp-packet-track">
+                                <div class="tcp-packet-line"></div>
+                                <div class="tcp-packet-bubble" id="tcp-pkt-1" style="display:none;"></div>
+                                <div class="tcp-packet-bubble" id="tcp-pkt-2" style="display:none;"></div>
+                                <div class="tcp-packet-bubble" id="tcp-pkt-3" style="display:none;"></div>
+                            </div>
+                        </div>
+
+                        <div class="tcp-host-box" id="tcp-server-box">
+                            <div class="tcp-host-icon">🖥️</div>
+                            <div class="tcp-host-name" id="tcp-server-name">Web Server</div>
+                            <div class="tcp-host-ip" id="tcp-server-ip">93.184.216.34 : 443</div>
+                            <div class="tcp-state-pill" id="tcp-server-state">LISTEN</div>
+                        </div>
+                    </div>
+
+                    <!-- Step-by-Step Controls -->
+                    <div style="display: flex; gap: 0.75rem; margin-bottom: 1.5rem; flex-wrap: wrap; justify-content: center;">
+                        <button class="btn-primary" id="btn-tcp-step" onclick="stepTCPHandshake()">Start Handshake (SYN) →</button>
+                        <button class="btn-secondary" onclick="autoTCPHandshake()">Auto Animate</button>
+                        <button class="btn-secondary" onclick="resetTCPHandshake()">Reset</button>
+                    </div>
+
+                    <!-- 3-Step Progress Track -->
+                    <div class="tcp-progress-track">
+                        <div class="tcp-step-node" id="tcp-step-1">
+                            <div class="tcp-step-circle">1</div>
+                            <div class="tcp-step-title">SYN</div>
+                            <div class="tcp-step-desc">Client → Server<br><small>Seq=X, SYN=1</small></div>
+                        </div>
+                        <div class="tcp-step-connector" id="tcp-conn-1"></div>
+                        <div class="tcp-step-node" id="tcp-step-2">
+                            <div class="tcp-step-circle">2</div>
+                            <div class="tcp-step-title">SYN-ACK</div>
+                            <div class="tcp-step-desc">Server → Client<br><small>Seq=Y, ACK=X+1</small></div>
+                        </div>
+                        <div class="tcp-step-connector" id="tcp-conn-2"></div>
+                        <div class="tcp-step-node" id="tcp-step-3">
+                            <div class="tcp-step-circle">3</div>
+                            <div class="tcp-step-title">ACK</div>
+                            <div class="tcp-step-desc">Client → Server<br><small>ACK=Y+1</small></div>
+                        </div>
+                    </div>
+
+                    <!-- Packet Flag Breakdown -->
+                    <div class="tcp-packet-breakdown" id="tcp-breakdown-panel">
+                        <div class="breakdown-title">TCP Segment Breakdown:</div>
+                        <div id="tcp-breakdown-content" style="color: var(--text-secondary);">Click "Start Handshake" to inspect the first TCP segment.</div>
+                    </div>
+
+                    <!-- Live Log -->
+                    <div class="dns-terminal" style="margin-top: 1.5rem;">
+                        <div class="terminal-header">
+                            <span class="terminal-dot dot-red"></span>
+                            <span class="terminal-dot dot-yellow"></span>
+                            <span class="terminal-dot dot-green"></span>
+                            <span>TCP Connection State Machine Log</span>
+                        </div>
+                        <div id="tcp-log"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TOPIC 5: TCP vs UDP COMPARISON -->
+            <div id="topic-udp" class="networking-topic-content" style="display: none;">
+                <div class="info-box">
+                    <strong>Core Concept:</strong> TCP and UDP are both <strong>Transport Layer (Layer 4)</strong> protocols that deliver data between applications using port numbers, but they make fundamentally different trade-offs: <strong>TCP</strong> prioritizes <em>reliable, ordered delivery</em> at the cost of connection overhead. <strong>UDP</strong> prioritizes <em>raw speed and low latency</em> at the cost of reliability.
+                </div>
+
+                <!-- Side-by-Side Comparison -->
+                <div class="interactive-panel">
+                    <div class="panel-header">
+                        <h2 class="panel-title">TCP vs UDP: Protocol Feature Comparison</h2>
+                    </div>
+
+                    <div class="protocol-compare-grid">
+                        <div class="protocol-card tcp-card">
+                            <div class="protocol-title">🔗 TCP</div>
+                            <div class="protocol-subtitle">Transmission Control Protocol</div>
+                            <ul class="protocol-feature-list">
+                                <li class="feature-yes">✓ Connection-oriented (3-way handshake)</li>
+                                <li class="feature-yes">✓ Guaranteed packet delivery</li>
+                                <li class="feature-yes">✓ Ordered delivery (sequence numbers)</li>
+                                <li class="feature-yes">✓ Error detection &amp; retransmission</li>
+                                <li class="feature-yes">✓ Flow control &amp; congestion control</li>
+                                <li class="feature-no">✗ Higher overhead &amp; latency</li>
+                                <li class="feature-no">✗ Slower for real-time use cases</li>
+                            </ul>
+                            <div class="protocol-use-cases">
+                                <div class="use-case-label">Used by:</div>
+                                <div class="use-case-chips">
+                                    <span class="use-case-chip">HTTP/HTTPS</span>
+                                    <span class="use-case-chip">SSH</span>
+                                    <span class="use-case-chip">SMTP</span>
+                                    <span class="use-case-chip">FTP</span>
+                                    <span class="use-case-chip">Database Queries</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="protocol-card udp-card">
+                            <div class="protocol-title">⚡ UDP</div>
+                            <div class="protocol-subtitle">User Datagram Protocol</div>
+                            <ul class="protocol-feature-list">
+                                <li class="feature-yes">✓ Connectionless (no handshake)</li>
+                                <li class="feature-yes">✓ Extremely low latency</li>
+                                <li class="feature-yes">✓ Lightweight header (8 bytes vs 20+)</li>
+                                <li class="feature-yes">✓ Supports broadcast &amp; multicast</li>
+                                <li class="feature-no">✗ No delivery guarantee</li>
+                                <li class="feature-no">✗ No ordering guarantee</li>
+                                <li class="feature-no">✗ No retransmission on packet loss</li>
+                            </ul>
+                            <div class="protocol-use-cases">
+                                <div class="use-case-label">Used by:</div>
+                                <div class="use-case-chips">
+                                    <span class="use-case-chip">DNS</span>
+                                    <span class="use-case-chip">Video Streaming</span>
+                                    <span class="use-case-chip">Online Gaming</span>
+                                    <span class="use-case-chip">VoIP</span>
+                                    <span class="use-case-chip">DHCP</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Packet Loss Simulator -->
+                    <div class="packet-loss-simulator">
+                        <h3 class="panel-title" style="margin-bottom: 1.25rem;">Interactive: Packet Loss Demonstration</h3>
+                        <p style="color: var(--text-secondary); font-size: 0.95rem; margin-bottom: 1.25rem;">
+                            Click <strong>Send 10 Packets</strong> under each protocol and observe what happens when 3 packets are dropped by a congested router mid-network.
+                        </p>
+                        <div class="loss-compare-row">
+                            <div class="loss-panel">
+                                <div class="loss-title tcp-title">TCP Transmission (Reliable)</div>
+                                <div class="loss-track" id="tcp-loss-track"></div>
+                                <div class="loss-result" id="tcp-loss-result">All packets delivered — TCP retransmits dropped ones.</div>
+                                <button class="btn-primary" style="margin-top: 1rem;" onclick="simulateTCPLoss()">Send 10 Packets (TCP)</button>
+                            </div>
+                            <div class="loss-panel">
+                                <div class="loss-title udp-title">UDP Transmission (Best Effort)</div>
+                                <div class="loss-track" id="udp-loss-track"></div>
+                                <div class="loss-result" id="udp-result">UDP drops lost packets — no retransmission.</div>
+                                <button class="btn-primary" style="margin-top: 1rem;" onclick="simulateUDPLoss()">Send 10 Packets (UDP)</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- NETWORKING QUIZ CONTAINER -->
+            <div id="topic-quiz" class="networking-topic-content" style="display: none;">
+                <div class="quiz-container">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                        <div>
+                            <h2 style="font-size: 1.35rem; font-weight: 700;">Networking Knowledge Check</h2>
+                            <p style="color: var(--text-secondary); font-size: 0.9rem;">Test your understanding. Answers are securely evaluated on the backend server.</p>
+                        </div>
+                        <button class="btn-primary" onclick="loadNetworkingQuiz()">Start Quiz</button>
+                    </div>
+
+                    <div id="quiz-questions-area">
+                        <p style="color: var(--text-muted); text-align: center; padding: 2rem;">Click <strong>Start Quiz</strong> to load questions from the server.</p>
+                    </div>
+
+                    <div id="quiz-submit-bar" style="display: none; text-align: right; margin-top: 1.5rem;">
+                        <button class="btn-primary" onclick="submitNetworkingQuiz()">Submit Answers</button>
+                    </div>
+
+                    <div id="quiz-score-display" class="quiz-score-banner"></div>
+                </div>
+            </div>
+
+        </section>
+    </main>
+
+    <!-- Unified Reusable Quiz Modal (Works from Dashboard, Cryptography, Web Security) -->
+    <div id="dashboard-quiz-panel" class="quiz-modal-overlay" style="display:none;" role="dialog" aria-modal="true" aria-labelledby="quiz-panel-title">
+        <div class="quiz-modal-dialog">
+            <div class="quiz-header-row">
+                <div>
+                    <div class="workbench-eyebrow">SERVER-GRADED ASSESSMENT</div>
+                    <h2 class="quiz-panel-title" id="quiz-panel-title">Module Quiz</h2>
+                    <p class="quiz-panel-subtitle">Answers are evaluated securely on the backend server. No answer keys are sent to the browser.</p>
+                </div>
+                <button type="button" class="btn-secondary" id="quiz-close-btn" onclick="closeQuizPanel()" aria-label="Close quiz">Close</button>
+            </div>
+
+            <!-- Live question progress & clickable step pills -->
+            <div id="quiz-progress-header" class="quiz-progress-header" style="display:none;">
+                <div id="quiz-step-pills" class="quiz-step-pills" role="group" aria-label="Quiz questions"></div>
+                <span id="quiz-answered-indicator" class="quiz-answered-indicator">0 / 0 answered</span>
+            </div>
+
+            <!-- Question area / loading / error -->
+            <div id="dashboard-quiz-body"></div>
+
+            <!-- Navigation buttons -->
+            <div id="dashboard-quiz-nav" class="quiz-nav-row" style="display:none;">
+                <button type="button" class="btn-secondary" id="quiz-btn-prev" onclick="quizNavigate(-1)">Previous</button>
+                <span id="quiz-counter-display" class="quiz-counter-text">Question 1 of 4</span>
+                <button type="button" class="btn-secondary" id="quiz-btn-next" onclick="quizNavigate(1)">Next</button>
+            </div>
+
+            <!-- Submit button -->
+            <div id="dashboard-quiz-submit" class="quiz-submit-row" style="display:none;">
+                <button type="button" class="btn-primary" id="quiz-submit-btn" onclick="submitDashboardQuiz()">Submit Answers</button>
+            </div>
+
+            <!-- Results / error banner -->
+            <div id="dashboard-quiz-result" class="quiz-score-banner" style="display:none;" aria-live="polite"></div>
+        </div>
+    </div>
+
+    <!-- Student Authentication Modal -->
+    <div id="auth-modal-overlay" class="quiz-modal-overlay" style="display:none;" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
+        <div class="quiz-modal-dialog auth-modal-dialog">
+            <div class="quiz-header-row">
+                <div>
+                    <div class="workbench-eyebrow">STUDENT ACCOUNT</div>
+                    <h2 class="quiz-panel-title" id="auth-modal-title">Sign In to CYBERLAB</h2>
+                    <p class="quiz-panel-subtitle" id="auth-modal-subtitle">Save your module completion and quiz scores across sessions.</p>
+                </div>
+                <button type="button" class="btn-secondary" id="auth-close-btn" onclick="closeAuthModal()" aria-label="Close sign in dialog">Close</button>
+            </div>
+
+            <div class="auth-mode-tabs" role="group" aria-label="Authentication mode">
+                <button type="button" class="auth-mode-btn active" id="auth-tab-login" aria-pressed="true" onclick="setAuthMode('login')">Sign In</button>
+                <button type="button" class="auth-mode-btn" id="auth-tab-register" aria-pressed="false" onclick="setAuthMode('register')">Create Account</button>
+            </div>
+
+            <form id="auth-form" class="auth-form" onsubmit="submitAuthForm(event)" novalidate>
+                <div class="auth-field" id="auth-name-group" style="display:none;">
+                    <label class="auth-label" for="auth-name">Full Name</label>
+                    <input type="text" id="auth-name" class="text-input" placeholder="e.g. Aanya Sharma" autocomplete="name" maxlength="80">
+                </div>
+
+                <div class="auth-field">
+                    <label class="auth-label" for="auth-email">Email Address</label>
+                    <input type="email" id="auth-email" class="text-input" placeholder="student@college.edu" autocomplete="email" required maxlength="120">
+                </div>
+
+                <div class="auth-field">
+                    <label class="auth-label" for="auth-password">Password</label>
+                    <input type="password" id="auth-password" class="text-input" placeholder="At least 6 characters" autocomplete="current-password" required maxlength="128">
+                </div>
+
+                <div id="auth-error-banner" class="auth-error-banner" style="display:none;" aria-live="polite"></div>
+
+                <div class="auth-submit-row">
+                    <button type="submit" class="btn-primary" id="auth-submit-btn">Sign In</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="site-footer">
+        <p>CYBERLAB &mdash; An Interactive Cybersecurity Learning Playground &bull; Academic Mini-Project &bull; Port 3000</p>
+    </footer>
+
+    <!-- JavaScript Files — ORDER MATTERS: app.js first, then module files -->
+    <script src="js/app.js"></script>
+    <script src="js/dashboard.js"></script>
+    <script src="js/crypto.js"></script>
+    <script src="js/web-security.js"></script>
+    <script src="js/networking.js"></script>
+</body>
+</html>
+
