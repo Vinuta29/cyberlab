@@ -1,0 +1,20 @@
+{
+  "name": "cyberlab",
+  "version": "1.0.0",
+  "description": "An Interactive Cybersecurity Learning Playground",
+  "main": "backend/server.js",
+  "scripts": {
+    "start": "node backend/server.js"
+  },
+  "keywords": [
+    "cybersecurity",
+    "education",
+    "learning-playground"
+  ],
+  "author": "CYBERLAB Team",
+  "license": "ISC",
+  "dependencies": {
+    "better-sqlite3": "^13.2.0",
+    "express": "^5.3.0"
+  }
+}
