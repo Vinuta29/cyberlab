@@ -1,6 +1,6 @@
 /**
  * ==============================================================================
- * CYBERLAB — Web Security Playground
+ * CYBERLAB -- Web Security Playground
  * Module: Web Security (Member 3)
  * File: frontend/js/web-security.js
  *
@@ -46,6 +46,209 @@
     { label: "Attack: <script> Tag", value: "<script>alert('XSS Exploit!')</script>", type: "danger" },
     { label: "Attack: Image Event", value: "<img src=x onerror=alert('Cookie stolen!')>", type: "danger" },
     { label: "Attack: Mouseover Event", value: "<b onmouseover=alert(1)>Hover me!</b>", type: "danger" }
+  ];
+
+  // ---------------------------------------------------------------------------
+  // 2B. Phase 2 Static Data: Security Header Inspector (Local Samples Only)
+  // ---------------------------------------------------------------------------
+  const HEADER_DEFINITIONS = [
+    {
+      name: 'Content-Security-Policy',
+      purpose: 'Restricts which origins can load scripts, styles, images, and frames in the browser.',
+      risk: 'Without a strong CSP, any XSS flaw can load external malicious scripts or execute inline JavaScript.'
+    },
+    {
+      name: 'Strict-Transport-Security',
+      purpose: 'Forces browsers to connect strictly over HTTPS for a specified duration (HSTS).',
+      risk: 'Missing or short HSTS leaves users vulnerable to SSL stripping and plaintext HTTP downgrade attacks.'
+    },
+    {
+      name: 'X-Frame-Options',
+      purpose: 'Controls whether the page may be embedded inside an <iframe>, <frame>, or <object>.',
+      risk: 'Missing framing restrictions allow attackers to overlay invisible frames (Clickjacking).'
+    },
+    {
+      name: 'X-Content-Type-Options',
+      purpose: 'Prevents browsers from MIME-sniffing a response away from the declared Content-Type.',
+      risk: 'Browsers may interpret uploaded text or image files as executable JavaScript or HTML.'
+    },
+    {
+      name: 'Referrer-Policy',
+      purpose: 'Controls how much URL path/query information is sent in the Referer header on outgoing links.',
+      risk: 'Full URLs containing session tokens, reset links, or private paths may leak to third-party sites.'
+    },
+    {
+      name: 'Permissions-Policy',
+      purpose: 'Explicitly enables or disables sensitive browser APIs such as camera, microphone, and geolocation.',
+      risk: 'Embedded third-party scripts or frames could request access to device sensors unnecessarily.'
+    }
+  ];
+
+  const HEADER_PROFILES = {
+    legacy: {
+      id: 'legacy',
+      label: 'Insecure Legacy Server',
+      gradeLabel: 'Grade F | High Risk',
+      gradeClass: 'ws-grade-poor',
+      summary: 'No defensive HTTP security headers are configured. The browser relies on permissive defaults, leaving users exposed to XSS escalation, clickjacking, MIME sniffing, and downgrade attacks.',
+      statusLine: 'HTTP/1.1 200 OK',
+      headers: {
+        'Content-Security-Policy': { status: 'missing', value: null, note: 'Not sent by server.' },
+        'Strict-Transport-Security': { status: 'missing', value: null, note: 'Not sent by server.' },
+        'X-Frame-Options': { status: 'missing', value: null, note: 'Not sent by server.' },
+        'X-Content-Type-Options': { status: 'missing', value: null, note: 'Not sent by server.' },
+        'Referrer-Policy': { status: 'missing', value: null, note: 'Not sent by server.' },
+        'Permissions-Policy': { status: 'missing', value: null, note: 'Not sent by server.' }
+      }
+    },
+    partial: {
+      id: 'partial',
+      label: 'Partially Configured Application',
+      gradeLabel: 'Grade C | Moderate Risk',
+      gradeClass: 'ws-grade-partial',
+      summary: 'Basic framing and MIME-sniffing protections exist, but CSP allows unsafe inline scripts/wildcards, HSTS duration is too short, and privacy/device headers are missing.',
+      statusLine: 'HTTP/1.1 200 OK',
+      headers: {
+        'Content-Security-Policy': {
+          status: 'weak',
+          value: "default-src 'self' 'unsafe-inline' *;",
+          note: "Weak: 'unsafe-inline' and '*' wildcard neutralize most XSS protections."
+        },
+        'Strict-Transport-Security': {
+          status: 'weak',
+          value: 'max-age=300',
+          note: 'Weak: 5-minute max-age is too short and omits includeSubDomains.'
+        },
+        'X-Frame-Options': {
+          status: 'present',
+          value: 'SAMEORIGIN',
+          note: 'Present: Only same-origin pages can frame this site.'
+        },
+        'X-Content-Type-Options': {
+          status: 'present',
+          value: 'nosniff',
+          note: 'Present: Disables MIME-type sniffing.'
+        },
+        'Referrer-Policy': { status: 'missing', value: null, note: 'Not sent by server.' },
+        'Permissions-Policy': { status: 'missing', value: null, note: 'Not sent by server.' }
+      }
+    },
+    hardened: {
+      id: 'hardened',
+      label: 'Hardened Production Server',
+      gradeLabel: 'Grade A+ | Strong Posture',
+      gradeClass: 'ws-grade-strong',
+      summary: 'All six core browser security headers are properly configured with strict, least-privilege policies that provide defense-in-depth.',
+      statusLine: 'HTTP/2 200 OK',
+      headers: {
+        'Content-Security-Policy': {
+          status: 'present',
+          value: "default-src 'self'; script-src 'self'; object-src 'none'; frame-ancestors 'none'",
+          note: 'Strong: Blocks inline scripts, external untrusted scripts, plugins, and framing.'
+        },
+        'Strict-Transport-Security': {
+          status: 'present',
+          value: 'max-age=31536000; includeSubDomains',
+          note: 'Strong: Enforces HTTPS across the domain and subdomains for 1 year.'
+        },
+        'X-Frame-Options': {
+          status: 'present',
+          value: 'DENY',
+          note: 'Strong: Completely blocks embedding in frames.'
+        },
+        'X-Content-Type-Options': {
+          status: 'present',
+          value: 'nosniff',
+          note: 'Strong: Enforces declared MIME types.'
+        },
+        'Referrer-Policy': {
+          status: 'present',
+          value: 'strict-origin-when-cross-origin',
+          note: 'Strong: Sends only origin on cross-origin requests.'
+        },
+        'Permissions-Policy': {
+          status: 'present',
+          value: 'geolocation=(), camera=(), microphone=()',
+          note: 'Strong: Disables sensitive device APIs by default.'
+        }
+      }
+    }
+  };
+
+  // ---------------------------------------------------------------------------
+  // 2C. Phase 2 Static Data: Guided Login Investigation (Isolated Mock Data)
+  // ---------------------------------------------------------------------------
+  const MOCK_LOGIN_ACCOUNTS = [
+    {
+      username: 'alex.chen',
+      role: 'Student',
+      demoPassword: 'demo-pass-101',
+      illustrativeSalt: 'example-salt-a1',
+      illustrativeHashExample: '[Fictional Example] Argon2id(demoPassword, example-salt-a1)'
+    },
+    {
+      username: 'priya.nair',
+      role: 'Lab Moderator',
+      demoPassword: 'demo-pass-202',
+      illustrativeSalt: 'example-salt-b2',
+      illustrativeHashExample: '[Fictional Example] Argon2id(demoPassword, example-salt-b2)'
+    }
+  ];
+
+  const LOGIN_SCENARIOS = {
+    normal: {
+      label: '1. Normal Login',
+      username: 'alex.chen',
+      password: 'demo-pass-101',
+      mode: 'normal',
+      summary: 'Valid mock credentials are checked against the user record and verified safely.'
+    },
+    sqli: {
+      label: '2. SQLi Auth Bypass',
+      username: "' OR '1'='1",
+      password: 'wrong-password',
+      mode: 'sqli',
+      summary: 'An injection payload in the username field alters a string-concatenated login query to bypass password verification.'
+    },
+    enumeration: {
+      label: '3. Username Enumeration',
+      username: 'unknown.student',
+      password: 'demo-pass-101',
+      mode: 'enumeration',
+      summary: 'Detailed error messages reveal whether a username exists, letting attackers build a list of valid accounts.'
+    },
+    storage: {
+      label: '4. Plaintext vs. Salted Hash',
+      username: 'priya.nair',
+      password: 'demo-pass-202',
+      mode: 'storage',
+      summary: 'Compares what happens if a mock user table is leaked when passwords are stored in plaintext versus per-user salted hashes.'
+    }
+  };
+
+  const LOGIN_CHECK_QUESTIONS = [
+    {
+      id: 'lc-1',
+      question: 'Why should a login endpoint return a generic message like "Invalid username or password"?',
+      options: [
+        'It makes the database query run faster',
+        'It prevents attackers from confirming which usernames exist (username enumeration)',
+        'It automatically hashes the user password in the browser'
+      ],
+      correctIndex: 1,
+      explanation: 'Generic login errors stop attackers from probing valid emails or usernames before launching credential-stuffing attacks.'
+    },
+    {
+      id: 'lc-2',
+      question: 'Why do modern authentication systems add a unique random salt before hashing each password?',
+      options: [
+        'So two users with the same password get different hashes, defeating precomputed rainbow tables',
+        'So the server can decrypt the password back to plaintext later',
+        'So SQL injection payloads are removed from the input'
+      ],
+      correctIndex: 0,
+      explanation: 'Per-user random salts ensure identical passwords produce completely different hashes and block rainbow-table lookups.'
+    }
   ];
 
   // ---------------------------------------------------------------------------
@@ -102,6 +305,8 @@
     setupTabNavigation(container);
     setupSqlInjectionDemo(container);
     setupXssDemo(container);
+    setupHeaderInspectorDemo(container);
+    setupLoginInvestigationDemo(container);
 
     console.info('[CYBERLAB - Web Security] Playground successfully loaded and ready.');
   }
@@ -120,7 +325,7 @@
       <header class="ws-header">
         <div class="ws-title-row">
           <h1 class="ws-main-title">
-            <span>🛡️</span> Web Security Playground
+            Web Security Playground
           </h1>
           <span class="ws-badge ws-badge-simulated">Interactive Simulation</span>
         </div>
@@ -134,10 +339,16 @@
       <!-- Navigation Tabs -->
       <nav class="ws-nav-tabs" aria-label="Web Security Modules">
         <button class="ws-tab-btn active" data-ws-tab="sqli">
-          <span>💉</span> 1. SQL Injection (SQLi)
+          1. SQL Injection (SQLi)
         </button>
         <button class="ws-tab-btn" data-ws-tab="xss">
-          <span>⚡</span> 2. Cross-Site Scripting (XSS)
+          2. Cross-Site Scripting (XSS)
+        </button>
+        <button class="ws-tab-btn" data-ws-tab="headers">
+          3. Security Header Inspector
+        </button>
+        <button class="ws-tab-btn" data-ws-tab="login">
+          4. Guided Login Investigation
         </button>
       </nav>
 
@@ -169,10 +380,10 @@
           <!-- Action Buttons -->
           <div class="ws-actions-row">
             <button id="ws-sqli-run-btn" class="ws-btn ws-btn-primary">
-              <span>▶</span> Run Simulation
+              <span>&gt;</span> Run Simulation
             </button>
             <button id="ws-sqli-reset-btn" class="ws-btn ws-btn-secondary">
-              <span>↺</span> Reset to 'alice'
+              Reset to 'alice'
             </button>
           </div>
         </div>
@@ -182,7 +393,7 @@
           <!-- Vulnerable Column -->
           <div class="ws-card">
             <div class="ws-card-header">
-              <h3 class="ws-card-title" style="font-size: 1.05rem;">❌ Vulnerable Approach</h3>
+              <h3 class="ws-card-title" style="font-size: 1.05rem;">[X] Vulnerable Approach</h3>
               <span class="ws-badge" style="color: #ff7b72; border-color: rgba(248,81,73,0.3);">String Concatenation</span>
             </div>
 
@@ -212,7 +423,7 @@
           <!-- Secure Column -->
           <div class="ws-card">
             <div class="ws-card-header">
-              <h3 class="ws-card-title" style="font-size: 1.05rem;">✅ Secure Approach</h3>
+              <h3 class="ws-card-title" style="font-size: 1.05rem;">[OK] Secure Approach</h3>
               <span class="ws-badge ws-badge-secure">Parameterized Query</span>
             </div>
 
@@ -247,7 +458,7 @@
 
         <!-- Educational Explanation Card -->
         <div class="ws-explanation-box">
-          <h4 class="ws-explanation-title">💡 Why Parameterized Queries Stop SQL Injection</h4>
+          <h4 class="ws-explanation-title">Why Parameterized Queries Stop SQL Injection</h4>
           <div class="ws-explanation-text">
             <p>
               In a <strong>vulnerable query</strong>, the database compiles the query after user input has already been glued in.
@@ -290,10 +501,10 @@
           <!-- Action Buttons -->
           <div class="ws-actions-row">
             <button id="ws-xss-run-btn" class="ws-btn ws-btn-primary">
-              <span>▶</span> Evaluate Input
+              <span>&gt;</span> Evaluate Input
             </button>
             <button id="ws-xss-reset-btn" class="ws-btn ws-btn-secondary">
-              <span>↺</span> Reset to Normal Text
+              Reset to Normal Text
             </button>
           </div>
         </div>
@@ -303,7 +514,7 @@
           <!-- Unsafe Pattern (Code Snippet Only) -->
           <div class="ws-card">
             <div class="ws-card-header">
-              <h3 class="ws-card-title" style="font-size: 1.05rem;">❌ Unsafe Pattern: innerHTML Assignment</h3>
+              <h3 class="ws-card-title" style="font-size: 1.05rem;">[X] Unsafe Pattern: innerHTML Assignment</h3>
               <span class="ws-badge" style="color: #ff7b72; border-color: rgba(248,81,73,0.3);">Vulnerable Pattern</span>
             </div>
 
@@ -313,7 +524,7 @@
             </div>
 
             <div class="ws-status-banner ws-status-alert">
-              <span>⚠️</span>
+              <span>[!]</span>
               <div>
                 <strong>Why this is dangerous:</strong>
                 <p style="margin: 0.35rem 0 0 0; font-size: 0.84rem;">
@@ -329,13 +540,13 @@
           <!-- Safe Live Preview -->
           <div class="ws-card">
             <div class="ws-card-header">
-              <h3 class="ws-card-title" style="font-size: 1.05rem;">✅ Safe Live Preview: textContent Rendering</h3>
+              <h3 class="ws-card-title" style="font-size: 1.05rem;">[OK] Safe Live Preview: textContent Rendering</h3>
               <span class="ws-badge ws-badge-secure">Guaranteed Safe</span>
             </div>
 
             <div class="ws-code-panel">
               <div class="ws-code-panel-label label-secure">Secure Code Pattern</div>
-              <pre class="ws-code-pre">// Safe DOM property — assigns data as pure text, NEVER as markup:
+              <pre class="ws-code-pre">// Safe DOM property -- assigns data as pure text, NEVER as markup:
 <span class="ws-code-literal">element</span>.<span class="ws-code-keyword">textContent</span> = userInput;</pre>
             </div>
 
@@ -346,7 +557,7 @@
             <div id="ws-xss-live-preview" class="ws-preview-box"></div>
 
             <div class="ws-status-banner ws-status-success">
-              <span>🛡️</span>
+              <span>[SAFE]</span>
               <div>
                 <strong>Safe Defense:</strong>
                 <p style="margin: 0.35rem 0 0 0; font-size: 0.84rem;">
@@ -360,7 +571,7 @@
 
         <!-- Entity Escaping Explanation Box -->
         <div class="ws-explanation-box">
-          <h4 class="ws-explanation-title">🔤 HTML Entity Escaping (Contextual Encoding)</h4>
+          <h4 class="ws-explanation-title">HTML Entity Escaping (Contextual Encoding)</h4>
           <div class="ws-explanation-text">
             <p>
               When user data must be output into an HTML document, dangerous characters should be transformed
@@ -393,6 +604,149 @@
           </div>
         </div>
       </section>
+
+      <!-- TAB 3: Security Header Inspector Section -->
+      <section id="ws-tab-headers" class="ws-section" aria-labelledby="headers-heading">
+        <div class="ws-card">
+          <div class="ws-card-header">
+            <h2 id="headers-heading" class="ws-card-title">Security Header Inspector (Predefined HTTP Samples)</h2>
+            <span class="ws-badge ws-badge-simulated">Local Simulation</span>
+          </div>
+
+          <p class="ws-text-muted" style="margin-top: 0; font-size: 0.9rem;">
+            HTTP response headers tell the browser which security protections to enforce. Select a predefined server profile
+            below to inspect how missing, weak, or hardened headers affect browser security.
+          </p>
+
+          <div class="ws-presets-wrapper">
+            <div class="ws-presets-title">Select Predefined HTTP Response Profile:</div>
+            <div class="ws-profile-group" id="ws-header-profiles"></div>
+          </div>
+        </div>
+
+        <div id="ws-header-posture" class="ws-posture-card"></div>
+
+        <div class="ws-card">
+          <div class="ws-card-header">
+            <h3 class="ws-card-title" style="font-size: 1.05rem;">Simulated HTTP Response Headers</h3>
+            <span class="ws-badge">Static Sample</span>
+          </div>
+          <div class="ws-code-panel" style="margin-bottom: 0;">
+            <div class="ws-code-panel-label label-neutral">Sample Response Block</div>
+            <pre class="ws-code-pre" id="ws-header-raw-view"></pre>
+          </div>
+        </div>
+
+        <div id="ws-header-list" class="ws-header-list"></div>
+      </section>
+
+      <!-- TAB 4: Guided Login Investigation Section -->
+      <section id="ws-tab-login" class="ws-section" aria-labelledby="login-heading">
+        <div class="ws-card">
+          <div class="ws-card-header">
+            <h2 id="login-heading" class="ws-card-title">Guided Login Security Investigation</h2>
+            <span class="ws-badge ws-badge-simulated">Isolated Mock Data</span>
+          </div>
+
+          <p class="ws-text-muted" style="margin-top: 0; font-size: 0.9rem;">
+            Investigate common authentication flaws using isolated mock accounts (no real database or live auth API is used).
+            Choose a guided scenario or test inputs below to compare vulnerable versus secure login handling.
+          </p>
+
+          <div class="ws-presets-wrapper" style="margin-bottom: 1rem;">
+            <div class="ws-presets-title">Guided Investigation Scenarios:</div>
+            <div class="ws-profile-group" id="ws-login-scenarios"></div>
+          </div>
+
+          <div class="ws-login-inputs">
+            <div class="ws-form-group">
+              <label class="ws-label" for="ws-login-username">Mock Username Input:</label>
+              <input type="text" id="ws-login-username" class="ws-input" value="alex.chen" autocomplete="off" />
+            </div>
+            <div class="ws-form-group">
+              <label class="ws-label" for="ws-login-password">Mock Password Input:</label>
+              <input type="text" id="ws-login-password" class="ws-input" value="demo-pass-101" autocomplete="off" />
+            </div>
+          </div>
+
+          <div class="ws-actions-row">
+            <button id="ws-login-run-btn" class="ws-btn ws-btn-primary" type="button">
+              <span>&gt;</span> Run Investigation
+            </button>
+            <button id="ws-login-reset-btn" class="ws-btn ws-btn-secondary" type="button">
+              Reset to Normal Login
+            </button>
+          </div>
+        </div>
+
+        <div class="ws-grid-2col">
+          <div class="ws-card">
+            <div class="ws-card-header">
+              <h3 class="ws-card-title" style="font-size: 1.05rem;">[X] Vulnerable Login Behavior</h3>
+              <span class="ws-badge" style="color: #ff7b72; border-color: rgba(248,81,73,0.3);">Insecure Pattern</span>
+            </div>
+            <div class="ws-code-panel">
+              <div class="ws-code-panel-label label-vulnerable">Simulated Concatenated Auth Query</div>
+              <pre class="ws-code-pre" id="ws-login-vuln-query"></pre>
+            </div>
+            <div id="ws-login-vuln-status" class="ws-status-banner"></div>
+          </div>
+
+          <div class="ws-card">
+            <div class="ws-card-header">
+              <h3 class="ws-card-title" style="font-size: 1.05rem;">[OK] Secure Parameterized Lookup &amp; Auth Design</h3>
+              <span class="ws-badge ws-badge-secure">Recommended Pattern</span>
+            </div>
+            <div class="ws-code-panel">
+              <div class="ws-code-panel-label label-secure">Parameterized Lookup + Conceptual Salted KDF</div>
+              <pre class="ws-code-pre" id="ws-login-sec-query"></pre>
+            </div>
+            <div id="ws-login-sec-status" class="ws-status-banner"></div>
+          </div>
+        </div>
+
+        <div class="ws-card">
+          <div class="ws-card-header">
+            <h3 class="ws-card-title" style="font-size: 1.05rem;">Step-by-Step Investigation Breakdown</h3>
+            <span class="ws-badge">Guided Walkthrough</span>
+          </div>
+          <div id="ws-login-steps" class="ws-step-list"></div>
+        </div>
+
+        <div class="ws-card">
+          <div class="ws-card-header">
+            <h3 class="ws-card-title" style="font-size: 1.05rem;">Plaintext Storage vs. Salted Password Hashing (Conceptual)</h3>
+            <span class="ws-badge ws-badge-secure">Educational Comparison</span>
+          </div>
+          <p class="ws-text-muted" style="margin-top: 0; font-size: 0.88rem;">
+            This client-side demo checks <code>demoPassword</code> against isolated mock data and does not run real cryptography.
+            In real systems, never store plaintext passwords -- use <strong>Argon2id</strong>, <strong>scrypt</strong>, or
+            <strong>bcrypt</strong> with a unique per-user random salt and constant-time digest comparison so a leaked database
+            does not expose user passwords.
+          </p>
+          <div class="ws-table-wrapper">
+            <table class="ws-table">
+              <thead>
+                <tr>
+                  <th>Mock User</th>
+                  <th>Insecure Plaintext Column (Used by Mock Demo)</th>
+                  <th>Fictional Educational Salt Example</th>
+                  <th>Fictional Educational Hash Example (Not Used for Auth)</th>
+                </tr>
+              </thead>
+              <tbody id="ws-login-storage-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="ws-explanation-box">
+          <h4 class="ws-explanation-title">Quick Learner Check</h4>
+          <p class="ws-explanation-text" style="margin-bottom: 0.5rem;">
+            Check your understanding of authentication security (local practice -- use the Start Quiz button below for your graded module quiz):
+          </p>
+          <div id="ws-login-checks"></div>
+        </div>
+      </section>
     `;
   }
 
@@ -406,7 +760,9 @@
     const tabButtons = container.querySelectorAll('.ws-tab-btn');
     const sections = {
       sqli: container.querySelector('#ws-tab-sqli'),
-      xss: container.querySelector('#ws-tab-xss')
+      xss: container.querySelector('#ws-tab-xss'),
+      headers: container.querySelector('#ws-tab-headers'),
+      login: container.querySelector('#ws-tab-login')
     };
 
     tabButtons.forEach(btn => {
@@ -503,7 +859,7 @@
 
         vulnerableStatus.className = 'ws-status-banner ws-status-alert';
         vulnerableStatus.innerHTML = `
-          <span>🚨</span>
+          <span>[ALERT]</span>
           <div>
             <strong>[Simulated Vulnerability Triggered]</strong>
             <p style="margin: 0.25rem 0 0 0;">
@@ -519,7 +875,7 @@
           matched.forEach(user => vulnerableTbody.appendChild(createTableRow(user)));
           vulnerableStatus.className = 'ws-status-banner ws-status-info';
           vulnerableStatus.innerHTML = `
-            <span>ℹ️</span>
+            <span>[INFO]</span>
             <div>
               <strong>Normal Search Result:</strong>
               <p style="margin: 0.25rem 0 0 0;">Matched ${matched.length} user record for "${escapeHtml(rawInput)}".</p>
@@ -529,7 +885,7 @@
           vulnerableTbody.innerHTML = '<tr><td colspan="4" style="text-align: center; color: #8b949e;">No matching records found.</td></tr>';
           vulnerableStatus.className = 'ws-status-banner ws-status-info';
           vulnerableStatus.innerHTML = `
-            <span>ℹ️</span>
+            <span>[INFO]</span>
             <div>
               <strong>No Match:</strong>
               <p style="margin: 0.25rem 0 0 0;">No user named "${escapeHtml(rawInput)}" exists.</p>
@@ -549,7 +905,7 @@
         secureMatched.forEach(user => secureTbody.appendChild(createTableRow(user)));
         secureStatus.className = 'ws-status-banner ws-status-success';
         secureStatus.innerHTML = `
-          <span>✅</span>
+          <span>[OK]</span>
           <div>
             <strong>Safe Match:</strong>
             <p style="margin: 0.25rem 0 0 0;">
@@ -561,7 +917,7 @@
         secureTbody.innerHTML = '<tr><td colspan="4" style="text-align: center; color: #8b949e;">No records matched this literal value.</td></tr>';
         secureStatus.className = 'ws-status-banner ws-status-success';
         secureStatus.innerHTML = `
-          <span>✅</span>
+          <span>[OK]</span>
           <div>
             <strong>Injection Blocked by Design:</strong>
             <p style="margin: 0.25rem 0 0 0;">
@@ -662,7 +1018,7 @@
       if (hasScriptTag || hasEventHandler) {
         analysisBanner.innerHTML = `
           <div class="ws-status-banner ws-status-alert">
-            <span>🚨</span>
+            <span>[ALERT]</span>
             <div>
               <strong>Dangerous Payload Detected:</strong>
               <p style="margin: 0.25rem 0 0 0; font-size: 0.85rem;">
@@ -675,7 +1031,7 @@
       } else if (hasHtmlTag) {
         analysisBanner.innerHTML = `
           <div class="ws-status-banner ws-status-info" style="border-color: rgba(210,153,34,0.4); background: rgba(210,153,34,0.12); color: #e3b341;">
-            <span>⚠️</span>
+            <span>[WARN]</span>
             <div>
               <strong>HTML Markup Detected:</strong>
               <p style="margin: 0.25rem 0 0 0; font-size: 0.85rem;">
@@ -687,7 +1043,7 @@
       } else {
         analysisBanner.innerHTML = `
           <div class="ws-status-banner ws-status-success">
-            <span>✅</span>
+            <span>[OK]</span>
             <div>
               <strong>Harmless Plain Text:</strong>
               <p style="margin: 0.25rem 0 0 0; font-size: 0.85rem;">
@@ -711,6 +1067,477 @@
 
     // Run once initially to populate default view
     runEvaluation();
+  }
+
+  // ---------------------------------------------------------------------------
+  // 8B. Security Header Inspector (Predefined Static HTTP Samples)
+  // ---------------------------------------------------------------------------
+  /**
+   * Configures the client-side Security Header Inspector using static profiles.
+   * Makes NO network requests and inspects predefined samples only.
+   */
+  function setupHeaderInspectorDemo(container) {
+    const profilesEl = container.querySelector('#ws-header-profiles');
+    const postureEl = container.querySelector('#ws-header-posture');
+    const rawViewEl = container.querySelector('#ws-header-raw-view');
+    const listEl = container.querySelector('#ws-header-list');
+
+    if (!profilesEl || !postureEl || !rawViewEl || !listEl) return;
+
+    let activeProfileId = 'legacy';
+
+    // Render profile buttons safely
+    Object.values(HEADER_PROFILES).forEach(profile => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'ws-profile-btn';
+      btn.dataset.profileId = profile.id;
+      btn.textContent = profile.label;
+      btn.addEventListener('click', () => {
+        activeProfileId = profile.id;
+        renderProfile(profile.id);
+      });
+      profilesEl.appendChild(btn);
+    });
+
+    function renderProfile(profileId) {
+      const profile = HEADER_PROFILES[profileId] || HEADER_PROFILES.legacy;
+
+      // Update active button state
+      profilesEl.querySelectorAll('.ws-profile-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.profileId === profile.id);
+      });
+
+      // Count statuses
+      let presentCount = 0;
+      let weakCount = 0;
+      let missingCount = 0;
+
+      HEADER_DEFINITIONS.forEach(def => {
+        const state = profile.headers[def.name];
+        if (!state || state.status === 'missing') missingCount += 1;
+        else if (state.status === 'weak') weakCount += 1;
+        else presentCount += 1;
+      });
+
+      // 1. Overall Security Assessment Card (safe DOM construction)
+      postureEl.replaceChildren();
+      const meta = document.createElement('div');
+      meta.className = 'ws-posture-meta';
+
+      const title = document.createElement('h3');
+      title.className = 'ws-posture-title';
+      title.textContent = `${profile.label} -- Overall Assessment`;
+
+      const summary = document.createElement('p');
+      summary.className = 'ws-posture-summary';
+      summary.textContent = `${profile.summary} (${presentCount} present, ${weakCount} weak, ${missingCount} missing)`;
+
+      meta.appendChild(title);
+      meta.appendChild(summary);
+
+      const grade = document.createElement('span');
+      grade.className = `ws-grade-badge ${profile.gradeClass}`;
+      grade.textContent = profile.gradeLabel;
+
+      postureEl.appendChild(meta);
+      postureEl.appendChild(grade);
+
+      // 2. Simulated Raw HTTP Response Block (strictly textContent)
+      const rawLines = [
+        profile.statusLine,
+        'Content-Type: text/html; charset=UTF-8'
+      ];
+      HEADER_DEFINITIONS.forEach(def => {
+        const entry = profile.headers[def.name];
+        if (entry && entry.value) {
+          rawLines.push(`${def.name}: ${entry.value}`);
+        }
+      });
+      rawViewEl.textContent = rawLines.join('\n');
+
+      // 3. Per-Header Inspection Cards
+      listEl.replaceChildren();
+      HEADER_DEFINITIONS.forEach(def => {
+        const entry = profile.headers[def.name] || { status: 'missing', value: null, note: 'Not sent by server.' };
+
+        const card = document.createElement('div');
+        card.className = 'ws-header-item';
+
+        const top = document.createElement('div');
+        top.className = 'ws-header-top';
+
+        const nameEl = document.createElement('span');
+        nameEl.className = 'ws-header-name';
+        nameEl.textContent = def.name;
+
+        const statusEl = document.createElement('span');
+        const statusClass =
+          entry.status === 'present'
+            ? 'ws-status-present'
+            : entry.status === 'weak'
+              ? 'ws-status-weak'
+              : 'ws-status-missing';
+        statusEl.className = `ws-status-pill ${statusClass}`;
+        statusEl.textContent = entry.status;
+
+        top.appendChild(nameEl);
+        top.appendChild(statusEl);
+        card.appendChild(top);
+
+        const valueEl = document.createElement('div');
+        valueEl.className = 'ws-header-value';
+        valueEl.textContent = entry.value ? `${def.name}: ${entry.value}` : '(Header omitted from HTTP response)';
+        card.appendChild(valueEl);
+
+        const purposeP = document.createElement('p');
+        purposeP.className = 'ws-header-detail';
+        const purposeStrong = document.createElement('strong');
+        purposeStrong.textContent = 'What it does: ';
+        purposeP.appendChild(purposeStrong);
+        purposeP.appendChild(document.createTextNode(def.purpose));
+        card.appendChild(purposeP);
+
+        const riskP = document.createElement('p');
+        riskP.className = 'ws-header-detail';
+        const riskStrong = document.createElement('strong');
+        riskStrong.textContent = entry.status === 'present' ? 'Status note: ' : 'Risk when missing/weak: ';
+        riskP.appendChild(riskStrong);
+        riskP.appendChild(
+          document.createTextNode(entry.status === 'present' ? entry.note : `${entry.note} ${def.risk}`)
+        );
+        card.appendChild(riskP);
+
+        listEl.appendChild(card);
+      });
+    }
+
+    renderProfile(activeProfileId);
+  }
+
+  // ---------------------------------------------------------------------------
+  // 8C. Guided Login Investigation (Isolated Mock Data Only)
+  // ---------------------------------------------------------------------------
+  /**
+   * Configures the client-side Guided Login Investigation tab.
+   * Uses strictly isolated mock accounts; never touches real auth APIs or cyberlab.db.
+   */
+  function setupLoginInvestigationDemo(container) {
+    const scenariosEl = container.querySelector('#ws-login-scenarios');
+    const usernameInput = container.querySelector('#ws-login-username');
+    const passwordInput = container.querySelector('#ws-login-password');
+    const runBtn = container.querySelector('#ws-login-run-btn');
+    const resetBtn = container.querySelector('#ws-login-reset-btn');
+
+    const vulnQueryEl = container.querySelector('#ws-login-vuln-query');
+    const vulnStatusEl = container.querySelector('#ws-login-vuln-status');
+    const secQueryEl = container.querySelector('#ws-login-sec-query');
+    const secStatusEl = container.querySelector('#ws-login-sec-status');
+    const stepsEl = container.querySelector('#ws-login-steps');
+    const storageTbody = container.querySelector('#ws-login-storage-tbody');
+    const checksEl = container.querySelector('#ws-login-checks');
+
+    if (
+      !scenariosEl || !usernameInput || !passwordInput || !runBtn || !resetBtn ||
+      !vulnQueryEl || !vulnStatusEl || !secQueryEl || !secStatusEl ||
+      !stepsEl || !storageTbody || !checksEl
+    ) {
+      return;
+    }
+
+    let activeScenarioKey = 'normal';
+
+    // Populate Scenario Buttons
+    Object.keys(LOGIN_SCENARIOS).forEach(key => {
+      const scenario = LOGIN_SCENARIOS[key];
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'ws-profile-btn';
+      btn.dataset.scenarioKey = key;
+      btn.textContent = scenario.label;
+      btn.addEventListener('click', () => {
+        activeScenarioKey = key;
+        usernameInput.value = scenario.username;
+        passwordInput.value = scenario.password;
+        runInvestigation();
+      });
+      scenariosEl.appendChild(btn);
+    });
+
+    // Helper: Safely populate a status banner using textContent only
+    function setBannerContent(bannerEl, bannerClass, icon, titleText, bodyText) {
+      bannerEl.className = `ws-status-banner ${bannerClass}`;
+      bannerEl.replaceChildren();
+
+      const iconSpan = document.createElement('span');
+      iconSpan.textContent = icon;
+
+      const contentDiv = document.createElement('div');
+      const strong = document.createElement('strong');
+      strong.textContent = titleText;
+
+      const p = document.createElement('p');
+      p.style.margin = '0.25rem 0 0 0';
+      p.textContent = bodyText;
+
+      contentDiv.appendChild(strong);
+      contentDiv.appendChild(p);
+      bannerEl.appendChild(iconSpan);
+      bannerEl.appendChild(contentDiv);
+    }
+
+    function renderStorageTable() {
+      storageTbody.replaceChildren();
+      MOCK_LOGIN_ACCOUNTS.forEach(acc => {
+        const tr = document.createElement('tr');
+
+        const tdUser = document.createElement('td');
+        tdUser.textContent = acc.username;
+
+        const tdPlain = document.createElement('td');
+        tdPlain.style.color = '#ff7b72';
+        tdPlain.textContent = acc.demoPassword;
+
+        const tdSalt = document.createElement('td');
+        tdSalt.textContent = acc.illustrativeSalt;
+
+        const tdHash = document.createElement('td');
+        tdHash.style.color = '#7ee787';
+        tdHash.textContent = acc.illustrativeHashExample;
+
+        tr.appendChild(tdUser);
+        tr.appendChild(tdPlain);
+        tr.appendChild(tdSalt);
+        tr.appendChild(tdHash);
+        storageTbody.appendChild(tr);
+      });
+    }
+
+    function renderCheckQuestions() {
+      checksEl.replaceChildren();
+      LOGIN_CHECK_QUESTIONS.forEach((q, qIdx) => {
+        const card = document.createElement('div');
+        card.className = 'ws-check-card';
+
+        const qTitle = document.createElement('p');
+        qTitle.className = 'ws-check-question';
+        qTitle.textContent = `${qIdx + 1}. ${q.question}`;
+        card.appendChild(qTitle);
+
+        const optionsWrap = document.createElement('div');
+        optionsWrap.className = 'ws-check-options';
+
+        const feedback = document.createElement('p');
+        feedback.className = 'ws-check-feedback';
+        feedback.textContent = 'Select an option to check your understanding.';
+
+        q.options.forEach((optText, optIdx) => {
+          const optBtn = document.createElement('button');
+          optBtn.type = 'button';
+          optBtn.className = 'ws-check-opt';
+          optBtn.textContent = optText;
+
+          optBtn.addEventListener('click', () => {
+            optionsWrap.querySelectorAll('.ws-check-opt').forEach(b => {
+              b.classList.remove('correct', 'incorrect');
+            });
+
+            if (optIdx === q.correctIndex) {
+              optBtn.classList.add('correct');
+              feedback.style.color = '#7ee787';
+              feedback.textContent = `Correct! ${q.explanation}`;
+            } else {
+              optBtn.classList.add('incorrect');
+              feedback.style.color = '#ff7b72';
+              feedback.textContent = `Not quite. ${q.explanation}`;
+            }
+          });
+
+          optionsWrap.appendChild(optBtn);
+        });
+
+        card.appendChild(optionsWrap);
+        card.appendChild(feedback);
+        checksEl.appendChild(card);
+      });
+    }
+
+    function runInvestigation() {
+      const userVal = usernameInput.value;
+      const passVal = passwordInput.value;
+      const normalizedUser = userVal.toLowerCase();
+
+      // Update active scenario chip highlight
+      scenariosEl.querySelectorAll('.ws-profile-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.scenarioKey === activeScenarioKey);
+      });
+
+      // 1. Build simulated vulnerable query safely via DOM text nodes
+      vulnQueryEl.replaceChildren();
+      vulnQueryEl.appendChild(document.createTextNode("SELECT id, username, role FROM mock_accounts WHERE username = '"));
+      const injectedUserSpan = document.createElement('span');
+      injectedUserSpan.className = 'ws-highlight-injected';
+      injectedUserSpan.textContent = userVal;
+      vulnQueryEl.appendChild(injectedUserSpan);
+      vulnQueryEl.appendChild(document.createTextNode("' AND password = '"));
+      const injectedPassSpan = document.createElement('span');
+      injectedPassSpan.className = 'ws-highlight-injected';
+      injectedPassSpan.textContent = passVal;
+      vulnQueryEl.appendChild(injectedPassSpan);
+      vulnQueryEl.appendChild(document.createTextNode("';"));
+
+      // 2. Build secure parameterized query representation
+      secQueryEl.textContent =
+        `SELECT id, username, role, password_hash FROM mock_accounts WHERE username = ?;\n` +
+        `-- Bound parameter: ${JSON.stringify(userVal)}\n` +
+        `-- Mock demo checks demoPassword in JS; real systems verify Argon2id, scrypt, or bcrypt hashes`;
+
+      // 3. Evaluate mock outcomes
+      const isSqliBypass =
+        normalizedUser.includes("' or '1'='1") ||
+        normalizedUser.includes("' or 1=1") ||
+        normalizedUser.includes("' or 'a'='a") ||
+        normalizedUser.includes("' --") ||
+        normalizedUser.includes("' #");
+
+      const exactAccount = MOCK_LOGIN_ACCOUNTS.find(a => a.username === userVal);
+      const validPassword = Boolean(exactAccount && exactAccount.demoPassword === passVal);
+
+      let stepItems = [];
+
+      if (isSqliBypass) {
+        setBannerContent(
+          vulnStatusEl,
+          'ws-status-alert',
+          '[ALERT]',
+          '[Simulated Bypass] Logged in as "alex.chen" without valid password!',
+          'The injected SQL altered the WHERE clause so it evaluated to TRUE, bypassing the password check completely.'
+        );
+        setBannerContent(
+          secStatusEl,
+          'ws-status-success',
+          '[OK]',
+          'Blocked: Generic Error Returned ("Invalid username or password.")',
+          'Parameterized lookup searched literally for a user named "' + userVal + '", found 0 rows, and denied access.'
+        );
+        stepItems = [
+          { title: '1. Untrusted Input Received', body: `Username input "${userVal}" contains SQL quote and boolean operator tokens.` },
+          { title: '2. Vulnerable Query Altered', body: 'Concatenation lets the payload close the string literal and force the WHERE condition to TRUE.' },
+          { title: '3. Parameterized Defense', body: 'Prepared statement binds the entire string as literal data; no SQL syntax is parsed from input.' },
+          { title: '4. Security Takeaway', body: 'Always parameterize authentication queries and verify passwords with salted Argon2id, scrypt, or bcrypt hashes.' }
+        ];
+      } else if (!exactAccount) {
+        setBannerContent(
+          vulnStatusEl,
+          'ws-status-alert',
+          '[WARN]',
+          'Username Enumeration Leak: "Account not found for ' + userVal + '"',
+          'Telling the caller that the username does not exist lets attackers map out which accounts are registered.'
+        );
+        setBannerContent(
+          secStatusEl,
+          'ws-status-success',
+          '[OK]',
+          'Safe Response: "Invalid username or password."',
+          'Returns a uniform generic error message so attackers cannot distinguish unknown usernames from wrong passwords.'
+        );
+        stepItems = [
+          { title: '1. Lookup Attempted', body: `Searched isolated mock accounts for username "${userVal}".` },
+          { title: '2. Leaky Error (Vulnerable)', body: 'Returning "Account not found" confirms to an attacker whether a target username exists.' },
+          { title: '3. Uniform Error (Secure)', body: 'Returning "Invalid username or password." hides account existence.' },
+          { title: '4. Security Takeaway', body: 'Combine generic error messages with rate limiting to resist credential stuffing and enumeration.' }
+        ];
+      } else if (!validPassword) {
+        setBannerContent(
+          vulnStatusEl,
+          'ws-status-alert',
+          '[WARN]',
+          'Username Enumeration Leak: "Incorrect password for ' + exactAccount.username + '"',
+          'This specific message confirms to an attacker that "' + exactAccount.username + '" is a valid account.'
+        );
+        setBannerContent(
+          secStatusEl,
+          'ws-status-success',
+          '[OK]',
+          'Safe Response: "Invalid username or password."',
+          'Mock lookup found the account by exact username, demoPassword did not match, and a generic error was returned.'
+        );
+        stepItems = [
+          { title: '1. Account Found', body: `Mock account "${exactAccount.username}" exists in the isolated dataset.` },
+          { title: '2. Password Mismatch (Mock Demo)', body: 'Submitted input did not match the mock demoPassword; in production, a salted Argon2id/scrypt/bcrypt digest check fails here.' },
+          { title: '3. Enumeration Risk', body: 'Saying "Incorrect password" confirms the username is valid; generic messages prevent that leak.' },
+          { title: '4. Storage Protection', body: 'Real servers should store salted Argon2id, scrypt, or bcrypt hashes so leaked tables do not expose passwords.' }
+        ];
+      } else {
+        const isStorageFocus = activeScenarioKey === 'storage';
+        setBannerContent(
+          vulnStatusEl,
+          isStorageFocus ? 'ws-status-alert' : 'ws-status-info',
+          isStorageFocus ? '[WARN]' : '[INFO]',
+          isStorageFocus ? 'Authenticated, but Password Stored in Plaintext!' : 'Simulated Plaintext Comparison Matched',
+          isStorageFocus
+            ? `Mock user "${exactAccount.username}" matched, and storing "${exactAccount.demoPassword}" unhashed in plaintext would expose the account if the database leaked.`
+            : `Mock user "${exactAccount.username}" (${exactAccount.role}) matched both username and demoPassword in this client-side simulation.`
+        );
+        setBannerContent(
+          secStatusEl,
+          'ws-status-success',
+          '[OK]',
+          'Simulated Parameterized Lookup Matched (Conceptual Salted Hashing)',
+          `Found "${exactAccount.username}" via exact parameterized-style lookup. This demo compares demoPassword in JS; real systems verify salted Argon2id, scrypt, or bcrypt hashes in constant time.`
+        );
+        stepItems = [
+          { title: '1. Parameterized Lookup', body: `Fetched mock user "${exactAccount.username}" without string concatenation.` },
+          { title: '2. Mock Check vs. Production Hashing', body: 'This demo checks demoPassword directly in JS. Production servers instead derive a digest with Argon2id, scrypt, or bcrypt + a unique salt and compare in constant time.' },
+          { title: '3. Why Plaintext Fails', body: 'Plaintext passwords in a leaked dump are immediately usable on this site and any reused accounts.' },
+          { title: '4. Security Takeaway', body: 'Use parameterized SQL + strong salted key-derivation functions (Argon2id, scrypt, or bcrypt).' }
+        ];
+      }
+
+      // 4. Render Step-by-Step Breakdown
+      stepsEl.replaceChildren();
+      stepItems.forEach((step, idx) => {
+        const item = document.createElement('div');
+        item.className = 'ws-step-item';
+
+        const num = document.createElement('span');
+        num.className = 'ws-step-num';
+        num.textContent = String(idx + 1);
+
+        const body = document.createElement('div');
+        body.className = 'ws-step-body';
+
+        const title = document.createElement('span');
+        title.className = 'ws-step-title';
+        title.textContent = step.title;
+
+        const desc = document.createTextNode(step.body);
+
+        body.appendChild(title);
+        body.appendChild(desc);
+        item.appendChild(num);
+        item.appendChild(body);
+        stepsEl.appendChild(item);
+      });
+    }
+
+    runBtn.addEventListener('click', runInvestigation);
+    usernameInput.addEventListener('keyup', e => {
+      if (e.key === 'Enter') runInvestigation();
+    });
+    passwordInput.addEventListener('keyup', e => {
+      if (e.key === 'Enter') runInvestigation();
+    });
+    resetBtn.addEventListener('click', () => {
+      activeScenarioKey = 'normal';
+      usernameInput.value = LOGIN_SCENARIOS.normal.username;
+      passwordInput.value = LOGIN_SCENARIOS.normal.password;
+      runInvestigation();
+    });
+
+    renderStorageTable();
+    renderCheckQuestions();
+    runInvestigation();
   }
 
   // ---------------------------------------------------------------------------
