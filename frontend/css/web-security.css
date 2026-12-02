@@ -6,26 +6,26 @@
    ========================================================================== */
 
 #view-web-security :is(#web-security-container, #websec-module-content) {
-  --ws-bg-base: #0d1117;
-  --ws-bg-card: #161b22;
-  --ws-bg-inner: #0d131a;
-  --ws-bg-code: #070a0f;
-  --ws-border: #30363d;
-  --ws-border-hover: #484f58;
-  --ws-border-accent: #388bfd;
-  --ws-text-main: #c9d1d9;
-  --ws-text-muted: #8b949e;
-  --ws-text-bright: #f0f6fc;
-  --ws-blue-glow: rgba(56, 139, 253, 0.15);
-  --ws-purple-glow: rgba(188, 140, 255, 0.15);
-  --ws-accent-blue: #58a6ff;
-  --ws-accent-purple: #bc8cff;
-  --ws-accent-cyan: #39c5cf;
-  --ws-accent-green: #3fb950;
-  --ws-accent-red: #f85149;
-  --ws-accent-amber: #d29922;
-  --ws-font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
-  --ws-font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+  --ws-bg-base: var(--bg-main, #f8fafc);
+  --ws-bg-card: var(--bg-card, #ffffff);
+  --ws-bg-inner: var(--bg-input, #f1f5f9);
+  --ws-bg-code: var(--bg-input, #f1f5f9);
+  --ws-border: var(--border-color, #e2e8f0);
+  --ws-border-hover: var(--border-highlight, #cbd5e1);
+  --ws-border-accent: var(--accent-cyan, #2563eb);
+  --ws-text-main: var(--text-secondary, #475569);
+  --ws-text-muted: var(--text-muted, #64748b);
+  --ws-text-bright: var(--text-primary, #0f172a);
+  --ws-blue-glow: rgba(37, 99, 235, 0.12);
+  --ws-purple-glow: rgba(79, 70, 229, 0.12);
+  --ws-accent-blue: var(--accent-cyan, #2563eb);
+  --ws-accent-purple: var(--accent-blue, #4f46e5);
+  --ws-accent-cyan: var(--accent-cyan, #2563eb);
+  --ws-accent-green: var(--accent-green, #059669);
+  --ws-accent-red: var(--accent-red, #dc2626);
+  --ws-accent-amber: var(--accent-amber, #d97706);
+  --ws-font-sans: var(--font-sans, 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif);
+  --ws-font-mono: var(--font-mono, 'JetBrains Mono', 'Fira Code', 'Consolas', monospace);
 
   display: block;
   width: 100%;
@@ -64,16 +64,13 @@
 }
 
 #view-web-security :is(#web-security-container, #websec-module-content) .ws-main-title {
-  font-size: 1.85rem;
+  font-size: 1.5rem;
   font-weight: 700;
   color: var(--ws-text-bright);
   margin: 0;
   display: flex;
   align-items: center;
   gap: 0.65rem;
-  background: linear-gradient(135deg, var(--ws-accent-cyan), var(--ws-accent-purple));
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
 }
 
 #view-web-security :is(#web-security-container, #websec-module-content) .ws-badge {
@@ -87,20 +84,20 @@
   padding: 0.3rem 0.65rem;
   border-radius: 9999px;
   border: 1px solid var(--ws-border);
-  background: rgba(139, 148, 158, 0.1);
+  background: var(--ws-bg-inner);
   color: var(--ws-text-muted);
 }
 
 #view-web-security :is(#web-security-container, #websec-module-content) .ws-badge-simulated {
-  border-color: rgba(210, 153, 34, 0.4);
-  background: rgba(210, 153, 34, 0.12);
-  color: #e3b341;
+  border-color: rgba(217, 119, 6, 0.35);
+  background: rgba(217, 119, 6, 0.1);
+  color: #92400e;
 }
 
 #view-web-security :is(#web-security-container, #websec-module-content) .ws-badge-secure {
-  border-color: rgba(63, 185, 80, 0.4);
-  background: rgba(63, 185, 80, 0.12);
-  color: #56d364;
+  border-color: rgba(5, 150, 105, 0.35);
+  background: rgba(5, 150, 105, 0.1);
+  color: #065f46;
 }
 
 #view-web-security :is(#web-security-container, #websec-module-content) .ws-subtitle {
@@ -147,14 +144,14 @@
 
 #view-web-security :is(#web-security-container, #websec-module-content) .ws-tab-btn:hover {
   color: var(--ws-text-bright);
-  background: rgba(255, 255, 255, 0.04);
+  background: var(--ws-bg-inner);
 }
 
 #view-web-security :is(#web-security-container, #websec-module-content) .ws-tab-btn.active {
-  color: var(--ws-text-bright);
+  color: var(--ws-accent-blue);
   background: var(--ws-bg-card);
   border-color: var(--ws-border);
-  box-shadow: 0 0 12px var(--ws-blue-glow);
+  box-shadow: var(--shadow-sm, 0 1px 2px rgba(15, 23, 42, 0.05));
   position: relative;
 }
 
@@ -194,10 +191,10 @@
 #view-web-security :is(#web-security-container, #websec-module-content) .ws-card {
   background: var(--ws-bg-card);
   border: 1px solid var(--ws-border);
-  border-radius: 8px;
-  padding: 1.25rem;
+  border-radius: var(--radius-md, 10px);
+  padding: 1.5rem;
   margin-bottom: 1.5rem;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+  box-shadow: var(--shadow-sm, 0 1px 2px rgba(15, 23, 42, 0.04));
   transition: border-color 0.2s ease;
 }
 
@@ -299,18 +296,19 @@
 }
 
 #view-web-security :is(#web-security-container, #websec-module-content) .ws-chip:hover {
-  background: rgba(88, 166, 255, 0.1);
+  background: rgba(37, 99, 235, 0.08);
   border-color: var(--ws-accent-blue);
-  color: var(--ws-text-bright);
+  color: var(--ws-accent-blue);
 }
 
 #view-web-security :is(#web-security-container, #websec-module-content) .ws-chip-danger {
-  color: #ff7b72;
+  color: var(--ws-accent-red);
 }
 
 #view-web-security :is(#web-security-container, #websec-module-content) .ws-chip-danger:hover {
-  background: rgba(248, 81, 73, 0.1);
+  background: rgba(220, 38, 38, 0.08);
   border-color: var(--ws-accent-red);
+  color: var(--ws-accent-red);
 }
 
 #view-web-security :is(#web-security-container, #websec-module-content) .ws-actions-row {
@@ -334,24 +332,24 @@
 }
 
 #view-web-security :is(#web-security-container, #websec-module-content) .ws-btn-primary {
-  background: #238636;
+  background: var(--ws-accent-blue);
   color: #ffffff;
-  border-color: rgba(240, 246, 252, 0.1);
+  border-color: transparent;
 }
 
 #view-web-security :is(#web-security-container, #websec-module-content) .ws-btn-primary:hover {
-  background: #2ea043;
+  background: #1d4ed8;
 }
 
 #view-web-security :is(#web-security-container, #websec-module-content) .ws-btn-secondary {
   background: var(--ws-bg-inner);
-  color: var(--ws-text-main);
+  color: var(--ws-text-bright);
   border-color: var(--ws-border);
 }
 
 #view-web-security :is(#web-security-container, #websec-module-content) .ws-btn-secondary:hover {
-  background: rgba(255, 255, 255, 0.05);
-  border-color: var(--ws-text-muted);
+  background: var(--ws-bg-card);
+  border-color: var(--ws-border-hover);
 }
 
 /* ==========================================================================
@@ -402,8 +400,8 @@
 }
 
 #view-web-security :is(#web-security-container, #websec-module-content) .ws-highlight-injected {
-  background: rgba(248, 81, 73, 0.25);
-  color: #ffa198;
+  background: rgba(220, 38, 38, 0.12);
+  color: #991b1b;
   padding: 0.1rem 0.3rem;
   border-radius: 3px;
   border-bottom: 2px solid var(--ws-accent-red);
@@ -411,8 +409,8 @@
 }
 
 #view-web-security :is(#web-security-container, #websec-module-content) .ws-highlight-safe {
-  background: rgba(63, 185, 80, 0.2);
-  color: #7ee787;
+  background: rgba(5, 150, 105, 0.12);
+  color: #065f46;
   padding: 0.1rem 0.3rem;
   border-radius: 3px;
   border-bottom: 2px solid var(--ws-accent-green);
@@ -420,12 +418,12 @@
 }
 
 #view-web-security :is(#web-security-container, #websec-module-content) .ws-code-keyword {
-  color: #ff7b72;
+  color: #b91c1c;
   font-weight: 600;
 }
 
 #view-web-security :is(#web-security-container, #websec-module-content) .ws-code-literal {
-  color: #a5d6ff;
+  color: #1d4ed8;
 }
 
 /* ==========================================================================
@@ -447,7 +445,7 @@
 }
 
 #view-web-security :is(#web-security-container, #websec-module-content) .ws-table th {
-  background: #121820;
+  background: var(--ws-bg-inner);
   color: var(--ws-text-bright);
   padding: 0.6rem 0.75rem;
   border-bottom: 1px solid var(--ws-border);
@@ -456,7 +454,7 @@
 
 #view-web-security :is(#web-security-container, #websec-module-content) .ws-table td {
   padding: 0.6rem 0.75rem;
-  border-bottom: 1px solid rgba(48, 54, 61, 0.5);
+  border-bottom: 1px solid var(--ws-border);
   color: var(--ws-text-main);
   font-family: var(--ws-font-mono);
   font-size: 0.82rem;
@@ -467,7 +465,7 @@
 }
 
 #view-web-security :is(#web-security-container, #websec-module-content) .ws-table tr:hover td {
-  background: rgba(255, 255, 255, 0.02);
+  background: rgba(15, 23, 42, 0.02);
 }
 
 #view-web-security :is(#web-security-container, #websec-module-content) .ws-status-banner {
@@ -482,21 +480,21 @@
 }
 
 #view-web-security :is(#web-security-container, #websec-module-content) .ws-status-alert {
-  background: rgba(248, 81, 73, 0.12);
-  border: 1px solid rgba(248, 81, 73, 0.35);
-  color: #ff7b72;
+  background: rgba(220, 38, 38, 0.08);
+  border: 1px solid rgba(220, 38, 38, 0.28);
+  color: #991b1b;
 }
 
 #view-web-security :is(#web-security-container, #websec-module-content) .ws-status-success {
-  background: rgba(63, 185, 80, 0.12);
-  border: 1px solid rgba(63, 185, 80, 0.35);
-  color: #7ee787;
+  background: rgba(5, 150, 105, 0.08);
+  border: 1px solid rgba(5, 150, 105, 0.28);
+  color: #065f46;
 }
 
 #view-web-security :is(#web-security-container, #websec-module-content) .ws-status-info {
-  background: rgba(56, 139, 253, 0.12);
-  border: 1px solid rgba(56, 139, 253, 0.35);
-  color: #79c0ff;
+  background: rgba(37, 99, 235, 0.08);
+  border: 1px solid rgba(37, 99, 235, 0.28);
+  color: #1e40af;
 }
 
 /* ==========================================================================
@@ -504,8 +502,8 @@
    ========================================================================== */
 
 #view-web-security :is(#web-security-container, #websec-module-content) .ws-preview-box {
-  background: #080c12;
-  border: 1px dashed var(--ws-border);
+  background: var(--ws-bg-card);
+  border: 1px dashed var(--ws-border-hover);
   border-radius: 6px;
   padding: 1rem;
   min-height: 70px;
@@ -528,8 +526,8 @@
    ========================================================================== */
 
 #view-web-security :is(#web-security-container, #websec-module-content) .ws-explanation-box {
-  background: rgba(188, 140, 255, 0.05);
-  border: 1px solid rgba(188, 140, 255, 0.2);
+  background: rgba(79, 70, 229, 0.05);
+  border: 1px solid rgba(79, 70, 229, 0.2);
   border-radius: 8px;
   padding: 1.15rem;
   margin-top: 1.25rem;
@@ -580,12 +578,12 @@
 }
 
 #view-web-security :is(#web-security-container, #websec-module-content) .ws-entity-char {
-  color: #ff7b72;
+  color: var(--ws-accent-red);
   font-weight: 700;
 }
 
 #view-web-security :is(#web-security-container, #websec-module-content) .ws-entity-encoded {
-  color: #7ee787;
+  color: var(--ws-accent-green);
 }
 
 /* ==========================================================================
@@ -614,14 +612,14 @@
 #view-web-security :is(#web-security-container, #websec-module-content) .ws-profile-btn:hover {
   border-color: var(--ws-accent-blue);
   color: var(--ws-text-bright);
-  background: rgba(88, 166, 255, 0.08);
+  background: rgba(37, 99, 235, 0.06);
 }
 
 #view-web-security :is(#web-security-container, #websec-module-content) .ws-profile-btn.active {
   border-color: var(--ws-accent-blue);
-  background: rgba(56, 139, 253, 0.16);
-  color: var(--ws-text-bright);
-  box-shadow: 0 0 10px var(--ws-blue-glow);
+  background: rgba(37, 99, 235, 0.1);
+  color: var(--ws-accent-blue);
+  box-shadow: var(--shadow-sm, 0 1px 2px rgba(15, 23, 42, 0.05));
 }
 
 #view-web-security :is(#web-security-container, #websec-module-content) .ws-posture-card {
@@ -666,21 +664,21 @@
 }
 
 #view-web-security :is(#web-security-container, #websec-module-content) .ws-grade-poor {
-  background: rgba(248, 81, 73, 0.15);
-  border-color: rgba(248, 81, 73, 0.45);
-  color: #ff7b72;
+  background: rgba(220, 38, 38, 0.08);
+  border-color: rgba(220, 38, 38, 0.35);
+  color: #991b1b;
 }
 
 #view-web-security :is(#web-security-container, #websec-module-content) .ws-grade-partial {
-  background: rgba(210, 153, 34, 0.15);
-  border-color: rgba(210, 153, 34, 0.45);
-  color: #e3b341;
+  background: rgba(217, 119, 6, 0.08);
+  border-color: rgba(217, 119, 6, 0.35);
+  color: #92400e;
 }
 
 #view-web-security :is(#web-security-container, #websec-module-content) .ws-grade-strong {
-  background: rgba(63, 185, 80, 0.15);
-  border-color: rgba(63, 185, 80, 0.45);
-  color: #7ee787;
+  background: rgba(5, 150, 105, 0.08);
+  border-color: rgba(5, 150, 105, 0.35);
+  color: #065f46;
 }
 
 #view-web-security :is(#web-security-container, #websec-module-content) .ws-header-list {
@@ -723,21 +721,21 @@
 }
 
 #view-web-security :is(#web-security-container, #websec-module-content) .ws-status-present {
-  background: rgba(63, 185, 80, 0.15);
-  border-color: rgba(63, 185, 80, 0.4);
-  color: #7ee787;
+  background: rgba(5, 150, 105, 0.1);
+  border-color: rgba(5, 150, 105, 0.35);
+  color: #065f46;
 }
 
 #view-web-security :is(#web-security-container, #websec-module-content) .ws-status-weak {
-  background: rgba(210, 153, 34, 0.15);
-  border-color: rgba(210, 153, 34, 0.4);
-  color: #e3b341;
+  background: rgba(217, 119, 6, 0.1);
+  border-color: rgba(217, 119, 6, 0.35);
+  color: #92400e;
 }
 
 #view-web-security :is(#web-security-container, #websec-module-content) .ws-status-missing {
-  background: rgba(248, 81, 73, 0.15);
-  border-color: rgba(248, 81, 73, 0.4);
-  color: #ff7b72;
+  background: rgba(220, 38, 38, 0.1);
+  border-color: rgba(220, 38, 38, 0.35);
+  color: #991b1b;
 }
 
 #view-web-security :is(#web-security-container, #websec-module-content) .ws-header-value {
@@ -797,10 +795,10 @@
   width: 24px;
   height: 24px;
   border-radius: 50%;
-  background: rgba(88, 166, 255, 0.18);
+  background: rgba(37, 99, 235, 0.1);
   border: 1px solid var(--ws-accent-blue);
   color: var(--ws-accent-blue);
-  font-family: var(--ws-font-mono);
+  font-family: var(--font-mono, monospace);
   font-size: 0.78rem;
   font-weight: 700;
   display: inline-flex;
@@ -861,14 +859,14 @@
 
 #view-web-security :is(#web-security-container, #websec-module-content) .ws-check-opt.correct {
   border-color: var(--ws-accent-green);
-  background: rgba(63, 185, 80, 0.14);
-  color: #7ee787;
+  background: rgba(5, 150, 105, 0.1);
+  color: #065f46;
 }
 
 #view-web-security :is(#web-security-container, #websec-module-content) .ws-check-opt.incorrect {
   border-color: var(--ws-accent-red);
-  background: rgba(248, 81, 73, 0.14);
-  color: #ff7b72;
+  background: rgba(220, 38, 38, 0.1);
+  color: #991b1b;
 }
 
 #view-web-security :is(#web-security-container, #websec-module-content) .ws-check-feedback {
