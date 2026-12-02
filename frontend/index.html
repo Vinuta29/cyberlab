@@ -227,6 +227,117 @@
                     </div>
                 </section>
 
+                <!-- Module 1B: Caesar Cipher Brute-Force Demonstration -->
+                <section class="lab-card" id="caesar-bruteforce-section">
+                    <div class="card-top">
+                        <div class="card-title-group">
+                            <span class="step-indicator">1B</span>
+                            <h2 class="card-title">Caesar Cipher Brute-Force Attack</h2>
+                        </div>
+                        <span class="card-tag tag-amber">Key-Space Vulnerability</span>
+                    </div>
+                    <p class="card-subtitle">
+                        Why is the Caesar cipher insecure? Because the English alphabet has only 26 letters, there are
+                        only <strong>26 possible shifts (0&ndash;25)</strong>. An attacker without the key can simply try
+                        every possible shift and inspect the outputs to spot the readable plaintext.
+                    </p>
+
+                    <div class="concept-callout">
+                        <span>&bull;</span>
+                        <div>
+                            <strong>Analyst Role:</strong> Every shift from <code>0</code> to <code>25</code> produces
+                            a syntactically valid result while preserving spaces, punctuation, and case. The algorithm
+                            does not guess which candidate is English&mdash;inspect the list and mark the likely
+                            plaintext yourself.
+                        </div>
+                    </div>
+
+                    <div class="form-field">
+                        <label for="bruteforce-text" class="field-label">
+                            <span>Encrypted Text (Ciphertext)</span>
+                            <span class="field-hint" id="bruteforce-char-count">20 characters</span>
+                        </label>
+                        <textarea id="bruteforce-text" class="input-textarea"
+                            placeholder="Paste ciphertext to test all 26 Caesar shifts (0-25)...">Dwwdfn dw gdzq! 0500</textarea>
+                    </div>
+
+                    <div class="presets-group">
+                        <span class="preset-label">Sample Ciphertexts:</span>
+                        <button type="button" class="chip-btn"
+                            data-bruteforce-sample="Dwwdfn dw gdzq! 0500">Classic Shift 3</button>
+                        <button type="button" class="chip-btn"
+                            data-bruteforce-sample="Gur dhvpx oebja sbk whzcf bire gur ynml qbt.">ROT13 Pangram</button>
+                        <button type="button" class="chip-btn"
+                            data-bruteforce-sample="IEHKXRGH{znk_qke_oy_ykixkz}">Mystery Flag</button>
+                    </div>
+
+                    <div class="bruteforce-toolbar">
+                        <div class="actions-row bruteforce-actions">
+                            <button type="button" id="btn-bruteforce-run" class="btn btn-primary">
+                                <span>Test All 26 Shifts</span>
+                            </button>
+                            <button type="button" id="btn-bruteforce-from-caesar" class="btn btn-secondary btn-sm"
+                                title="Copy the current Caesar Cipher output above into this brute-force analyzer">
+                                <span>Use Cipher Output Above</span>
+                            </button>
+                        </div>
+
+                        <label class="learning-toggle-label" for="bruteforce-learning-toggle">
+                            <input type="checkbox" id="bruteforce-learning-toggle" class="learning-toggle-input">
+                            <span>Learning Mode (Explain Key Space &amp; Shift Math)</span>
+                        </label>
+                    </div>
+
+                    <div id="bruteforce-error" class="alert-box alert-error" role="alert"></div>
+
+                    <!-- Optional Learning-Mode Explanation Panel -->
+                    <div id="bruteforce-learning-panel" class="feedback-panel bruteforce-learning-panel" hidden>
+                        <div class="feedback-header">
+                            <span class="feedback-badge badge-amber">Learning Mode</span>
+                            <span class="feedback-title">Why Exhaustive Search Breaks Caesar Ciphers</span>
+                        </div>
+                        <div class="feedback-body">
+                            <p>
+                                <strong>Tiny Key Space (26 Total Shifts):</strong> Shift <code>0</code> leaves the text
+                                unchanged, leaving only <strong>25 non-trivial shifts (1&ndash;25)</strong>. Modern
+                                ciphers such as AES-256 use 2<sup>256</sup> keys, making exhaustive search impossible,
+                                whereas all 26 Caesar shifts fit on a single screen.
+                            </p>
+                            <p>
+                                <strong>How Each Row Is Computed:</strong> For each candidate key <code>k</code> from
+                                <code>0</code> to <code>25</code>, the browser reverses shift <code>k</code> using
+                                <code>decryptCaesar(ciphertext, k)</code>, which shifts letters backward by
+                                <code>k</code> positions (equivalently forward by <code>(26 - k) mod 26</code>).
+                            </p>
+                            <p>
+                                <strong>How to Spot Likely Plaintext:</strong> Scan for common English words (like
+                                <em>the</em>, <em>and</em>, <em>at</em>), expected prefixes (like <em>CYBERLAB{...}</em>),
+                                and realistic word patterns around preserved punctuation and numbers.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Student Selection Summary Banner -->
+                    <div id="bruteforce-selection-summary" class="bruteforce-selection-summary" hidden>
+                        <div id="bruteforce-selection-text" class="selection-summary-text"></div>
+                        <button type="button" id="btn-bruteforce-clear-selection" class="btn btn-secondary btn-sm">
+                            <span>Clear Selection</span>
+                        </button>
+                    </div>
+
+                    <!-- All 26 Shift Candidates Output -->
+                    <div class="output-panel">
+                        <div class="output-header">
+                            <span class="output-title" id="bruteforce-results-title">All 26 Possible Shift Candidates (0&ndash;25)</span>
+                            <span class="field-hint" id="bruteforce-results-count">26 candidates</span>
+                        </div>
+                        <div id="bruteforce-candidates-list" class="bruteforce-candidates-list"
+                            aria-live="polite">
+                            <!-- 26 shift candidates populated dynamically by crypto-demo.js -->
+                        </div>
+                    </div>
+                </section>
+
                 <!-- Module 2: SHA-256 Hashing -->
                 <section class="lab-card" id="sha256-section">
                     <div class="card-top">
@@ -299,6 +410,103 @@
                             <span class="feedback-title">Digest Properties &amp; One-Way Verification</span>
                         </div>
                         <div class="feedback-body" id="sha256-feedback-body">
+                            <!-- Populated dynamically by crypto-demo.js -->
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Module 2B: Hash Integrity Checker -->
+                <section class="lab-card" id="integrity-section">
+                    <div class="card-top">
+                        <div class="card-title-group">
+                            <span class="step-indicator">2B</span>
+                            <h2 class="card-title">Hash Integrity Checker</h2>
+                        </div>
+                        <span class="card-tag tag-emerald">Tamper Detection</span>
+                    </div>
+                    <p class="card-subtitle">
+                        Verify whether text content has remained intact or been altered. Compare an original baseline
+                        message against modified content by computing both SHA-256 digests in the browser using the Web
+                        Crypto API.
+                    </p>
+
+                    <div class="concept-callout">
+                        <span>&bull;</span>
+                        <div>
+                            <strong>How Integrity Checking Works:</strong> Every byte—including capitalization, spaces,
+                            and newlines—changes the SHA-256 digest. Note: this simulation compares text entered into
+                            these two fields directly in your browser and does not access or verify downloaded local
+                            files.
+                        </div>
+                    </div>
+
+                    <div class="form-grid-2">
+                        <div class="form-field">
+                            <label for="integrity-original-text" class="field-label">
+                                <span>Original Content (Baseline Document)</span>
+                                <span class="field-hint" id="integrity-original-count">71 characters (71 bytes)</span>
+                            </label>
+                            <textarea id="integrity-original-text" class="input-textarea"
+                                placeholder="Enter original baseline text...">CYBERLAB Treasury Notice: Approve transfer of $250.00 to Account #4092.</textarea>
+                        </div>
+
+                        <div class="form-field">
+                            <label for="integrity-modified-text" class="field-label">
+                                <span>Modified / Received Content</span>
+                                <span class="field-hint" id="integrity-modified-count">71 characters (71 bytes)</span>
+                            </label>
+                            <textarea id="integrity-modified-text" class="input-textarea"
+                                placeholder="Edit text here (even a space or newline) to test integrity...">CYBERLAB Treasury Notice: Approve transfer of $250.00 to Account #4092.</textarea>
+                        </div>
+                    </div>
+
+                    <div class="actions-row">
+                        <button type="button" id="btn-integrity-verify" class="btn btn-primary">
+                            <span>Verify Integrity</span>
+                        </button>
+                        <button type="button" id="btn-integrity-reset" class="btn btn-secondary">
+                            <span>Reset Sample</span>
+                        </button>
+                    </div>
+
+                    <div id="integrity-error" class="alert-box alert-error" role="alert"></div>
+
+                    <!-- Explicit Verification Verdict -->
+                    <div id="integrity-status-banner" class="integrity-status-banner status-pending" aria-live="polite">
+                        <span id="integrity-status-badge" class="integrity-status-badge">PENDING</span>
+                        <span id="integrity-status-detail" class="integrity-status-detail">Computing SHA-256 integrity verification...</span>
+                    </div>
+
+                    <!-- Side-by-Side Original & Modified Digests -->
+                    <div class="integrity-digests-grid">
+                        <div class="output-panel">
+                            <div class="output-header">
+                                <span class="output-title">Original SHA-256 Digest</span>
+                                <div class="output-actions">
+                                    <button type="button" id="btn-integrity-copy-original" class="btn-copy">Copy Original</button>
+                                </div>
+                            </div>
+                            <div id="integrity-original-hash" class="output-body hash-display">-</div>
+                        </div>
+
+                        <div class="output-panel">
+                            <div class="output-header">
+                                <span class="output-title">Modified SHA-256 Digest</span>
+                                <div class="output-actions">
+                                    <button type="button" id="btn-integrity-copy-modified" class="btn-copy">Copy Modified</button>
+                                </div>
+                            </div>
+                            <div id="integrity-modified-hash" class="output-body hash-display">-</div>
+                        </div>
+                    </div>
+
+                    <!-- Dynamic Learning Feedback: Hash Integrity -->
+                    <div class="feedback-panel" id="integrity-feedback">
+                        <div class="feedback-header">
+                            <span class="feedback-badge badge-emerald">Interactive Learning Feedback</span>
+                            <span class="feedback-title">Integrity Verification &amp; Sensitivity Analysis</span>
+                        </div>
+                        <div class="feedback-body" id="integrity-feedback-body">
                             <!-- Populated dynamically by crypto-demo.js -->
                         </div>
                     </div>
