@@ -9,7 +9,8 @@
         "It requires an asymmetric public-private key pair",
         "It produces non-printable binary characters"
       ],
-      "correctIndex": 1
+      "correctIndex": 1,
+      "explanation": "With only 25 meaningful shift keys in the English alphabet, an attacker can try every shift in seconds."
     },
     {
       "id": "crypto-q2",
@@ -20,7 +21,8 @@
         "Encryption is reversible with a key, while cryptographic hashing is one-way",
         "Hashing requires a private key, while encryption never uses keys"
       ],
-      "correctIndex": 2
+      "correctIndex": 2,
+      "explanation": "Encryption is designed to be reversed with a key (confidentiality), whereas cryptographic hashing is one-way (integrity)."
     },
     {
       "id": "crypto-q3",
@@ -31,7 +33,8 @@
         "Key exchange",
         "Symmetric padding"
       ],
-      "correctIndex": 1
+      "correctIndex": 1,
+      "explanation": "The avalanche effect ensures a tiny input change flips roughly half the output bits."
     }
   ],
   "web-security": [
@@ -44,7 +47,8 @@
         "Concatenating untrusted user input directly into SQL command strings",
         "Leaving database ports open to the public internet"
       ],
-      "correctIndex": 2
+      "correctIndex": 2,
+      "explanation": "Concatenating raw user input into SQL lets attackers inject SQL syntax and alter query structure."
     },
     {
       "id": "web-q2",
@@ -55,7 +59,8 @@
         "They run queries with administrator privileges",
         "They automatically delete any input containing single quotes"
       ],
-      "correctIndex": 1
+      "correctIndex": 1,
+      "explanation": "Parameterized queries bind user input as literal parameters, so it is never parsed as executable SQL."
     },
     {
       "id": "web-q3",
@@ -66,7 +71,8 @@
         "An attacker intercepts unencrypted Wi-Fi packets",
         "The attacker floods the server with SYN packets"
       ],
-      "correctIndex": 1
+      "correctIndex": 1,
+      "explanation": "In Reflected XSS, untrusted request input is echoed directly into the immediate HTTP response without encoding."
     }
   ],
   "networking": [
@@ -79,7 +85,8 @@
         "Assigns MAC addresses to local network interfaces",
         "Acts as a firewall to block unauthorized incoming ports"
       ],
-      "correctIndex": 1
+      "correctIndex": 1,
+      "explanation": "DNS translates human-friendly domain names like cyberlab.edu into IP addresses used by network routers."
     },
     {
       "id": "net-q2",
@@ -90,7 +97,8 @@
         "Port 22",
         "Port 443"
       ],
-      "correctIndex": 3
+      "correctIndex": 3,
+      "explanation": "HTTPS uses Port 443 with TLS encryption, whereas unencrypted HTTP uses Port 80."
     },
     {
       "id": "net-q3",
@@ -101,7 +109,8 @@
         "ACK -> SYN -> DATA",
         "FIN -> ACK -> RST"
       ],
-      "correctIndex": 1
+      "correctIndex": 1,
+      "explanation": "TCP establishes connections via SYN (Client->Server), SYN-ACK (Server->Client), and ACK (Client->Server)."
     },
     {
       "id": "net-q4",
@@ -112,8 +121,8 @@
         "UDP prioritizes low latency and speed over guaranteed packet delivery",
         "UDP establishes a verified 3-way connection before sending data"
       ],
-      "correctIndex": 2
+      "correctIndex": 2,
+      "explanation": "UDP skips handshake and retransmission overhead to achieve lower latency for real-time traffic like streaming or gaming."
     }
   ]
 }
-
