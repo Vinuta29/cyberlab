@@ -55,6 +55,8 @@ main
                     Security</button>
                 <button type="button" class="nav-btn" id="nav-networking"
                     onclick="navigateTo('networking')">Networking</button>
+                <button type="button" class="nav-btn" id="nav-mission-room"
+                    onclick="navigateTo('mission-room')">Mission Room</button>
             </nav>
 
             <div class="auth-header-controls" id="auth-header-controls">
@@ -116,6 +118,12 @@ main
                     <div class="skeleton-line"></div>
                     <div class="skeleton-line short"></div>
                 </div>
+            </div>
+
+            <!-- Recommended Next Step & Real Recent Activity -->
+            <div class="dashboard-insights-grid" id="dashboard-insights-grid" style="display:none;">
+                <div class="card" id="dashboard-recommendation"></div>
+                <div class="card" id="dashboard-activity"></div>
             </div>
 
         </section>
@@ -1068,6 +1076,36 @@ main
                 </div>
             </div>
 
+        </section>
+
+        <!-- ============================================================== -->
+        <!-- VIEW 5: MISSION ROOM (Owned by Member 1) -->
+        <!-- ============================================================== -->
+        <section id="view-mission-room" class="view-section">
+            <div class="section-header">
+                <div class="workbench-eyebrow">INTERACTIVE SCENARIO &bull; SAMPLE EVIDENCE</div>
+                <h1 class="section-title">Mission Room: Investigate a Suspicious Website</h1>
+                <p class="section-subtitle">Apply Networking, Web Security, and Cryptography concepts to analyze a simulated suspicious login portal.</p>
+            </div>
+
+            <div class="info-box mission-disclaimer-box">
+                <strong>Educational Simulation Notice:</strong> All DNS records, HTTP headers, SQL queries, and SHA-256 fingerprints in this Mission Room are predefined sample evidence for learning purposes. This tool does not perform live network scanning or external security testing.
+            </div>
+
+            <!-- Stage Progress & Navigation -->
+            <div class="mission-stage-bar" id="mission-stage-nav" role="tablist" aria-label="Mission investigation stages">
+                <!-- Populated by dashboard.js -->
+            </div>
+
+            <!-- Active Stage Container -->
+            <div id="mission-stage-content" class="card mission-stage-card">
+                <!-- Populated by dashboard.js -->
+            </div>
+
+            <!-- Final Investigation Report Container -->
+            <div id="mission-report-panel" class="card mission-report-card" style="display:none;" aria-live="polite">
+                <!-- Populated by dashboard.js -->
+            </div>
         </section>
     </main>
 
