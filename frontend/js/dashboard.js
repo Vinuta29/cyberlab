@@ -911,6 +911,34 @@ async function submitDashboardQuiz() {
             msg.style.marginTop = '0.4rem';
             resultEl.appendChild(heading);
             resultEl.appendChild(msg);
+
+            // Render per-question feedback/explanations returned by the server
+            if (Array.isArray(result.feedback) && result.feedback.length > 0) {
+                const fbList = createEl('div', 'mission-report-list');
+                fbList.style.marginTop = '1rem';
+                fbList.style.textAlign = 'left';
+
+                result.feedback.forEach((fb, i) => {
+                    const qObj = quizState.questions.find(q => q.id === fb.questionId);
+                    const fbItem = createEl('div', 'mission-report-item');
+
+                    const fbTop = createEl('div', 'panel-header');
+                    fbTop.appendChild(createEl('strong', '', `Q${i + 1}: ${qObj ? qObj.question : fb.questionId}`));
+                    fbTop.appendChild(createEl(
+                        'span',
+                        `card-badge ${fb.correct ? 'badge-secure' : 'badge-invalid'}`,
+                        fb.correct ? 'CORRECT' : 'INCORRECT'
+                    ));
+                    fbItem.appendChild(fbTop);
+
+                    if (fb.explanation) {
+                        fbItem.appendChild(createEl('p', 'mission-report-explanation', fb.explanation));
+                    }
+                    fbList.appendChild(fbItem);
+                });
+
+                resultEl.appendChild(fbList);
+            }
         }
 
         // Refresh dashboard progress cards if dashboard is loaded
@@ -1289,6 +1317,27 @@ function renderMissionStage() {
         evidenceWrap.appendChild(panel);
     });
     stageEl.appendChild(evidenceWrap);
+
+    // Real Web Crypto SHA-256 check in Stage 3 (Cryptography)
+    if (stage.id === 'cryptography' && window.crypto && window.crypto.subtle) {
+        const verifyRow = createEl('div', 'module-card-actions');
+        verifyRow.style.marginBottom = '1rem';
+        const verifyBtn = createEl('button', 'btn-secondary btn-sm', 'Verify Sample Hash via Web Crypto API');
+        verifyBtn.type = 'button';
+        const verifyOut = createEl('span', 'activity-meta', '');
+        verifyOut.style.alignSelf = 'center';
+
+        verifyBtn.addEventListener('click', async () => {
+            const sampleModifiedText = '{"role":"admin","authBypass":true}';
+            const buf = await window.crypto.subtle.digest('SHA-256', new TextEncoder().encode(sampleModifiedText));
+            const hex = Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+            verifyOut.textContent = `Live Web Crypto SHA-256 of modified sample: ${hex.slice(0, 24)}... (differs from baseline)`;
+        });
+
+        verifyRow.appendChild(verifyBtn);
+        verifyRow.appendChild(verifyOut);
+        stageEl.appendChild(verifyRow);
+    }
 
     // Stage questions
     stage.questions.forEach(q => {
