@@ -826,7 +826,7 @@ function quizNavigate(delta) {
  * Submit answers to POST /api/quizzes/:moduleId/attempts and show results.
  */
 async function submitDashboardQuiz() {
-    if (quizState.isSubmitting || !quizState.moduleId) return;
+    if (quizState.isSubmitting || !quizState.moduleId || quizState.questions.length === 0) return;
 
     const resultEl = document.getElementById('dashboard-quiz-result');
     const submitBtn = document.getElementById('quiz-submit-btn');
@@ -962,7 +962,7 @@ async function submitDashboardQuiz() {
     }
 }
 
-// Modal accessibility: close on Escape key or backdrop click
+// Modal & mobile-drawer accessibility: close on Escape key or backdrop click
 document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
         const authModal = document.getElementById('auth-modal-overlay');
@@ -973,6 +973,16 @@ document.addEventListener('keydown', (e) => {
         const panel = document.getElementById('dashboard-quiz-panel');
         if (panel && panel.style.display !== 'none') {
             closeQuizPanel();
+            return;
+        }
+        const nav = document.getElementById('primary-nav');
+        const toggleBtn = document.getElementById('mobile-nav-toggle');
+        if (nav && nav.classList.contains('nav-open')) {
+            nav.classList.remove('nav-open');
+            if (toggleBtn) {
+                toggleBtn.setAttribute('aria-expanded', 'false');
+                toggleBtn.focus();
+            }
         }
     }
 });
