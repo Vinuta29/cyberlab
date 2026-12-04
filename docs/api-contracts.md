@@ -145,28 +145,74 @@ Example request:
     {
       "questionId": "net-q1",
       "selectedIndex": 1
+    },
+    {
+      "questionId": "net-q2",
+      "selectedIndex": 3
+    },
+    {
+      "questionId": "net-q3",
+      "selectedIndex": 1
+    },
+    {
+      "questionId": "net-q4",
+      "selectedIndex": 2
     }
   ]
 }
 ```
 
-Example response:
+Example response (`201 Created`, requires authenticated student session):
 
 ```json
 {
   "moduleId": "networking",
-  "score": 1,
-  "totalQuestions": 1,
-  "percentage": 100
+  "score": 4,
+  "totalQuestions": 4,
+  "percentage": 100,
+  "feedback": [
+    {
+      "questionId": "net-q1",
+      "correct": true,
+      "selectedIndex": 1,
+      "correctIndex": 1,
+      "correctAnswer": "Translates human-readable domain names into machine-readable IP addresses",
+      "explanation": "DNS translates human-friendly domain names into the IP addresses that routers use to forward packets."
+    },
+    {
+      "questionId": "net-q2",
+      "correct": true,
+      "selectedIndex": 3,
+      "correctIndex": 3,
+      "correctAnswer": "Port 443",
+      "explanation": "HTTPS uses Port 443 with TLS encryption, whereas unencrypted HTTP uses Port 80."
+    },
+    {
+      "questionId": "net-q3",
+      "correct": true,
+      "selectedIndex": 1,
+      "correctIndex": 1,
+      "correctAnswer": "SYN -> SYN-ACK -> ACK",
+      "explanation": "TCP establishes a connection using SYN (Client->Server), SYN-ACK (Server->Client), and ACK (Client->Server)."
+    },
+    {
+      "questionId": "net-q4",
+      "correct": true,
+      "selectedIndex": 2,
+      "correctIndex": 2,
+      "correctAnswer": "UDP prioritizes low latency and speed over guaranteed packet delivery",
+      "explanation": "UDP avoids connection-handshake and retransmission delays to deliver lower latency for real-time traffic."
+    }
+  ]
 }
 ```
 
 The backend must:
-1. Validate the module ID.
-2. Validate submitted question IDs and answer selections.
-3. Calculate the score using the server-side answer key.
-4. Save the attempt.
-5. Update the module's attempt count and best score.
+1. Require an authenticated student session (`401` if unauthenticated).
+2. Validate the module ID (`404` if invalid).
+3. Require a complete `answers` array with unique, valid `questionId`s belonging to the module and integer `selectedIndex` values within range (`400` otherwise).
+4. Calculate the score using the server-side answer key (never trust client-supplied scores).
+5. Save the attempt and update the student's attempt count and best score inside an atomic SQLite transaction.
 
 The frontend must not submit a trusted score.
 
@@ -185,7 +231,9 @@ Expected status codes:
 - `200` — Successful request.
 - `201` — Quiz attempt successfully created.
 - `400` — Invalid request data.
+- `401` — Authentication required.
 - `404` — Unknown module or endpoint.
+- `409` — Duplicate registration email.
 - `500` — Unexpected server error.
 
 ## 10. Ownership and Integration
