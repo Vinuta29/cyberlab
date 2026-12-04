@@ -132,13 +132,31 @@ async function readApiError(response) {
  * Fetch current authenticated student from GET /api/auth/me and update header UI.
  */
 async function syncAuthSession() {
+    const prevStudentId = authState.student ? authState.student.id : null;
     try {
         const response = await fetch('/api/auth/me');
-        if (!response.ok) return null;
+        if (response.status === 401) {
+            authState.student = null;
+            if (prevStudentId !== null && typeof resetMissionState === 'function') {
+                resetMissionState();
+            }
+            renderAuthHeader();
+            return null;
+        }
+        if (!response.ok) {
+            renderAuthHeader();
+            return authState.student;
+        }
         const data = await response.json();
-        authState.student = data.authenticated ? data.student : null;
+        authState.student = data && data.authenticated ? (data.student || null) : null;
     } catch (_) {
-        authState.student = null;
+        renderAuthHeader();
+        return authState.student;
+    }
+
+    const nextStudentId = authState.student ? authState.student.id : null;
+    if (prevStudentId !== nextStudentId && typeof resetMissionState === 'function') {
+        resetMissionState();
     }
     renderAuthHeader();
     return authState.student;
@@ -310,9 +328,10 @@ async function submitAuthForm(event) {
 
         const data = await response.json();
         authState.student = data.student || null;
+        resetMissionState();
         renderAuthHeader();
         closeAuthModal();
-        await loadDashboardProgress();
+        await loadDashboardProgress({ skipAuthSync: true });
     } catch (err) {
         showErr(err instanceof TypeError
             ? 'Network error: unable to reach the CYBERLAB server.'
@@ -336,24 +355,36 @@ async function logoutStudent() {
         // Clear local state regardless
     }
     authState.student = null;
+    resetMissionState();
     renderAuthHeader();
-    await loadDashboardProgress();
+    await loadDashboardProgress({ skipAuthSync: true });
 }
 
 /**
  * Fetch progress from backend and render the dashboard status bar + module cards.
  */
-async function loadDashboardProgress() {
+async function loadDashboardProgress(options = {}) {
     const cardsContainer = document.getElementById('dashboard-progress-cards');
     const statusBar = document.getElementById('dashboard-status-bar');
     if (!cardsContainer) return;
 
-    await syncAuthSession();
+    if (!options.skipAuthSync) {
+        await syncAuthSession();
+    }
 
     try {
         const response = await fetch('/api/progress');
+        const insightsGrid = document.getElementById('dashboard-insights-grid');
         if (response.status === 401) {
+            if (authState.student !== null) {
+                authState.student = null;
+                if (typeof resetMissionState === 'function') {
+                    resetMissionState();
+                }
+                renderAuthHeader();
+            }
             cardsContainer.replaceChildren();
+            if (insightsGrid) insightsGrid.style.display = 'none';
             if (statusBar) {
                 statusBar.replaceChildren(buildStatPill('Session', 'Guest Mode', ''));
             }
@@ -388,6 +419,7 @@ async function loadDashboardProgress() {
         if (statusBar) statusBar.replaceChildren();
 
         if (progressList.length === 0) {
+            if (insightsGrid) insightsGrid.style.display = 'none';
             const emptyCard = createEl('div', 'card');
             emptyCard.appendChild(createEl('h3', 'card-title', 'No Modules Found'));
             emptyCard.appendChild(createEl('p', 'text-secondary', 'No learning modules were returned by the server.'));
@@ -416,8 +448,13 @@ async function loadDashboardProgress() {
             cardsContainer.appendChild(buildModuleCard(item));
         });
 
+        // Render Recommended Next Step + Real Recent Activity
+        renderDashboardInsights(progressList);
+
     } catch (err) {
         console.error('Failed to load dashboard progress:', err);
+        const insightsGrid = document.getElementById('dashboard-insights-grid');
+        if (insightsGrid) insightsGrid.style.display = 'none';
         cardsContainer.replaceChildren();
         if (statusBar) {
             statusBar.replaceChildren(buildStatPill('Server Status', 'OFFLINE', ''));
@@ -904,6 +941,36 @@ async function submitDashboardQuiz() {
             msg.style.marginTop = '0.4rem';
             resultEl.appendChild(heading);
             resultEl.appendChild(msg);
+
+            if (Array.isArray(result.feedback) && result.feedback.length > 0) {
+                const fbList = createEl('div', 'quiz-feedback-list');
+
+                result.feedback.forEach((fb, i) => {
+                    const qObj = quizState.questions.find(q => q.id === fb.questionId);
+                    const fbItem = createEl('div', 'quiz-feedback-item');
+
+                    const fbHeader = createEl('div', 'quiz-feedback-header');
+                    fbHeader.appendChild(createEl('strong', '', `Q${i + 1}: ${qObj ? qObj.question : fb.questionId}`));
+                    fbHeader.appendChild(createEl(
+                        'span',
+                        `card-badge ${fb.correct ? 'badge-secure' : 'badge-invalid'}`,
+                        fb.correct ? 'CORRECT' : 'INCORRECT'
+                    ));
+                    fbItem.appendChild(fbHeader);
+
+                    if (!fb.correct && typeof fb.correctAnswer === 'string') {
+                        fbItem.appendChild(createEl('p', 'quiz-feedback-answer', `Correct Answer: ${fb.correctAnswer}`));
+                    }
+
+                    if (fb.explanation) {
+                        fbItem.appendChild(createEl('p', 'quiz-feedback-explanation', fb.explanation));
+                    }
+
+                    fbList.appendChild(fbItem);
+                });
+
+                resultEl.appendChild(fbList);
+            }
         }
 
         // Refresh dashboard progress cards if dashboard is loaded
@@ -954,3 +1021,669 @@ document.addEventListener('click', (e) => {
     }
 });
 
+
+
+// ============================================================================
+// DASHBOARD INSIGHTS (RECOMMENDED NEXT STEP & REAL RECENT ACTIVITY)
+// ============================================================================
+
+/**
+ * Render Recommended Next Step and Recent Activity strictly from real /api/progress data.
+ */
+function renderDashboardInsights(progressList) {
+    const grid = document.getElementById('dashboard-insights-grid');
+    const recEl = document.getElementById('dashboard-recommendation');
+    const actEl = document.getElementById('dashboard-activity');
+    if (!grid || !recEl || !actEl) return;
+
+    grid.style.display = 'grid';
+    recEl.replaceChildren();
+    actEl.replaceChildren();
+
+    // Helper: confirm target moduleId exists in MODULE_META and has a matching DOM view
+    const hasValidModuleView = (id) => (
+        typeof id === 'string' &&
+        Object.prototype.hasOwnProperty.call(MODULE_META, id) &&
+        Boolean(document.getElementById(`view-${id}`))
+    );
+
+    // 1. Recommended Next Step (derived from actual incomplete progress or unattempted quizzes)
+    recEl.appendChild(createEl('div', 'workbench-eyebrow', 'RECOMMENDED NEXT STEP'));
+    const nextIncomplete = progressList.find(p => !p.completed)
+        || progressList.find(p => (p.attemptsCount || 0) === 0);
+
+    if (nextIncomplete) {
+        const targetId = hasValidModuleView(nextIncomplete.moduleId) ? nextIncomplete.moduleId : 'cryptography';
+        const meta = MODULE_META[targetId];
+        recEl.appendChild(createEl('h3', 'card-title', `Continue ${meta.title}`));
+        recEl.appendChild(createEl(
+            'p',
+            'module-card-desc',
+            (nextIncomplete.attemptsCount || 0) === 0
+                ? `You have not attempted the ${meta.title} quiz yet. Launch the lab and test your understanding.`
+                : `${meta.title} is still in progress (${nextIncomplete.attemptsCount} attempt(s), best score ${nextIncomplete.bestScore || 0}/${meta.totalQuestions}). Complete the module to advance.`
+        ));
+        const actions = createEl('div', 'module-card-actions');
+        actions.style.marginTop = '0.75rem';
+        const goBtn = createEl('button', 'btn-primary btn-sm', `Open ${meta.title}`);
+        goBtn.type = 'button';
+        goBtn.addEventListener('click', () => navigateTo(targetId));
+        actions.appendChild(goBtn);
+        recEl.appendChild(actions);
+    } else {
+        const missionView = document.getElementById('view-mission-room');
+        if (missionView) {
+            recEl.appendChild(createEl('h3', 'card-title', 'Enter the Mission Room'));
+            recEl.appendChild(createEl('p', 'module-card-desc', 'All three core modules are marked complete. Put your skills together in the suspicious website investigation.'));
+            const actions = createEl('div', 'module-card-actions');
+            actions.style.marginTop = '0.75rem';
+            const missionBtn = createEl('button', 'btn-primary btn-sm', 'Launch Mission Room');
+            missionBtn.type = 'button';
+            missionBtn.addEventListener('click', () => navigateTo('mission-room'));
+            actions.appendChild(missionBtn);
+            recEl.appendChild(actions);
+        } else {
+            const validModules = progressList.filter(p => hasValidModuleView(p.moduleId));
+            const lowestMastery = validModules
+                .slice()
+                .sort((a, b) => {
+                    const maxA = MODULE_META[a.moduleId].totalQuestions || 3;
+                    const maxB = MODULE_META[b.moduleId].totalQuestions || 3;
+                    return ((a.bestScore || 0) / maxA) - ((b.bestScore || 0) / maxB);
+                })[0];
+            const fallbackModuleId = lowestMastery ? lowestMastery.moduleId : 'cryptography';
+            const reviewMeta = MODULE_META[fallbackModuleId];
+
+            recEl.appendChild(createEl('h3', 'card-title', 'All Core Modules Completed'));
+            recEl.appendChild(createEl(
+                'p',
+                'module-card-desc',
+                `Great progress across all three modules. Revisit ${reviewMeta.title} or retake a quiz to sharpen your mastery score.`
+            ));
+            const actions = createEl('div', 'module-card-actions');
+            actions.style.marginTop = '0.75rem';
+            const quizBtn = createEl('button', 'btn-primary btn-sm', `Retake ${reviewMeta.title} Quiz`);
+            quizBtn.type = 'button';
+            quizBtn.addEventListener('click', () => startDashboardQuiz(fallbackModuleId, `${reviewMeta.title} Quiz`));
+            actions.appendChild(quizBtn);
+            recEl.appendChild(actions);
+        }
+    }
+
+    // 2. Recent Activity (strictly from real recorded completions or quiz attempts)
+    actEl.appendChild(createEl('div', 'workbench-eyebrow', 'RECENT ACTIVITY'));
+    actEl.appendChild(createEl('h3', 'card-title', 'Recorded Module Updates'));
+
+    const activeRecords = progressList
+        .filter(p => p.completed || (p.attemptsCount || 0) > 0)
+        .sort((a, b) => String(b.updatedAt || '').localeCompare(String(a.updatedAt || '')));
+
+    if (activeRecords.length === 0) {
+        actEl.appendChild(createEl('p', 'module-card-desc', 'No recorded module activity yet. Complete a module or submit a quiz to see real activity here.'));
+        return;
+    }
+
+    const list = createEl('ul', 'dashboard-activity-list');
+    activeRecords.forEach(item => {
+        const meta = MODULE_META[item.moduleId] || { title: item.moduleId, totalQuestions: 3 };
+        const li = createEl('li', 'dashboard-activity-item');
+
+        const left = createEl('div', 'activity-main');
+        left.appendChild(createEl('strong', '', meta.title));
+        const statusText = item.completed ? 'Completed' : 'In Progress';
+        left.appendChild(createEl('span', 'activity-meta', `${statusText} - ${item.attemptsCount || 0} attempt(s) - Best ${item.bestScore || 0}/${meta.totalQuestions}`));
+
+        let dateStr = 'Date unavailable';
+        if (item.updatedAt) {
+            const parsed = new Date(item.updatedAt);
+            if (!Number.isNaN(parsed.getTime())) {
+                dateStr = parsed.toLocaleString();
+            }
+        }
+        const right = createEl('span', 'activity-time', dateStr);
+
+        li.appendChild(left);
+        li.appendChild(right);
+        list.appendChild(li);
+    });
+    actEl.appendChild(list);
+}
+
+// ============================================================================
+// MISSION ROOM: INVESTIGATE A SUSPICIOUS WEBSITE
+// ============================================================================
+
+const MISSION_SCENARIO = {
+    name: 'Investigate a Suspicious Website',
+    stages: [
+        {
+            id: 'networking',
+            label: '1. Networking',
+            moduleId: 'networking',
+            title: 'Stage 1: Networking Evidence (DNS & HTTP)',
+            instructions: 'Inspect the sample DNS records and HTTP response headers captured from the suspicious portal "login-verify-portal.example".',
+            evidence: [
+                {
+                    label: 'Sample DNS Zone Excerpt',
+                    content: 'login-verify-portal.example.   60   IN   A     203.0.113.45\nlogin-verify-portal.example.   60   IN   TXT   "v=spf1 -all" (No valid mail auth)'
+                },
+                {
+                    label: 'Sample HTTP Form & Response Headers',
+                    content: 'HTTP/1.1 200 OK\nContent-Type: text/html; charset=UTF-8\n(Missing Strict-Transport-Security header)\n\nForm Target: <form method="POST" action="http://login-verify-portal.example/auth">'
+                }
+            ],
+            questions: [
+                {
+                    id: 'm-net-1',
+                    prompt: 'Which networking indicator shows that user credentials submitted on this login form are exposed in transit?',
+                    options: [
+                        'The DNS record has a 60-second TTL.',
+                        'The form posts credentials over unencrypted http:// (Port 80) with no HSTS.',
+                        'The server returned HTTP status 200 OK.'
+                    ],
+                    correctIndex: 1,
+                    explanation: 'Submitting credentials over plain HTTP (Port 80) sends passwords in cleartext without TLS encryption (HTTPS / Port 443).'
+                }
+            ]
+        },
+        {
+            id: 'web-security',
+            label: '2. Web Security',
+            moduleId: 'web-security',
+            title: 'Stage 2: Web Security Evidence (Simulated Login)',
+            instructions: 'Examine the controlled backend login query snippet and the test payload entered into the username field.',
+            evidence: [
+                {
+                    label: 'Simulated Vulnerable Server Query',
+                    content: "const query = \"SELECT id, role FROM users WHERE username = '\" + username + \"' AND password = '\" + password + \"'\";"
+                },
+                {
+                    label: 'Sample Payload Tested in Isolated Lab',
+                    content: "username = admin' OR '1'='1' --"
+                }
+            ],
+            questions: [
+                {
+                    id: 'm-web-1',
+                    prompt: 'Why does the simulated payload bypass authentication here, and what is the proper fix?',
+                    options: [
+                        'It triggers SQL Injection via string concatenation; fix by using parameterized queries.',
+                        'It triggers Reflected XSS; fix by changing HTTP GET to POST.',
+                        'It overflows the TCP buffer; fix by switching to UDP.'
+                    ],
+                    correctIndex: 0,
+                    explanation: 'Concatenating untrusted input directly into SQL lets quotes alter query logic. Parameterized queries separate SQL structure from literal data.'
+                }
+            ]
+        },
+        {
+            id: 'cryptography',
+            label: '3. Cryptography',
+            moduleId: 'cryptography',
+            title: 'Stage 3: Cryptography Evidence (SHA-256 Fingerprints)',
+            instructions: 'Compare the expected baseline SHA-256 hash of auth-config.json against the hash observed on the suspicious server.',
+            evidence: [
+                {
+                    label: 'Expected Baseline SHA-256 (auth-config.json)',
+                    content: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855'
+                },
+                {
+                    label: 'Observed Sample SHA-256 (auth-config.json)',
+                    content: '9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08'
+                }
+            ],
+            questions: [
+                {
+                    id: 'm-cry-1',
+                    prompt: 'What does comparing these two SHA-256 fingerprints tell you?',
+                    options: [
+                        'The file is unchanged because both hashes are 64 hexadecimal characters.',
+                        'The file content has changed (tampered or modified), because SHA-256 digests differ.',
+                        'You can decrypt the observed hash to recover the original file.'
+                    ],
+                    correctIndex: 1,
+                    explanation: 'Cryptographic hashes are deterministic and exhibit the avalanche effect: any modification to the file produces a completely different 256-bit digest.'
+                }
+            ]
+        },
+        {
+            id: 'assessment',
+            label: '4. Final Assessment',
+            moduleId: null,
+            title: 'Stage 4: Final Scenario Assessment',
+            instructions: 'Synthesize your findings across all three domains before generating the Final Investigation Report.',
+            evidence: [
+                {
+                    label: 'Investigation Summary So Far',
+                    content: '1. Cleartext HTTP login form (Port 80)\n2. SQL Injection via string concatenation\n3. Modified auth-config.json SHA-256 digest'
+                }
+            ],
+            questions: [
+                {
+                    id: 'm-fin-1',
+                    prompt: 'Which combination of defenses addresses all three weaknesses found in this simulated website?',
+                    options: [
+                        'Enforce HTTPS (TLS), use parameterized SQL queries, and verify file integrity with SHA-256.',
+                        'Switch DNS from UDP to TCP and hide the form with CSS.',
+                        'Replace SHA-256 with a Caesar cipher shift of 13.'
+                    ],
+                    correctIndex: 0,
+                    explanation: 'HTTPS protects credentials in transit, parameterized queries stop SQL Injection, and SHA-256 checksums detect unauthorized file changes.'
+                },
+                {
+                    id: 'm-fin-2',
+                    prompt: 'If a single character in auth-config.json were altered, approximately what percentage of bits in its SHA-256 hash would flip?',
+                    options: [
+                        'About 1%',
+                        'About 50% (Avalanche Effect)',
+                        '100% of bits'
+                    ],
+                    correctIndex: 1,
+                    explanation: 'A strong cryptographic hash function targets ~50% bit divergence on any input change, preventing attackers from predicting hash relationships.'
+                }
+            ]
+        }
+    ]
+};
+
+const missionState = {
+    initialized: false,
+    currentStageIndex: 0,
+    answers: new Map(), // questionId -> selectedIndex
+    reportGenerated: false
+};
+
+/**
+ * Reset in-memory Mission Room state and clear rendered containers so
+ * simulation answers never leak across student accounts in the same browser session.
+ */
+function resetMissionState() {
+    missionState.initialized = false;
+    missionState.currentStageIndex = 0;
+    missionState.answers.clear();
+    missionState.reportGenerated = false;
+
+    const navEl = document.getElementById('mission-stage-nav');
+    const stageEl = document.getElementById('mission-stage-content');
+    const reportEl = document.getElementById('mission-report-panel');
+    if (navEl) navEl.replaceChildren();
+    if (stageEl) {
+        stageEl.replaceChildren();
+        stageEl.style.display = 'block';
+    }
+    if (reportEl) {
+        reportEl.replaceChildren();
+        reportEl.style.display = 'none';
+    }
+
+    if (typeof currentView !== 'undefined' && currentView === 'mission-room') {
+        initMissionRoom();
+    }
+}
+
+/**
+ * Initialize Mission Room when navigated to.
+ */
+function initMissionRoom() {
+    if (!missionState.initialized) {
+        missionState.initialized = true;
+        missionState.currentStageIndex = 0;
+        missionState.reportGenerated = false;
+    }
+    renderMissionStageBar();
+    renderMissionStage();
+}
+
+/**
+ * Render stage tabs + Report tab.
+ */
+function renderMissionStageBar() {
+    const navEl = document.getElementById('mission-stage-nav');
+    if (!navEl) return;
+    navEl.replaceChildren();
+
+    MISSION_SCENARIO.stages.forEach((stage, idx) => {
+        const isDone = stage.questions.every(q => missionState.answers.has(q.id));
+        const btn = createEl('button', 'mission-stage-btn');
+        btn.type = 'button';
+        btn.setAttribute('role', 'tab');
+        btn.setAttribute('aria-selected', String(!missionState.reportGenerated && missionState.currentStageIndex === idx));
+
+        if (!missionState.reportGenerated && missionState.currentStageIndex === idx) {
+            btn.classList.add('active');
+        }
+        if (isDone) {
+            btn.classList.add('stage-done');
+        }
+
+        btn.textContent = isDone ? `${stage.label} \u2713` : stage.label;
+        btn.addEventListener('click', () => {
+            missionState.reportGenerated = false;
+            missionState.currentStageIndex = idx;
+            const reportEl = document.getElementById('mission-report-panel');
+            if (reportEl) reportEl.style.display = 'none';
+            const stageCard = document.getElementById('mission-stage-content');
+            if (stageCard) stageCard.style.display = 'block';
+            renderMissionStageBar();
+            renderMissionStage();
+        });
+        navEl.appendChild(btn);
+    });
+
+    const reportBtn = createEl('button', 'mission-stage-btn');
+    reportBtn.type = 'button';
+    reportBtn.setAttribute('role', 'tab');
+    reportBtn.setAttribute('aria-selected', String(missionState.reportGenerated));
+    if (missionState.reportGenerated) reportBtn.classList.add('active');
+    reportBtn.textContent = '5. Final Report';
+    reportBtn.addEventListener('click', generateMissionReport);
+    navEl.appendChild(reportBtn);
+}
+
+/**
+ * Render the active Mission Room stage evidence and questions.
+ */
+function renderMissionStage() {
+    const stageEl = document.getElementById('mission-stage-content');
+    const reportEl = document.getElementById('mission-report-panel');
+    if (!stageEl) return;
+
+    if (missionState.reportGenerated) {
+        stageEl.style.display = 'none';
+        if (reportEl) reportEl.style.display = 'block';
+        return;
+    }
+
+    stageEl.style.display = 'block';
+    if (reportEl) reportEl.style.display = 'none';
+    stageEl.replaceChildren();
+
+    const idx = missionState.currentStageIndex;
+    const stage = MISSION_SCENARIO.stages[idx];
+
+    const header = createEl('div', 'panel-header');
+    header.appendChild(createEl('h2', 'card-title', stage.title));
+    const answeredInStage = stage.questions.filter(q => missionState.answers.has(q.id)).length;
+    header.appendChild(createEl('span', 'card-badge badge-private', `${answeredInStage} / ${stage.questions.length} answered`));
+    stageEl.appendChild(header);
+
+    stageEl.appendChild(createEl('p', 'module-card-desc', stage.instructions));
+
+    // Evidence panels
+    const evidenceWrap = createEl('div', 'mission-evidence-grid');
+    stage.evidence.forEach(ev => {
+        const panel = createEl('div', 'mission-evidence-panel');
+        panel.appendChild(createEl('div', 'mission-evidence-label', ev.label));
+        const pre = createEl('pre', 'mission-code-block', ev.content);
+        panel.appendChild(pre);
+        evidenceWrap.appendChild(panel);
+    });
+    stageEl.appendChild(evidenceWrap);
+
+    // Real Web Crypto SHA-256 check in Stage 3 (Cryptography)
+    if (stage.id === 'cryptography' && window.crypto && window.crypto.subtle) {
+        const verifyRow = createEl('div', 'module-card-actions');
+        verifyRow.style.marginBottom = '1rem';
+        const verifyBtn = createEl('button', 'btn-secondary btn-sm', 'Verify Sample Hash via Web Crypto API');
+        verifyBtn.type = 'button';
+        const verifyOut = createEl('span', 'activity-meta', '');
+        verifyOut.style.alignSelf = 'center';
+
+        verifyBtn.addEventListener('click', async () => {
+            const sampleModifiedText = '{"role":"admin","authBypass":true}';
+            const buf = await window.crypto.subtle.digest('SHA-256', new TextEncoder().encode(sampleModifiedText));
+            const hex = Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+            verifyOut.textContent = `Live Web Crypto SHA-256 of modified sample: ${hex.slice(0, 24)}... (differs from baseline)`;
+        });
+
+        verifyRow.appendChild(verifyBtn);
+        verifyRow.appendChild(verifyOut);
+        stageEl.appendChild(verifyRow);
+    }
+
+    // Stage questions
+    stage.questions.forEach(q => {
+        const qCard = createEl('div', 'quiz-question-card');
+        qCard.appendChild(createEl('div', 'quiz-question-text', q.prompt));
+
+        const opts = createEl('div', 'quiz-options');
+        const selectedIdx = missionState.answers.get(q.id);
+
+        q.options.forEach((optText, optIdx) => {
+            const label = createEl('label', 'quiz-option-label');
+            if (selectedIdx === optIdx) label.classList.add('quiz-option-selected');
+
+            const radio = document.createElement('input');
+            radio.type = 'radio';
+            radio.name = `mission-${q.id}`;
+            radio.value = String(optIdx);
+            radio.checked = selectedIdx === optIdx;
+
+            radio.addEventListener('change', () => {
+                missionState.answers.set(q.id, optIdx);
+                opts.querySelectorAll('.quiz-option-label').forEach(l => l.classList.remove('quiz-option-selected'));
+                label.classList.add('quiz-option-selected');
+                renderMissionStageBar();
+                const badge = stageEl.querySelector('.card-badge');
+                if (badge) {
+                    const count = stage.questions.filter(sq => missionState.answers.has(sq.id)).length;
+                    badge.textContent = `${count} / ${stage.questions.length} answered`;
+                }
+            });
+
+            label.appendChild(radio);
+            label.appendChild(createEl('span', '', optText));
+            opts.appendChild(label);
+        });
+
+        qCard.appendChild(opts);
+        stageEl.appendChild(qCard);
+    });
+
+    // Stage navigation controls
+    const navRow = createEl('div', 'quiz-nav-row');
+    const prevBtn = createEl('button', 'btn-secondary', 'Previous Stage');
+    prevBtn.type = 'button';
+    prevBtn.disabled = idx === 0;
+    prevBtn.addEventListener('click', () => {
+        missionState.currentStageIndex = Math.max(0, idx - 1);
+        renderMissionStageBar();
+        renderMissionStage();
+    });
+    navRow.appendChild(prevBtn);
+
+    if (idx < MISSION_SCENARIO.stages.length - 1) {
+        const nextBtn = createEl('button', 'btn-primary', 'Next Stage');
+        nextBtn.type = 'button';
+        nextBtn.addEventListener('click', () => {
+            missionState.currentStageIndex = idx + 1;
+            renderMissionStageBar();
+            renderMissionStage();
+        });
+        navRow.appendChild(nextBtn);
+    } else {
+        const finishBtn = createEl('button', 'btn-primary', 'Generate Final Report');
+        finishBtn.type = 'button';
+        finishBtn.addEventListener('click', generateMissionReport);
+        navRow.appendChild(finishBtn);
+    }
+
+    stageEl.appendChild(navRow);
+}
+
+/**
+ * Generate the Final Investigation Report from actual submitted stage answers.
+ */
+function generateMissionReport() {
+    const stageEl = document.getElementById('mission-stage-content');
+    const reportEl = document.getElementById('mission-report-panel');
+    if (!reportEl) return;
+
+    missionState.reportGenerated = true;
+    renderMissionStageBar();
+    if (stageEl) stageEl.style.display = 'none';
+    reportEl.style.display = 'block';
+    reportEl.replaceChildren();
+
+    const completedStages = MISSION_SCENARIO.stages.filter(
+        s => s.questions.every(q => missionState.answers.has(q.id))
+    ).length;
+
+    const allQuestions = [];
+    MISSION_SCENARIO.stages.forEach(stage => {
+        stage.questions.forEach(q => allQuestions.push({ stage, q }));
+    });
+
+    let answeredCount = 0;
+    let correctCount = 0;
+    const suggestedModules = new Set();
+    let stage4NeedsReview = false;
+
+    allQuestions.forEach(({ stage, q }) => {
+        if (missionState.answers.has(q.id)) {
+            answeredCount += 1;
+            if (missionState.answers.get(q.id) === q.correctIndex) {
+                correctCount += 1;
+            } else if (stage.moduleId) {
+                suggestedModules.add(stage.moduleId);
+            } else {
+                stage4NeedsReview = true;
+            }
+        } else if (stage.moduleId) {
+            suggestedModules.add(stage.moduleId);
+        } else {
+            stage4NeedsReview = true;
+        }
+    });
+
+    // Header
+    const header = createEl('div', 'panel-header');
+    header.appendChild(createEl('h2', 'card-title', `Final Investigation Report: ${MISSION_SCENARIO.name}`));
+    header.appendChild(createEl(
+        'span',
+        `card-badge ${answeredCount === allQuestions.length && correctCount === allQuestions.length ? 'badge-secure' : 'badge-loopback'}`,
+        `${completedStages} / ${MISSION_SCENARIO.stages.length} Stages Completed`
+    ));
+    reportEl.appendChild(header);
+
+    // Summary metrics (strictly derived from submitted responses)
+    const summaryRow = createEl('div', 'mission-report-summary');
+    summaryRow.appendChild(buildStatPill('Stages Completed', `${completedStages} / ${MISSION_SCENARIO.stages.length}`, ''));
+    summaryRow.appendChild(buildStatPill('Questions Answered', `${answeredCount} / ${allQuestions.length}`, 'stat-cyan'));
+    summaryRow.appendChild(buildStatPill('Verified Correct', `${correctCount} / ${allQuestions.length}`, 'stat-green'));
+    reportEl.appendChild(summaryRow);
+
+    if (answeredCount < allQuestions.length) {
+        reportEl.appendChild(createEl(
+            'div',
+            'info-box',
+            `You have answered ${answeredCount} of ${allQuestions.length} investigation questions. Complete all stages for a full assessment.`
+        ));
+    }
+
+    // Per-question breakdown
+    const breakdownList = createEl('div', 'mission-report-list');
+    allQuestions.forEach(({ stage, q }) => {
+        const item = createEl('div', 'mission-report-item');
+        const submittedIdx = missionState.answers.get(q.id);
+        const isAnswered = submittedIdx !== undefined;
+        const isCorrect = isAnswered && submittedIdx === q.correctIndex;
+
+        const top = createEl('div', 'panel-header');
+        top.appendChild(createEl('strong', '', `${stage.label}: ${q.prompt}`));
+
+        let pillText = 'UNANSWERED';
+        let pillClass = 'badge-invalid';
+        if (isAnswered) {
+            pillText = isCorrect ? 'CORRECT' : 'INCORRECT';
+            pillClass = isCorrect ? 'badge-secure' : 'badge-invalid';
+        }
+        top.appendChild(createEl('span', `card-badge ${pillClass}`, pillText));
+        item.appendChild(top);
+
+        const submittedText = isAnswered ? q.options[submittedIdx] : 'No response submitted';
+        item.appendChild(createEl('p', 'module-card-desc', `Submitted Answer: ${submittedText}`));
+        if (isAnswered) {
+            item.appendChild(createEl('p', 'mission-report-explanation', `Explanation: ${q.explanation}`));
+        }
+
+        breakdownList.appendChild(item);
+    });
+    reportEl.appendChild(breakdownList);
+
+    // Suggested topics for further learning
+    const suggestionsBox = createEl('div', 'mission-suggestions-box');
+    suggestionsBox.appendChild(createEl('h3', 'card-title', 'Suggested Topics for Further Learning'));
+
+    const hasValidModuleView = (id) => (
+        typeof id === 'string' &&
+        Object.prototype.hasOwnProperty.call(MODULE_META, id) &&
+        Boolean(document.getElementById(`view-${id}`))
+    );
+    const assessmentStageIndex = MISSION_SCENARIO.stages.findIndex(s => s.id === 'assessment');
+
+    if (suggestedModules.size === 0 && !stage4NeedsReview && answeredCount === allQuestions.length) {
+        suggestionsBox.appendChild(createEl('p', 'module-card-desc', 'You answered every stage correctly. Review any module anytime to reinforce concepts.'));
+    } else if (suggestedModules.size === 0 && stage4NeedsReview) {
+        suggestionsBox.appendChild(createEl(
+            'p',
+            'module-card-desc',
+            'Your Stage 1-3 evidence answers are all correct, but Stage 4 (Final Assessment) is incomplete or needs review. Revisit Stage 4 to synthesize all three defenses.'
+        ));
+        if (assessmentStageIndex >= 0) {
+            const actionRow = createEl('div', 'module-card-actions');
+            const stage4Btn = createEl('button', 'btn-secondary btn-sm', 'Review Stage 4: Final Assessment');
+            stage4Btn.type = 'button';
+            stage4Btn.addEventListener('click', () => {
+                missionState.currentStageIndex = assessmentStageIndex;
+                missionState.reportGenerated = false;
+                renderMissionStageBar();
+                renderMissionStage();
+            });
+            actionRow.appendChild(stage4Btn);
+            suggestionsBox.appendChild(actionRow);
+        }
+    } else {
+        const modList = createEl('div', 'module-card-actions');
+        Array.from(suggestedModules).forEach(modId => {
+            if (!hasValidModuleView(modId)) return;
+            const meta = MODULE_META[modId];
+            const btn = createEl('button', 'btn-secondary btn-sm', `Review ${meta.title}`);
+            btn.type = 'button';
+            btn.addEventListener('click', () => navigateTo(modId));
+            modList.appendChild(btn);
+        });
+        if (stage4NeedsReview && assessmentStageIndex >= 0) {
+            const stage4Btn = createEl('button', 'btn-secondary btn-sm', 'Review Stage 4: Final Assessment');
+            stage4Btn.type = 'button';
+            stage4Btn.addEventListener('click', () => {
+                missionState.currentStageIndex = assessmentStageIndex;
+                missionState.reportGenerated = false;
+                renderMissionStageBar();
+                renderMissionStage();
+            });
+            modList.appendChild(stage4Btn);
+        }
+        suggestionsBox.appendChild(modList);
+    }
+    reportEl.appendChild(suggestionsBox);
+
+    // Report footer actions
+    const footerActions = createEl('div', 'quiz-nav-row');
+    const resetBtn = createEl('button', 'btn-secondary', 'Retake Investigation');
+    resetBtn.type = 'button';
+    resetBtn.addEventListener('click', () => {
+        missionState.answers.clear();
+        missionState.currentStageIndex = 0;
+        missionState.reportGenerated = false;
+        renderMissionStageBar();
+        renderMissionStage();
+    });
+    const dashBtn = createEl('button', 'btn-primary', 'Back to Dashboard');
+    dashBtn.type = 'button';
+    dashBtn.addEventListener('click', () => navigateTo('dashboard'));
+
+    footerActions.appendChild(resetBtn);
+    footerActions.appendChild(dashBtn);
+    reportEl.appendChild(footerActions);
+}

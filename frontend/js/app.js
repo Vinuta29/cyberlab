@@ -49,9 +49,11 @@ function navigateTo(viewId) {
         if (toggleBtn) toggleBtn.setAttribute('aria-expanded', 'false');
     }
 
-    // Step 4: If going to dashboard, trigger a fresh progress load
+    // Step 4: If going to dashboard or mission-room, initialize view state
     if (viewId === 'dashboard') {
         loadDashboardProgress();
+    } else if (viewId === 'mission-room' && typeof initMissionRoom === 'function') {
+        initMissionRoom();
     }
 }
 

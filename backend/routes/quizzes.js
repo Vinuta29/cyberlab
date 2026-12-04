@@ -69,9 +69,16 @@ router.post('/:moduleId/attempts', requireAuth, (req, res) => {
     }
 
     // 2. Validate request body
-    const { answers } = req.body;
+    const answers = req.body && req.body.answers;
     if (!Array.isArray(answers)) {
         return res.status(400).json({ error: 'Invalid submission: "answers" must be an array' });
+    }
+
+    const totalQuestions = moduleQuestions.length;
+    if (answers.length !== totalQuestions) {
+        return res.status(400).json({
+            error: `Incomplete submission: expected ${totalQuestions} answers, received ${answers.length}`
+        });
     }
 
     // Build question map for fast, reliable O(1) lookup
@@ -80,15 +87,30 @@ router.post('/:moduleId/attempts', requireAuth, (req, res) => {
         questionMap.set(q.id, q);
     }
 
-    // 3. Score calculation on server
+    // 3. Score calculation on server (never trust client-supplied scores)
     let score = 0;
-    const totalQuestions = moduleQuestions.length;
+    const seenQuestionIds = new Set();
+    const feedback = [];
 
-    // Validate that each submitted answer belongs to this quiz
+    // Validate that each submitted answer is complete, unique, and belongs to this quiz
     for (const ans of answers) {
-        if (!ans || typeof ans.questionId !== 'string' || typeof ans.selectedIndex !== 'number') {
-            return res.status(400).json({ error: 'Invalid answer format: each answer must have questionId and selectedIndex' });
+        if (
+            !ans ||
+            typeof ans.questionId !== 'string' ||
+            typeof ans.selectedIndex !== 'number' ||
+            !Number.isInteger(ans.selectedIndex)
+        ) {
+            return res.status(400).json({
+                error: 'Invalid answer format: each answer must have questionId and an integer selectedIndex'
+            });
         }
+
+        if (seenQuestionIds.has(ans.questionId)) {
+            return res.status(400).json({
+                error: `Duplicate question ID in submission: ${ans.questionId}`
+            });
+        }
+        seenQuestionIds.add(ans.questionId);
 
         const question = questionMap.get(ans.questionId);
         if (!question) {
@@ -99,9 +121,19 @@ router.post('/:moduleId/attempts', requireAuth, (req, res) => {
             return res.status(400).json({ error: `Selected index out of range for question: ${ans.questionId}` });
         }
 
-        if (ans.selectedIndex === question.correctIndex) {
+        const correct = ans.selectedIndex === question.correctIndex;
+        if (correct) {
             score += 1;
         }
+
+        feedback.push({
+            questionId: question.id,
+            correct,
+            selectedIndex: ans.selectedIndex,
+            correctIndex: question.correctIndex,
+            correctAnswer: question.options[question.correctIndex],
+            explanation: question.explanation || ''
+        });
     }
 
     const percentage = Math.round((score / totalQuestions) * 100);
@@ -135,7 +167,8 @@ router.post('/:moduleId/attempts', requireAuth, (req, res) => {
             moduleId,
             score,
             totalQuestions,
-            percentage
+            percentage,
+            feedback
         });
 
     } catch (err) {
