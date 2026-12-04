@@ -140,6 +140,12 @@
     border: 1px solid rgba(79, 70, 229, 0.22);
 }
 
+#view-cryptography #crypto-module-content .tag-amber {
+    background: var(--crypto-accent-amber-subtle);
+    color: #b45309;
+    border: 1px solid rgba(217, 119, 6, 0.28);
+}
+
 #view-cryptography #crypto-module-content .card-subtitle {
     color: var(--crypto-text-secondary);
     font-size: 0.95rem;
@@ -735,6 +741,270 @@
 }
 
 /* --------------------------------------------------------------------------
+   Caesar Cipher Brute-Force Demonstration
+   -------------------------------------------------------------------------- */
+#view-cryptography #crypto-module-content .bruteforce-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px 18px;
+    margin: 18px 0 12px;
+}
+
+#view-cryptography #crypto-module-content .bruteforce-actions {
+    margin: 0;
+}
+
+#view-cryptography #crypto-module-content .learning-toggle-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.86rem;
+    font-weight: 500;
+    color: var(--crypto-text-secondary);
+    cursor: pointer;
+    user-select: none;
+    padding: 6px 12px;
+    background: var(--crypto-bg-card);
+    border: 1px solid var(--crypto-border-subtle);
+    border-radius: var(--crypto-radius-full);
+    transition: var(--crypto-transition);
+}
+
+#view-cryptography #crypto-module-content .learning-toggle-label:hover {
+    border-color: var(--crypto-border-strong);
+    color: var(--crypto-text-primary);
+}
+
+#view-cryptography #crypto-module-content .learning-toggle-input {
+    accent-color: var(--crypto-accent-blue);
+    width: 15px;
+    height: 15px;
+    cursor: pointer;
+}
+
+#view-cryptography #crypto-module-content .bruteforce-learning-panel {
+    border-left-color: var(--crypto-accent-amber);
+    margin-top: 12px;
+}
+
+#view-cryptography #crypto-module-content .badge-amber {
+    background: var(--crypto-accent-amber-subtle);
+    color: #b45309;
+    border: 1px solid rgba(217, 119, 6, 0.28);
+}
+
+#view-cryptography #crypto-module-content .bruteforce-selection-summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 14px;
+    padding: 12px 16px;
+    background: var(--crypto-accent-blue-subtle);
+    border: 1px solid rgba(37, 99, 235, 0.28);
+    border-radius: var(--crypto-radius-md);
+}
+
+#view-cryptography #crypto-module-content .bruteforce-selection-summary[hidden],
+#view-cryptography #crypto-module-content .bruteforce-learning-panel[hidden] {
+    display: none;
+}
+
+#view-cryptography #crypto-module-content .selection-summary-text {
+    font-size: 0.9rem;
+    color: var(--crypto-text-primary);
+    line-height: 1.45;
+}
+
+#view-cryptography #crypto-module-content .selection-summary-text code {
+    font-family: var(--font-mono);
+    font-size: 0.88em;
+    background: var(--crypto-bg-surface);
+    padding: 1px 6px;
+    border: 1px solid var(--crypto-border-subtle);
+    border-radius: 4px;
+}
+
+#view-cryptography #crypto-module-content .bruteforce-candidates-list {
+    display: flex;
+    flex-direction: column;
+    max-height: 460px;
+    overflow-y: auto;
+    background-color: var(--crypto-bg-surface);
+}
+
+#view-cryptography #crypto-module-content .bruteforce-empty-state {
+    padding: 18px 16px;
+    font-size: 0.9rem;
+    color: var(--crypto-text-muted);
+    font-style: italic;
+}
+
+#view-cryptography #crypto-module-content .bruteforce-row {
+    display: grid;
+    grid-template-columns: 112px 1fr auto;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--crypto-border-subtle);
+    transition: background-color 0.15s ease;
+}
+
+#view-cryptography #crypto-module-content .bruteforce-row:last-child {
+    border-bottom: none;
+}
+
+#view-cryptography #crypto-module-content .bruteforce-row:hover {
+    background-color: var(--crypto-bg-card);
+}
+
+#view-cryptography #crypto-module-content .bruteforce-row.candidate-selected {
+    background-color: var(--crypto-accent-blue-subtle);
+}
+
+#view-cryptography #crypto-module-content .bruteforce-shift-col {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+#view-cryptography #crypto-module-content .bruteforce-shift-badge {
+    display: inline-block;
+    width: fit-content;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--crypto-text-secondary);
+    background: var(--crypto-bg-inset);
+    border: 1px solid var(--crypto-border-subtle);
+    border-radius: var(--crypto-radius-sm);
+    padding: 2px 8px;
+}
+
+#view-cryptography #crypto-module-content .bruteforce-row.candidate-selected .bruteforce-shift-badge {
+    background: var(--crypto-accent-blue);
+    border-color: var(--crypto-accent-blue);
+    color: #ffffff;
+}
+
+#view-cryptography #crypto-module-content .bruteforce-shift-math {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--crypto-text-muted);
+}
+
+#view-cryptography #crypto-module-content .bruteforce-candidate-text {
+    font-family: var(--font-mono);
+    font-size: 0.9rem;
+    color: var(--crypto-text-primary);
+    word-break: break-word;
+    white-space: pre-wrap;
+    min-width: 0;
+}
+
+#view-cryptography #crypto-module-content .btn-mark-likely {
+    background: var(--crypto-bg-card);
+    border: 1px solid var(--crypto-border-strong);
+    color: var(--crypto-text-secondary);
+    font-size: 0.78rem;
+    font-weight: 600;
+    padding: 5px 10px;
+    border-radius: var(--crypto-radius-sm);
+    cursor: pointer;
+    white-space: nowrap;
+    transition: var(--crypto-transition);
+}
+
+#view-cryptography #crypto-module-content .btn-mark-likely:hover {
+    border-color: var(--crypto-accent-blue);
+    color: var(--crypto-accent-blue);
+    background: var(--crypto-bg-surface);
+}
+
+#view-cryptography #crypto-module-content .bruteforce-row.candidate-selected .btn-mark-likely {
+    background: var(--crypto-accent-blue);
+    border-color: var(--crypto-accent-blue);
+    color: #ffffff;
+}
+
+/* --------------------------------------------------------------------------
+   Hash Integrity Checker Section
+   -------------------------------------------------------------------------- */
+#view-cryptography #crypto-module-content .integrity-status-banner {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 14px 16px;
+    border-radius: var(--crypto-radius-md);
+    border: 1px solid var(--crypto-border-subtle);
+    background: var(--crypto-bg-card);
+    margin-top: 16px;
+    transition: var(--crypto-transition);
+}
+
+#view-cryptography #crypto-module-content .integrity-status-banner.status-intact {
+    background: var(--crypto-accent-emerald-subtle);
+    border-color: rgba(5, 150, 105, 0.35);
+}
+
+#view-cryptography #crypto-module-content .integrity-status-banner.status-tampered {
+    background: var(--crypto-accent-rose-subtle);
+    border-color: rgba(220, 38, 38, 0.35);
+}
+
+#view-cryptography #crypto-module-content .integrity-status-banner.status-pending {
+    background: rgba(217, 119, 6, 0.08);
+    border-color: rgba(217, 119, 6, 0.28);
+}
+
+#view-cryptography #crypto-module-content .integrity-status-badge {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    padding: 4px 10px;
+    border-radius: var(--crypto-radius-full);
+    text-transform: uppercase;
+    flex-shrink: 0;
+}
+
+#view-cryptography #crypto-module-content .status-intact .integrity-status-badge {
+    background: var(--crypto-accent-emerald);
+    color: #ffffff;
+}
+
+#view-cryptography #crypto-module-content .status-tampered .integrity-status-badge {
+    background: var(--crypto-accent-rose);
+    color: #ffffff;
+}
+
+#view-cryptography #crypto-module-content .status-pending .integrity-status-badge {
+    background: var(--crypto-accent-amber);
+    color: #ffffff;
+}
+
+#view-cryptography #crypto-module-content .integrity-status-detail {
+    font-size: 0.92rem;
+    font-weight: 600;
+    color: var(--crypto-text-primary);
+}
+
+#view-cryptography #crypto-module-content .integrity-digests-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-top: 16px;
+}
+
+#view-cryptography #crypto-module-content .integrity-digests-grid .output-panel {
+    margin-top: 0;
+}
+
+/* --------------------------------------------------------------------------
    Responsive Layout (Desktop, Tablet, Mobile)
    -------------------------------------------------------------------------- */
 @media (max-width: 720px) {
@@ -744,7 +1014,14 @@
 
     #view-cryptography #crypto-module-content .form-grid-2,
     #view-cryptography #crypto-module-content .form-grid-shift,
-    #view-cryptography #crypto-module-content .stats-container {
+    #view-cryptography #crypto-module-content .stats-container,
+    #view-cryptography #crypto-module-content .integrity-digests-grid {
         grid-template-columns: 1fr;
+    }
+
+    #view-cryptography #crypto-module-content .bruteforce-row {
+        grid-template-columns: 1fr;
+        align-items: flex-start;
+        gap: 8px;
     }
 }

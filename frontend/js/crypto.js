@@ -110,6 +110,31 @@ function decryptCaesar(cipherText, shift) {
 }
 
 /**
+ * Generates all 26 possible Caesar cipher plaintext candidates (shifts 0 through 25)
+ * for a given ciphertext string.
+ * Preserves case, spaces, numbers, and punctuation via decryptCaesar.
+ *
+ * @param {string} cipherText - The ciphertext message to brute-force.
+ * @returns {Array<{shift: number, text: string}>} Array of 26 candidate decryptions (shifts 0..25).
+ * @throws {TypeError} If cipherText is not a string.
+ */
+function bruteForceCaesar(cipherText) {
+    if (typeof cipherText !== 'string') {
+        throw new TypeError(`Invalid cipherText: Expected a string to brute-force, but received ${typeof cipherText}.`);
+    }
+
+    const candidates = [];
+    for (let shift = 0; shift < 26; shift++) {
+        candidates.push({
+            shift,
+            text: decryptCaesar(cipherText, shift)
+        });
+    }
+
+    return candidates;
+}
+
+/**
  * Generates a SHA-256 cryptographic hash digest for a given text string
  * using the standard browser Web Crypto API.
  *
@@ -205,6 +230,7 @@ if (typeof window !== 'undefined') {
         shiftCharacter,
         encryptCaesar,
         decryptCaesar,
+        bruteForceCaesar,
         generateSha256,
         calculateAvalancheDiff
     };
@@ -216,6 +242,7 @@ if (typeof module !== 'undefined' && module.exports) {
         shiftCharacter,
         encryptCaesar,
         decryptCaesar,
+        bruteForceCaesar,
         generateSha256,
         calculateAvalancheDiff
     };

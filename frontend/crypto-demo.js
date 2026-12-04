@@ -245,6 +245,224 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     // -------------------------------------------------------------------------
+    // 1B. Caesar Cipher Brute-Force Demonstration (Shifts 0-25)
+    // -------------------------------------------------------------------------
+    const bruteforceTextInput = document.getElementById('bruteforce-text');
+    const bruteforceCharCount = document.getElementById('bruteforce-char-count');
+    const btnBruteforceRun = document.getElementById('btn-bruteforce-run');
+    const btnBruteforceFromCaesar = document.getElementById('btn-bruteforce-from-caesar');
+    const bruteforceLearningToggle = document.getElementById('bruteforce-learning-toggle');
+    const bruteforceLearningPanel = document.getElementById('bruteforce-learning-panel');
+    const bruteforceCandidatesList = document.getElementById('bruteforce-candidates-list');
+    const bruteforceResultsCount = document.getElementById('bruteforce-results-count');
+    const bruteforceSelectionSummary = document.getElementById('bruteforce-selection-summary');
+    const bruteforceSelectionText = document.getElementById('bruteforce-selection-text');
+    const btnBruteforceClearSelection = document.getElementById('btn-bruteforce-clear-selection');
+
+    let lastBruteforceInput = null;
+    let lastBruteforceCandidates = [];
+    let selectedLikelyShift = null;
+
+    function updateBruteforceCharCount() {
+        if (bruteforceCharCount && bruteforceTextInput) {
+            const len = bruteforceTextInput.value.length;
+            bruteforceCharCount.textContent = `${len} character${len === 1 ? '' : 's'}`;
+        }
+    }
+
+    function updateBruteforceSelectionSummary() {
+        if (!bruteforceSelectionSummary || !bruteforceSelectionText) return;
+
+        if (selectedLikelyShift === null) {
+            bruteforceSelectionSummary.hidden = true;
+            bruteforceSelectionText.replaceChildren();
+            return;
+        }
+
+        const matched = lastBruteforceCandidates.find(c => c.shift === selectedLikelyShift);
+        if (!matched) {
+            bruteforceSelectionSummary.hidden = true;
+            return;
+        }
+
+        const snippet = matched.text.length > 80 ? matched.text.slice(0, 80) + '...' : matched.text;
+        bruteforceSelectionText.replaceChildren();
+
+        const lead = document.createElement('strong');
+        lead.textContent = `Student Selection — Shift ${matched.shift}: `;
+        const codeEl = document.createElement('code');
+        codeEl.textContent = snippet;
+        const note = document.createElement('span');
+        note.textContent = matched.shift === 0
+            ? ' (Shift 0 keeps the input unchanged; verify whether the message was unencrypted.)'
+            : ` (If this reads as valid plaintext, the original message was encrypted with shift +${matched.shift}.)`;
+
+        bruteforceSelectionText.appendChild(lead);
+        bruteforceSelectionText.appendChild(codeEl);
+        bruteforceSelectionText.appendChild(note);
+        bruteforceSelectionSummary.hidden = false;
+    }
+
+    function renderBruteforceCandidates() {
+        if (!bruteforceCandidatesList) return;
+
+        const learningModeOn = Boolean(bruteforceLearningToggle?.checked);
+        bruteforceCandidatesList.replaceChildren();
+
+        if (lastBruteforceCandidates.length === 0) {
+            const emptyMsg = document.createElement('div');
+            emptyMsg.className = 'bruteforce-empty-state';
+            emptyMsg.textContent = 'Enter encrypted text and click "Test All 26 Shifts" to inspect all candidate decryptions.';
+            bruteforceCandidatesList.appendChild(emptyMsg);
+            if (bruteforceResultsCount) {
+                bruteforceResultsCount.textContent = '0 candidates';
+            }
+            return;
+        }
+
+        if (bruteforceResultsCount) {
+            bruteforceResultsCount.textContent = `${lastBruteforceCandidates.length} candidates`;
+        }
+
+        lastBruteforceCandidates.forEach(candidate => {
+            const isSelected = selectedLikelyShift === candidate.shift;
+
+            const row = document.createElement('div');
+            row.className = `bruteforce-row${isSelected ? ' candidate-selected' : ''}`;
+            row.setAttribute('data-shift', String(candidate.shift));
+
+            const shiftCol = document.createElement('div');
+            shiftCol.className = 'bruteforce-shift-col';
+
+            const badge = document.createElement('span');
+            badge.className = 'bruteforce-shift-badge';
+            badge.textContent = `Shift ${candidate.shift}`;
+            shiftCol.appendChild(badge);
+
+            if (learningModeOn) {
+                const mathNote = document.createElement('span');
+                mathNote.className = 'bruteforce-shift-math';
+                const inv = (26 - candidate.shift) % 26;
+                mathNote.textContent = candidate.shift === 0
+                    ? 'No shift (+0)'
+                    : `-${candidate.shift} (≡ +${inv})`;
+                shiftCol.appendChild(mathNote);
+            }
+
+            const textEl = document.createElement('div');
+            textEl.className = 'bruteforce-candidate-text';
+            textEl.textContent = candidate.text;
+
+            const selectBtn = document.createElement('button');
+            selectBtn.type = 'button';
+            selectBtn.className = 'btn-mark-likely';
+            selectBtn.setAttribute('aria-pressed', String(isSelected));
+            selectBtn.textContent = isSelected ? 'Likely Plaintext' : 'Mark Likely';
+            selectBtn.addEventListener('click', () => {
+                selectedLikelyShift = selectedLikelyShift === candidate.shift ? null : candidate.shift;
+                renderBruteforceCandidates();
+                updateBruteforceSelectionSummary();
+            });
+
+            row.appendChild(shiftCol);
+            row.appendChild(textEl);
+            row.appendChild(selectBtn);
+            bruteforceCandidatesList.appendChild(row);
+        });
+    }
+
+    function markBruteforceStale() {
+        updateBruteforceCharCount();
+        if (!bruteforceTextInput || bruteforceTextInput.value === lastBruteforceInput) {
+            return;
+        }
+        selectedLikelyShift = null;
+        lastBruteforceCandidates = [];
+        updateBruteforceSelectionSummary();
+        if (bruteforceCandidatesList) {
+            bruteforceCandidatesList.replaceChildren();
+            const staleNotice = document.createElement('div');
+            staleNotice.className = 'bruteforce-empty-state';
+            staleNotice.textContent = 'Ciphertext modified — click "Test All 26 Shifts" to generate updated candidates.';
+            bruteforceCandidatesList.appendChild(staleNotice);
+        }
+        if (bruteforceResultsCount) {
+            bruteforceResultsCount.textContent = 'Update needed';
+        }
+    }
+
+    function processBruteForce() {
+        if (!bruteforceTextInput || !bruteforceCandidatesList) return;
+        showAlert('bruteforce-error', null);
+        const cipherText = bruteforceTextInput.value;
+
+        if (cipherText === '') {
+            lastBruteforceInput = null;
+            lastBruteforceCandidates = [];
+            selectedLikelyShift = null;
+            updateBruteforceSelectionSummary();
+            renderBruteforceCandidates();
+            showAlert('bruteforce-error', 'Please enter encrypted text to run a brute-force search.');
+            return;
+        }
+
+        try {
+            const candidates = cryptoModule.bruteForceCaesar(cipherText);
+            lastBruteforceInput = cipherText;
+            lastBruteforceCandidates = candidates;
+            selectedLikelyShift = null;
+            updateBruteforceSelectionSummary();
+            renderBruteforceCandidates();
+        } catch (err) {
+            lastBruteforceCandidates = [];
+            selectedLikelyShift = null;
+            updateBruteforceSelectionSummary();
+            renderBruteforceCandidates();
+            showAlert('bruteforce-error', err.message || 'Unable to run brute-force search on this input.');
+        }
+    }
+
+    btnBruteforceRun?.addEventListener('click', processBruteForce);
+
+    btnBruteforceFromCaesar?.addEventListener('click', () => {
+        if (!bruteforceTextInput || !caesarResultEl) return;
+        const cipherOutput = caesarResultEl.textContent;
+        if (!cipherOutput || cipherOutput === 'Result will appear here...') {
+            showAlert('bruteforce-error', 'No Caesar cipher output available above yet. Encrypt a message first.');
+            return;
+        }
+        bruteforceTextInput.value = cipherOutput;
+        updateBruteforceCharCount();
+        processBruteForce();
+    });
+
+    bruteforceTextInput?.addEventListener('input', markBruteforceStale);
+
+    bruteforceLearningToggle?.addEventListener('change', () => {
+        if (bruteforceLearningPanel) {
+            bruteforceLearningPanel.hidden = !bruteforceLearningToggle.checked;
+        }
+        if (lastBruteforceCandidates.length > 0) {
+            renderBruteforceCandidates();
+        }
+    });
+
+    btnBruteforceClearSelection?.addEventListener('click', () => {
+        selectedLikelyShift = null;
+        renderBruteforceCandidates();
+        updateBruteforceSelectionSummary();
+    });
+
+    cryptoRoot.querySelectorAll('[data-bruteforce-sample]').forEach(btn => {
+        btn.addEventListener('click', () => {
+            if (!bruteforceTextInput) return;
+            bruteforceTextInput.value = btn.getAttribute('data-bruteforce-sample');
+            updateBruteforceCharCount();
+            processBruteForce();
+        });
+    });
+
+    // -------------------------------------------------------------------------
     // 2. SHA-256 Hashing Controls & Dynamic Feedback
     // -------------------------------------------------------------------------
     const sha256TextInput = document.getElementById('sha256-text');
@@ -414,6 +632,252 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     // -------------------------------------------------------------------------
+    // 2B. Hash Integrity Checker Controls & Dynamic Feedback
+    // -------------------------------------------------------------------------
+    const DEFAULT_INTEGRITY_SAMPLE = 'CYBERLAB Treasury Notice: Approve transfer of $250.00 to Account #4092.';
+    const integrityOriginalInput = document.getElementById('integrity-original-text');
+    const integrityModifiedInput = document.getElementById('integrity-modified-text');
+    const integrityOriginalCount = document.getElementById('integrity-original-count');
+    const integrityModifiedCount = document.getElementById('integrity-modified-count');
+    const integrityOriginalHashEl = document.getElementById('integrity-original-hash');
+    const integrityModifiedHashEl = document.getElementById('integrity-modified-hash');
+    const integrityStatusBanner = document.getElementById('integrity-status-banner');
+    const integrityStatusBadge = document.getElementById('integrity-status-badge');
+    const integrityStatusDetail = document.getElementById('integrity-status-detail');
+    const btnIntegrityVerify = document.getElementById('btn-integrity-verify');
+    const btnIntegrityReset = document.getElementById('btn-integrity-reset');
+    const btnIntegrityCopyOriginal = document.getElementById('btn-integrity-copy-original');
+    const btnIntegrityCopyModified = document.getElementById('btn-integrity-copy-modified');
+
+    let lastVerifiedOriginalText = null;
+    let lastVerifiedModifiedText = null;
+    let currentIntegrityRequestId = 0;
+
+    function formatByteLabel(text) {
+        const charLen = text.length;
+        const byteLen = getUtf8ByteLength(text);
+        return `${charLen} character${charLen === 1 ? '' : 's'} (${byteLen} byte${byteLen === 1 ? '' : 's'})`;
+    }
+
+    function updateIntegrityCounts() {
+        if (integrityOriginalCount && integrityOriginalInput) {
+            integrityOriginalCount.textContent = formatByteLabel(integrityOriginalInput.value);
+        }
+        if (integrityModifiedCount && integrityModifiedInput) {
+            integrityModifiedCount.textContent = formatByteLabel(integrityModifiedInput.value);
+        }
+    }
+
+    function setIntegrityStatus(state, badgeText, detailText) {
+        if (!integrityStatusBanner || !integrityStatusBadge || !integrityStatusDetail) return;
+        integrityStatusBanner.className = `integrity-status-banner ${state}`;
+        integrityStatusBadge.textContent = badgeText;
+        integrityStatusDetail.textContent = detailText;
+    }
+
+    function markIntegrityStale() {
+        updateIntegrityCounts();
+        if (!integrityOriginalInput || !integrityModifiedInput) return;
+
+        const origText = integrityOriginalInput.value;
+        const modText = integrityModifiedInput.value;
+
+        if (origText === lastVerifiedOriginalText && modText === lastVerifiedModifiedText) {
+            return;
+        }
+
+        // Cancel any in-flight async computation so stale results cannot overwrite modified state
+        currentIntegrityRequestId++;
+        showAlert('integrity-error', null);
+
+        if (integrityOriginalHashEl) {
+            integrityOriginalHashEl.classList.add('stale');
+            integrityOriginalHashEl.textContent = 'Input modified — click "Verify Integrity" to recompute digest';
+        }
+        if (integrityModifiedHashEl) {
+            integrityModifiedHashEl.classList.add('stale');
+            integrityModifiedHashEl.textContent = 'Input modified — click "Verify Integrity" to recompute digest';
+        }
+
+        setIntegrityStatus(
+            'status-pending',
+            'PENDING VERIFICATION',
+            'Content was edited. Click "Verify Integrity" to recompute both SHA-256 digests.'
+        );
+
+        const feedbackEl = document.getElementById('integrity-feedback-body');
+        if (feedbackEl) {
+            feedbackEl.innerHTML = `
+                <p style="color: var(--crypto-text-muted); font-style: italic;">
+                    Input content has changed (Original: ${escapeHtml(formatByteLabel(origText))}; Modified: ${escapeHtml(formatByteLabel(modText))}).
+                    Click <strong>Verify Integrity</strong> to calculate updated SHA-256 digests and compare them.
+                </p>
+            `;
+        }
+    }
+
+    function updateIntegrityFeedback(origText, modText, isMatch) {
+        const feedbackEl = document.getElementById('integrity-feedback-body');
+        if (!feedbackEl) return;
+
+        const origSnippet = formatInputSnippet(origText, 40);
+        const modSnippet = formatInputSnippet(modText, 40);
+        const origStats = formatByteLabel(origText);
+        const modStats = formatByteLabel(modText);
+
+        if (isMatch) {
+            const emptyNote = origText === ''
+                ? '<p><strong>Empty String Behavior:</strong> Even with 0 characters (0 bytes), SHA-256 deterministically computes the exact standard 64-character digest for both empty inputs.</p>'
+                : '';
+
+            feedbackEl.innerHTML = `
+                <p>
+                    <strong>Integrity Confirmed (INTACT / MATCH):</strong> Both the original baseline
+                    (<code>"${origSnippet}"</code> &mdash; ${escapeHtml(origStats)}) and the received content
+                    (<code>"${modSnippet}"</code> &mdash; ${escapeHtml(modStats)}) produced byte-for-byte identical
+                    256-bit SHA-256 digests.
+                </p>
+                ${emptyNote}
+                <div class="wrap-notice notice-emerald">
+                    <span>&bull;</span>
+                    <div>
+                        <strong>Try Tampering:</strong> Change a single letter, add one trailing space, press Enter to
+                        add a newline, or swap a symbol in Modified Content and click <strong>Verify Integrity</strong>
+                        again to watch both digests diverge immediately.
+                    </div>
+                </div>
+            `;
+            return;
+        }
+
+        const whitespaceOnlyDiff = origText.trim() === modText.trim();
+        const extraWhitespaceHint = whitespaceOnlyDiff
+            ? `<div class="wrap-notice">
+                    <span>&bull;</span>
+                    <div>
+                        <strong>Whitespace &amp; Newline Sensitivity:</strong> Notice that the visible words appear
+                        identical, yet trailing spaces or newline characters (shown as badges above) changed the
+                        underlying UTF-8 bytes and produced a completely different digest.
+                    </div>
+               </div>`
+            : '';
+
+        feedbackEl.innerHTML = `
+            <p>
+                <strong>Modification Detected (TAMPERED / MISMATCH):</strong> Original
+                (<code>"${origSnippet}"</code> &mdash; ${escapeHtml(origStats)}) and Modified
+                (<code>"${modSnippet}"</code> &mdash; ${escapeHtml(modStats)}) produced completely unrelated 64-character
+                SHA-256 digests.
+            </p>
+            <p>
+                <strong>Why Small Changes Produce Different Digests:</strong> SHA-256 processes the exact raw UTF-8 byte
+                sequence bit by bit across 64 nonlinear compression rounds. Flipping even one bit—such as changing one
+                character, adding a space, inserting a newline, or editing multi-byte Unicode text—triggers the avalanche
+                effect so the resulting fingerprint no longer matches.
+            </p>
+            ${extraWhitespaceHint}
+        `;
+    }
+
+    async function processIntegrityCheck() {
+        if (!integrityOriginalInput || !integrityModifiedInput || !integrityOriginalHashEl || !integrityModifiedHashEl) return;
+        showAlert('integrity-error', null);
+
+        const origText = integrityOriginalInput.value;
+        const modText = integrityModifiedInput.value;
+
+        if (typeof origText !== 'string' || typeof modText !== 'string') {
+            showAlert('integrity-error', 'Both inputs must be valid text strings.');
+            return;
+        }
+
+        const requestId = ++currentIntegrityRequestId;
+
+        try {
+            integrityOriginalHashEl.classList.remove('stale');
+            integrityModifiedHashEl.classList.remove('stale');
+            integrityOriginalHashEl.textContent = 'Computing SHA-256 hash...';
+            integrityModifiedHashEl.textContent = 'Computing SHA-256 hash...';
+            setIntegrityStatus('status-pending', 'COMPUTING', 'Generating SHA-256 digests via Web Crypto API...');
+
+            const [origHash, modHash] = await Promise.all([
+                cryptoModule.generateSha256(origText),
+                cryptoModule.generateSha256(modText)
+            ]);
+
+            if (requestId !== currentIntegrityRequestId) {
+                return;
+            }
+
+            integrityOriginalHashEl.textContent = origHash;
+            integrityModifiedHashEl.textContent = modHash;
+            lastVerifiedOriginalText = origText;
+            lastVerifiedModifiedText = modText;
+
+            const isMatch = origHash === modHash;
+            if (isMatch) {
+                setIntegrityStatus(
+                    'status-intact',
+                    'INTACT / MATCH',
+                    'Both SHA-256 digests match identically. No alterations were detected between the two inputs.'
+                );
+            } else {
+                setIntegrityStatus(
+                    'status-tampered',
+                    'TAMPERED / MISMATCH',
+                    'SHA-256 digests do not match. The modified content differs from the original baseline.'
+                );
+            }
+
+            updateIntegrityFeedback(origText, modText, isMatch);
+        } catch (err) {
+            if (requestId !== currentIntegrityRequestId) {
+                return;
+            }
+            integrityOriginalHashEl.textContent = '-';
+            integrityModifiedHashEl.textContent = '-';
+            setIntegrityStatus('status-tampered', 'ERROR', 'Unable to verify integrity due to a hashing error.');
+            showAlert('integrity-error', err.message || 'Failed to compute SHA-256 integrity digests.');
+        }
+    }
+
+    function copyIntegrityDigest(hashEl, buttonEl) {
+        if (!hashEl) return;
+        showAlert('integrity-error', null);
+        if (hashEl.classList.contains('stale')) {
+            showAlert('integrity-error', 'Cannot copy: input content has changed. Click "Verify Integrity" first.');
+            return;
+        }
+        const digest = hashEl.textContent.trim();
+        if (!digest || digest === '-' || digest.startsWith('Computing') || digest.startsWith('Input modified')) {
+            showAlert('integrity-error', 'No valid SHA-256 digest available to copy.');
+            return;
+        }
+        copyToClipboard(digest, buttonEl);
+    }
+
+    btnIntegrityVerify?.addEventListener('click', processIntegrityCheck);
+
+    btnIntegrityReset?.addEventListener('click', () => {
+        if (!integrityOriginalInput || !integrityModifiedInput) return;
+        integrityOriginalInput.value = DEFAULT_INTEGRITY_SAMPLE;
+        integrityModifiedInput.value = DEFAULT_INTEGRITY_SAMPLE;
+        updateIntegrityCounts();
+        processIntegrityCheck();
+    });
+
+    btnIntegrityCopyOriginal?.addEventListener('click', () => {
+        copyIntegrityDigest(integrityOriginalHashEl, btnIntegrityCopyOriginal);
+    });
+
+    btnIntegrityCopyModified?.addEventListener('click', () => {
+        copyIntegrityDigest(integrityModifiedHashEl, btnIntegrityCopyModified);
+    });
+
+    integrityOriginalInput?.addEventListener('input', markIntegrityStale);
+    integrityModifiedInput?.addEventListener('input', markIntegrityStale);
+
+    // -------------------------------------------------------------------------
     // 3. Avalanche Effect Controls & Dynamic Feedback
     // -------------------------------------------------------------------------
     const avalancheInput1 = document.getElementById('avalanche-input-1');
@@ -552,8 +1016,12 @@ document.addEventListener('DOMContentLoaded', () => {
     // Initial Evaluation: Populate live calculations on page load
     // -------------------------------------------------------------------------
     updateCaesarCharCount();
+    updateBruteforceCharCount();
     updateSha256CharCount();
+    updateIntegrityCounts();
     processCaesar(true);
+    processBruteForce();
     processSha256();
+    processIntegrityCheck();
     processAvalanche();
 });
