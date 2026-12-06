@@ -270,6 +270,67 @@
       .replace(/'/g, '&#x27;');
   }
 
+  /**
+   * Detects common educational SQL Injection payload patterns for simulation.
+   * Never executes SQL; used solely to drive mock demonstration branches.
+   * @param {string} value - Raw simulated input
+   * @returns {boolean}
+   */
+  function isSimulatedSqliPayload(value) {
+    if (typeof value !== 'string') return false;
+    const trimmed = value.trim();
+    if (!trimmed) return false;
+
+    const orBooleanPattern = /['"]\s*or\s+(?:['"][^'"]*['"]\s*=\s*['"][^'"]*['"]?|\d+\s*=\s*\d+\b|true\b)/i;
+    const commentBypassPattern = /['"]\s*(?:;\s*)?(?:--|#|\/\*)/;
+    const unionPattern = /['"]\s*union\s+(?:all\s+)?select\b|['"]\s*union\b/i;
+
+    return orBooleanPattern.test(trimmed) || commentBypassPattern.test(trimmed) || unionPattern.test(trimmed);
+  }
+
+  /**
+   * Safely populates a status banner using DOM nodes and textContent only.
+   * @param {HTMLElement} bannerEl
+   * @param {string} bannerClass
+   * @param {string} iconText
+   * @param {string} titleText
+   * @param {string|Array<string|{code: string}>} bodyContent
+   */
+  function setBannerContent(bannerEl, bannerClass, iconText, titleText, bodyContent) {
+    bannerEl.className = `ws-status-banner ${bannerClass}`;
+    bannerEl.replaceChildren();
+
+    const iconSpan = document.createElement('span');
+    iconSpan.setAttribute('aria-hidden', 'true');
+    iconSpan.textContent = iconText;
+
+    const contentDiv = document.createElement('div');
+    const strong = document.createElement('strong');
+    strong.textContent = titleText;
+
+    const p = document.createElement('p');
+    p.className = 'ws-status-body';
+
+    if (Array.isArray(bodyContent)) {
+      bodyContent.forEach(part => {
+        if (typeof part === 'string') {
+          p.appendChild(document.createTextNode(part));
+        } else if (part && typeof part.code === 'string') {
+          const codeEl = document.createElement('code');
+          codeEl.textContent = part.code;
+          p.appendChild(codeEl);
+        }
+      });
+    } else {
+      p.textContent = String(bodyContent || '');
+    }
+
+    contentDiv.appendChild(strong);
+    contentDiv.appendChild(p);
+    bannerEl.appendChild(iconSpan);
+    bannerEl.appendChild(contentDiv);
+  }
+
   // ---------------------------------------------------------------------------
   // 4. Main Initialization Function (Entry point for CYBERLAB)
   // ---------------------------------------------------------------------------
@@ -330,30 +391,31 @@
           <span class="ws-badge ws-badge-simulated">Interactive Simulation</span>
         </div>
         <p class="ws-subtitle">
-          Explore two of the most critical web application vulnerabilities:
-          <strong>SQL Injection (SQLi)</strong> and <strong>Cross-Site Scripting (XSS)</strong>.
-          Compare vulnerable patterns against secure defensive coding techniques in a safe, controlled environment.
+          Explore four core web application security topics:
+          <strong>SQL Injection (SQLi)</strong>, <strong>Cross-Site Scripting (XSS)</strong>,
+          <strong>Security Header Inspection</strong>, and <strong>Guided Login Investigation</strong>
+          in a safe, controlled environment.
         </p>
       </header>
 
       <!-- Navigation Tabs -->
-      <nav class="ws-nav-tabs" aria-label="Web Security Modules">
-        <button class="ws-tab-btn active" data-ws-tab="sqli">
+      <nav class="ws-nav-tabs" role="tablist" aria-label="Web Security Modules">
+        <button id="ws-tab-btn-sqli" type="button" class="ws-tab-btn active" role="tab" aria-selected="true" aria-controls="ws-tab-sqli" tabindex="0" data-ws-tab="sqli">
           1. SQL Injection (SQLi)
         </button>
-        <button class="ws-tab-btn" data-ws-tab="xss">
+        <button id="ws-tab-btn-xss" type="button" class="ws-tab-btn" role="tab" aria-selected="false" aria-controls="ws-tab-xss" tabindex="-1" data-ws-tab="xss">
           2. Cross-Site Scripting (XSS)
         </button>
-        <button class="ws-tab-btn" data-ws-tab="headers">
+        <button id="ws-tab-btn-headers" type="button" class="ws-tab-btn" role="tab" aria-selected="false" aria-controls="ws-tab-headers" tabindex="-1" data-ws-tab="headers">
           3. Security Header Inspector
         </button>
-        <button class="ws-tab-btn" data-ws-tab="login">
+        <button id="ws-tab-btn-login" type="button" class="ws-tab-btn" role="tab" aria-selected="false" aria-controls="ws-tab-login" tabindex="-1" data-ws-tab="login">
           4. Guided Login Investigation
         </button>
       </nav>
 
       <!-- TAB 1: SQL Injection Section -->
-      <section id="ws-tab-sqli" class="ws-section active" aria-labelledby="sqli-heading">
+      <section id="ws-tab-sqli" class="ws-section active" role="tabpanel" aria-labelledby="ws-tab-btn-sqli">
         <div class="ws-card">
           <div class="ws-card-header">
             <h2 id="sqli-heading" class="ws-card-title">SQL Injection: String Concatenation vs. Parameterization</h2>
@@ -394,7 +456,7 @@
           <div class="ws-card">
             <div class="ws-card-header">
               <h3 class="ws-card-title" style="font-size: 1.05rem;">[X] Vulnerable Approach</h3>
-              <span class="ws-badge" style="color: #ff7b72; border-color: rgba(248,81,73,0.3);">String Concatenation</span>
+              <span class="ws-badge ws-badge-vulnerable">String Concatenation</span>
             </div>
 
             <div class="ws-code-panel">
@@ -417,7 +479,7 @@
               </table>
             </div>
 
-            <div id="ws-sqli-vulnerable-status" class="ws-status-banner"></div>
+            <div id="ws-sqli-vulnerable-status" class="ws-status-banner" aria-live="polite"></div>
           </div>
 
           <!-- Secure Column -->
@@ -452,7 +514,7 @@
               </table>
             </div>
 
-            <div id="ws-sqli-secure-status" class="ws-status-banner"></div>
+            <div id="ws-sqli-secure-status" class="ws-status-banner" aria-live="polite"></div>
           </div>
         </div>
 
@@ -474,7 +536,7 @@
       </section>
 
       <!-- TAB 2: Cross-Site Scripting (XSS) Section -->
-      <section id="ws-tab-xss" class="ws-section" aria-labelledby="xss-heading">
+      <section id="ws-tab-xss" class="ws-section" role="tabpanel" aria-labelledby="ws-tab-btn-xss">
         <div class="ws-card">
           <div class="ws-card-header">
             <h2 id="xss-heading" class="ws-card-title">Cross-Site Scripting (XSS): Code vs. Data in HTML</h2>
@@ -515,7 +577,7 @@
           <div class="ws-card">
             <div class="ws-card-header">
               <h3 class="ws-card-title" style="font-size: 1.05rem;">[X] Unsafe Pattern: innerHTML Assignment</h3>
-              <span class="ws-badge" style="color: #ff7b72; border-color: rgba(248,81,73,0.3);">Vulnerable Pattern</span>
+              <span class="ws-badge ws-badge-vulnerable">Vulnerable Pattern</span>
             </div>
 
             <div class="ws-code-panel">
@@ -534,7 +596,7 @@
               </div>
             </div>
 
-            <div id="ws-xss-analysis-banner" style="margin-top: 1rem;"></div>
+            <div id="ws-xss-analysis-banner" style="margin-top: 1rem;" aria-live="polite"></div>
           </div>
 
           <!-- Safe Live Preview -->
@@ -606,7 +668,7 @@
       </section>
 
       <!-- TAB 3: Security Header Inspector Section -->
-      <section id="ws-tab-headers" class="ws-section" aria-labelledby="headers-heading">
+      <section id="ws-tab-headers" class="ws-section" role="tabpanel" aria-labelledby="ws-tab-btn-headers">
         <div class="ws-card">
           <div class="ws-card-header">
             <h2 id="headers-heading" class="ws-card-title">Security Header Inspector (Predefined HTTP Samples)</h2>
@@ -624,7 +686,7 @@
           </div>
         </div>
 
-        <div id="ws-header-posture" class="ws-posture-card"></div>
+        <div id="ws-header-posture" class="ws-posture-card" aria-live="polite"></div>
 
         <div class="ws-card">
           <div class="ws-card-header">
@@ -641,7 +703,7 @@
       </section>
 
       <!-- TAB 4: Guided Login Investigation Section -->
-      <section id="ws-tab-login" class="ws-section" aria-labelledby="login-heading">
+      <section id="ws-tab-login" class="ws-section" role="tabpanel" aria-labelledby="ws-tab-btn-login">
         <div class="ws-card">
           <div class="ws-card-header">
             <h2 id="login-heading" class="ws-card-title">Guided Login Security Investigation</h2>
@@ -683,13 +745,13 @@
           <div class="ws-card">
             <div class="ws-card-header">
               <h3 class="ws-card-title" style="font-size: 1.05rem;">[X] Vulnerable Login Behavior</h3>
-              <span class="ws-badge" style="color: #ff7b72; border-color: rgba(248,81,73,0.3);">Insecure Pattern</span>
+              <span class="ws-badge ws-badge-vulnerable">Insecure Pattern</span>
             </div>
             <div class="ws-code-panel">
               <div class="ws-code-panel-label label-vulnerable">Simulated Concatenated Auth Query</div>
               <pre class="ws-code-pre" id="ws-login-vuln-query"></pre>
             </div>
-            <div id="ws-login-vuln-status" class="ws-status-banner"></div>
+            <div id="ws-login-vuln-status" class="ws-status-banner" aria-live="polite"></div>
           </div>
 
           <div class="ws-card">
@@ -701,7 +763,7 @@
               <div class="ws-code-panel-label label-secure">Parameterized Lookup + Conceptual Salted KDF</div>
               <pre class="ws-code-pre" id="ws-login-sec-query"></pre>
             </div>
-            <div id="ws-login-sec-status" class="ws-status-banner"></div>
+            <div id="ws-login-sec-status" class="ws-status-banner" aria-live="polite"></div>
           </div>
         </div>
 
@@ -757,7 +819,7 @@
    * Switches between the SQL Injection and XSS views.
    */
   function setupTabNavigation(container) {
-    const tabButtons = container.querySelectorAll('.ws-tab-btn');
+    const tabButtons = Array.from(container.querySelectorAll('.ws-tab-btn'));
     const sections = {
       sqli: container.querySelector('#ws-tab-sqli'),
       xss: container.querySelector('#ws-tab-xss'),
@@ -765,24 +827,41 @@
       login: container.querySelector('#ws-tab-login')
     };
 
-    tabButtons.forEach(btn => {
-      btn.addEventListener('click', () => {
-        const targetTab = btn.dataset.wsTab;
+    function activateTab(targetBtn, shouldFocus) {
+      const targetTab = targetBtn.dataset.wsTab;
 
-        // Toggle button active state
-        tabButtons.forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
+      tabButtons.forEach(b => {
+        const isSelected = b === targetBtn;
+        b.classList.toggle('active', isSelected);
+        b.setAttribute('aria-selected', String(isSelected));
+        b.setAttribute('tabindex', isSelected ? '0' : '-1');
+      });
 
-        // Toggle section visibility
-        Object.keys(sections).forEach(key => {
-          if (sections[key]) {
-            if (key === targetTab) {
-              sections[key].classList.add('active');
-            } else {
-              sections[key].classList.remove('active');
-            }
-          }
-        });
+      Object.keys(sections).forEach(key => {
+        if (sections[key]) {
+          sections[key].classList.toggle('active', key === targetTab);
+        }
+      });
+
+      if (shouldFocus) {
+        targetBtn.focus();
+      }
+    }
+
+    tabButtons.forEach((btn, idx) => {
+      btn.addEventListener('click', () => activateTab(btn, false));
+      btn.addEventListener('keydown', e => {
+        if (!tabButtons.length) return;
+        let nextIdx = null;
+        if (e.key === 'ArrowRight') nextIdx = (idx + 1) % tabButtons.length;
+        else if (e.key === 'ArrowLeft') nextIdx = (idx - 1 + tabButtons.length) % tabButtons.length;
+        else if (e.key === 'Home') nextIdx = 0;
+        else if (e.key === 'End') nextIdx = tabButtons.length - 1;
+
+        if (nextIdx !== null) {
+          e.preventDefault();
+          activateTab(tabButtons[nextIdx], true);
+        }
       });
     });
   }
@@ -840,104 +919,118 @@
       vulnerableQueryEl.appendChild(queryPart2);
 
       // 2. Detect if an educational SQL injection pattern is simulated
-      const normalized = rawInput.toLowerCase();
-      const isSimulatedBypass =
-        normalized.includes("' or '1'='1") ||
-        normalized.includes("' or 1=1") ||
-        normalized.includes("' or 'a'='a") ||
-        normalized.includes("admin' --") ||
-        normalized.includes("admin' #") ||
-        normalized.includes("' union ");
+      const isSimulatedBypass = isSimulatedSqliPayload(rawInput);
+      const normalizedInput = rawInput.trim().toLowerCase();
 
       // 3. Render Simulated Vulnerable Results
-      vulnerableTbody.innerHTML = '';
+      vulnerableTbody.replaceChildren();
       if (isSimulatedBypass) {
         // In a vulnerable query, an injection bypass causes all records to be returned
         MOCK_USERS.forEach(user => {
           vulnerableTbody.appendChild(createTableRow(user));
         });
 
-        vulnerableStatus.className = 'ws-status-banner ws-status-alert';
-        vulnerableStatus.innerHTML = `
-          <span>[ALERT]</span>
-          <div>
-            <strong>[Simulated Vulnerability Triggered]</strong>
-            <p style="margin: 0.25rem 0 0 0;">
-              The input modified the query logic! The clause evaluated to TRUE, returning
-              <strong>${MOCK_USERS.length} user records</strong> including administrator data.
-            </p>
-          </div>
-        `;
+        setBannerContent(
+          vulnerableStatus,
+          'ws-status-alert',
+          '[ALERT]',
+          '[Simulated Vulnerability Triggered]',
+          `The input modified the query logic! The clause evaluated to TRUE, returning ${MOCK_USERS.length} user records including administrator data.`
+        );
       } else {
         // Normal string search match
-        const matched = MOCK_USERS.filter(u => u.username.toLowerCase() === rawInput.trim().toLowerCase());
+        const matched = MOCK_USERS.filter(u => u.username.toLowerCase() === normalizedInput);
         if (matched.length > 0) {
           matched.forEach(user => vulnerableTbody.appendChild(createTableRow(user)));
-          vulnerableStatus.className = 'ws-status-banner ws-status-info';
-          vulnerableStatus.innerHTML = `
-            <span>[INFO]</span>
-            <div>
-              <strong>Normal Search Result:</strong>
-              <p style="margin: 0.25rem 0 0 0;">Matched ${matched.length} user record for "${escapeHtml(rawInput)}".</p>
-            </div>
-          `;
+          setBannerContent(
+            vulnerableStatus,
+            'ws-status-info',
+            '[INFO]',
+            'Normal Search Result:',
+            `Matched ${matched.length} user record for "${rawInput}".`
+          );
         } else {
-          vulnerableTbody.innerHTML = '<tr><td colspan="4" style="text-align: center; color: #8b949e;">No matching records found.</td></tr>';
-          vulnerableStatus.className = 'ws-status-banner ws-status-info';
-          vulnerableStatus.innerHTML = `
-            <span>[INFO]</span>
-            <div>
-              <strong>No Match:</strong>
-              <p style="margin: 0.25rem 0 0 0;">No user named "${escapeHtml(rawInput)}" exists.</p>
-            </div>
-          `;
+          vulnerableTbody.appendChild(createEmptyRow('No matching records found.'));
+          setBannerContent(
+            vulnerableStatus,
+            'ws-status-info',
+            '[INFO]',
+            'No Match:',
+            `No user named "${rawInput}" exists.`
+          );
         }
       }
 
       // 4. Render Secure Parameterized Query Results
       secureParamEl.textContent = `Parameter value: ${JSON.stringify(rawInput)} (Type: string)`;
 
-      secureTbody.innerHTML = '';
-      // A parameterized query checks EXACT equality against the literal string:
-      const secureMatched = MOCK_USERS.filter(u => u.username === rawInput);
+      secureTbody.replaceChildren();
+      // Parameterized query always compares the complete normalized input as a literal value
+      const secureMatched = MOCK_USERS.filter(u => u.username.toLowerCase() === normalizedInput);
 
       if (secureMatched.length > 0) {
         secureMatched.forEach(user => secureTbody.appendChild(createTableRow(user)));
-        secureStatus.className = 'ws-status-banner ws-status-success';
-        secureStatus.innerHTML = `
-          <span>[OK]</span>
-          <div>
-            <strong>Safe Match:</strong>
-            <p style="margin: 0.25rem 0 0 0;">
-              Matched literal username "${escapeHtml(rawInput)}". Query compiled safely without syntax changes.
-            </p>
-          </div>
-        `;
+        setBannerContent(
+          secureStatus,
+          'ws-status-success',
+          '[OK]',
+          'Safe Match:',
+          `Matched literal username "${rawInput}". Query compiled safely without syntax changes.`
+        );
       } else {
-        secureTbody.innerHTML = '<tr><td colspan="4" style="text-align: center; color: #8b949e;">No records matched this literal value.</td></tr>';
-        secureStatus.className = 'ws-status-banner ws-status-success';
-        secureStatus.innerHTML = `
-          <span>[OK]</span>
-          <div>
-            <strong>Injection Blocked by Design:</strong>
-            <p style="margin: 0.25rem 0 0 0;">
-              The database searched literally for a username matching the entire string
-              <code>${escapeHtml(rawInput)}</code>. Since no user has that exact name, 0 rows returned.
-            </p>
-          </div>
-        `;
+        secureTbody.appendChild(createEmptyRow('No records matched this literal value.'));
+        setBannerContent(
+          secureStatus,
+          'ws-status-success',
+          '[OK]',
+          isSimulatedBypass ? 'Injection Blocked by Design:' : 'No Literal Match:',
+          isSimulatedBypass
+            ? [
+                'The database searched literally for a username matching the entire string ',
+                { code: rawInput },
+                ' without parsing it as SQL syntax. Since no user has that exact name, 0 rows returned.'
+              ]
+            : [
+                'No user with literal username ',
+                { code: rawInput },
+                ' exists.'
+              ]
+        );
       }
     }
 
-    // Helper: Create safe table row
+    // Helper: Create safe table row using DOM APIs
     function createTableRow(user) {
       const tr = document.createElement('tr');
-      tr.innerHTML = `
-        <td>${user.id}</td>
-        <td><strong>${escapeHtml(user.username)}</strong></td>
-        <td>${escapeHtml(user.role)}</td>
-        <td>${escapeHtml(user.email)}</td>
-      `;
+
+      const tdId = document.createElement('td');
+      tdId.textContent = String(user.id);
+
+      const tdUsername = document.createElement('td');
+      const strongUser = document.createElement('strong');
+      strongUser.textContent = user.username;
+      tdUsername.appendChild(strongUser);
+
+      const tdRole = document.createElement('td');
+      tdRole.textContent = user.role;
+
+      const tdEmail = document.createElement('td');
+      tdEmail.textContent = user.email;
+
+      tr.appendChild(tdId);
+      tr.appendChild(tdUsername);
+      tr.appendChild(tdRole);
+      tr.appendChild(tdEmail);
+      return tr;
+    }
+
+    function createEmptyRow(message) {
+      const tr = document.createElement('tr');
+      const td = document.createElement('td');
+      td.colSpan = 4;
+      td.className = 'ws-table-empty';
+      td.textContent = message;
+      tr.appendChild(td);
       return tr;
     }
 
@@ -1002,7 +1095,11 @@
       // 2. Safe Live Preview: STRICTLY USING textContent
       // This is safe because textContent treats all tags as literal printable text.
       if (rawInput.trim() === '') {
-        livePreview.innerHTML = '<span class="ws-preview-empty">(Input is empty. Type something above to see live preview.)</span>';
+        livePreview.replaceChildren();
+        const emptySpan = document.createElement('span');
+        emptySpan.className = 'ws-preview-empty';
+        emptySpan.textContent = '(Input is empty. Type something above to see live preview.)';
+        livePreview.appendChild(emptySpan);
       } else {
         livePreview.textContent = rawInput;
       }
@@ -1010,48 +1107,45 @@
       // 3. Show the safely escaped HTML representation
       escapedOutput.textContent = escapeHtml(rawInput);
 
-      // 4. Educational Analysis of the Input
-      const hasScriptTag = /<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi.test(rawInput);
+      // 4. Educational Analysis of the Input (strictly static classification, no execution)
+      const hasScriptTag = /<script\b/i.test(rawInput);
+      const hasEventHandler = /\bon[a-z]+\s*=/i.test(rawInput);
+      const hasJavascriptUri = /\bjavascript\s*:/i.test(rawInput);
       const hasHtmlTag = /<[a-z][\s\S]*>/i.test(rawInput);
-      const hasEventHandler = /\bon\w+\s*=/i.test(rawInput);
 
-      if (hasScriptTag || hasEventHandler) {
-        analysisBanner.innerHTML = `
-          <div class="ws-status-banner ws-status-alert">
-            <span>[ALERT]</span>
-            <div>
-              <strong>Dangerous Payload Detected:</strong>
-              <p style="margin: 0.25rem 0 0 0; font-size: 0.85rem;">
-                This input contains executable tags or event handlers (${hasScriptTag ? '&lt;script&gt; tag' : ''} ${hasEventHandler ? 'inline event handler' : ''}).
-                If passed to <code>innerHTML</code> on an unsecured website, this would run arbitrary code in the user's browser.
-              </p>
-            </div>
-          </div>
-        `;
+      if (hasScriptTag || hasEventHandler || hasJavascriptUri) {
+        const detectedParts = [];
+        if (hasScriptTag) detectedParts.push('<script> tag');
+        if (hasEventHandler) detectedParts.push('inline event handler');
+        if (hasJavascriptUri) detectedParts.push('javascript: URI');
+
+        setBannerContent(
+          analysisBanner,
+          'ws-status-alert',
+          '[ALERT]',
+          'Dangerous Payload Detected:',
+          [
+            `This input contains executable tags, URIs, or event handlers (${detectedParts.join(', ')}). If passed to `,
+            { code: 'innerHTML' },
+            " on an unsecured website, this would run arbitrary code in the user's browser."
+          ]
+        );
       } else if (hasHtmlTag) {
-        analysisBanner.innerHTML = `
-          <div class="ws-status-banner ws-status-info" style="border-color: rgba(210,153,34,0.4); background: rgba(210,153,34,0.12); color: #e3b341;">
-            <span>[WARN]</span>
-            <div>
-              <strong>HTML Markup Detected:</strong>
-              <p style="margin: 0.25rem 0 0 0; font-size: 0.85rem;">
-                Input contains HTML tags. While not necessarily a malicious script, injecting raw HTML can alter page layout (HTML injection) or lead to defacement.
-              </p>
-            </div>
-          </div>
-        `;
+        setBannerContent(
+          analysisBanner,
+          'ws-status-warning',
+          '[WARN]',
+          'HTML Markup Detected:',
+          'Input contains HTML tags. While not necessarily a malicious script, injecting raw HTML can alter page layout (HTML injection) or lead to defacement.'
+        );
       } else {
-        analysisBanner.innerHTML = `
-          <div class="ws-status-banner ws-status-success">
-            <span>[OK]</span>
-            <div>
-              <strong>Harmless Plain Text:</strong>
-              <p style="margin: 0.25rem 0 0 0; font-size: 0.85rem;">
-                This input does not contain HTML tags or event attributes.
-              </p>
-            </div>
-          </div>
-        `;
+        setBannerContent(
+          analysisBanner,
+          'ws-status-success',
+          '[OK]',
+          'Harmless Plain Text:',
+          'This input does not contain HTML tags, javascript: URIs, or event attributes.'
+        );
       }
     }
 
@@ -1092,6 +1186,7 @@
       btn.type = 'button';
       btn.className = 'ws-profile-btn';
       btn.dataset.profileId = profile.id;
+      btn.setAttribute('aria-pressed', String(profile.id === activeProfileId));
       btn.textContent = profile.label;
       btn.addEventListener('click', () => {
         activeProfileId = profile.id;
@@ -1105,7 +1200,9 @@
 
       // Update active button state
       profilesEl.querySelectorAll('.ws-profile-btn').forEach(btn => {
-        btn.classList.toggle('active', btn.dataset.profileId === profile.id);
+        const isActive = btn.dataset.profileId === profile.id;
+        btn.classList.toggle('active', isActive);
+        btn.setAttribute('aria-pressed', String(isActive));
       });
 
       // Count statuses
@@ -1254,6 +1351,7 @@
       btn.type = 'button';
       btn.className = 'ws-profile-btn';
       btn.dataset.scenarioKey = key;
+      btn.setAttribute('aria-pressed', String(key === activeScenarioKey));
       btn.textContent = scenario.label;
       btn.addEventListener('click', () => {
         activeScenarioKey = key;
@@ -1264,26 +1362,12 @@
       scenariosEl.appendChild(btn);
     });
 
-    // Helper: Safely populate a status banner using textContent only
-    function setBannerContent(bannerEl, bannerClass, icon, titleText, bodyText) {
-      bannerEl.className = `ws-status-banner ${bannerClass}`;
-      bannerEl.replaceChildren();
-
-      const iconSpan = document.createElement('span');
-      iconSpan.textContent = icon;
-
-      const contentDiv = document.createElement('div');
-      const strong = document.createElement('strong');
-      strong.textContent = titleText;
-
-      const p = document.createElement('p');
-      p.style.margin = '0.25rem 0 0 0';
-      p.textContent = bodyText;
-
-      contentDiv.appendChild(strong);
-      contentDiv.appendChild(p);
-      bannerEl.appendChild(iconSpan);
-      bannerEl.appendChild(contentDiv);
+    function syncScenarioButtons() {
+      scenariosEl.querySelectorAll('.ws-profile-btn').forEach(btn => {
+        const isActive = Boolean(activeScenarioKey && btn.dataset.scenarioKey === activeScenarioKey);
+        btn.classList.toggle('active', isActive);
+        btn.setAttribute('aria-pressed', String(isActive));
+      });
     }
 
     function renderStorageTable() {
@@ -1295,14 +1379,14 @@
         tdUser.textContent = acc.username;
 
         const tdPlain = document.createElement('td');
-        tdPlain.style.color = '#ff7b72';
+        tdPlain.className = 'ws-text-danger';
         tdPlain.textContent = acc.demoPassword;
 
         const tdSalt = document.createElement('td');
         tdSalt.textContent = acc.illustrativeSalt;
 
         const tdHash = document.createElement('td');
-        tdHash.style.color = '#7ee787';
+        tdHash.className = 'ws-text-success';
         tdHash.textContent = acc.illustrativeHashExample;
 
         tr.appendChild(tdUser);
@@ -1329,26 +1413,31 @@
 
         const feedback = document.createElement('p');
         feedback.className = 'ws-check-feedback';
+        feedback.setAttribute('aria-live', 'polite');
         feedback.textContent = 'Select an option to check your understanding.';
 
         q.options.forEach((optText, optIdx) => {
           const optBtn = document.createElement('button');
           optBtn.type = 'button';
           optBtn.className = 'ws-check-opt';
+          optBtn.setAttribute('aria-pressed', 'false');
           optBtn.textContent = optText;
 
           optBtn.addEventListener('click', () => {
             optionsWrap.querySelectorAll('.ws-check-opt').forEach(b => {
               b.classList.remove('correct', 'incorrect');
+              b.setAttribute('aria-pressed', 'false');
             });
+            feedback.classList.remove('ws-feedback-correct', 'ws-feedback-incorrect');
+            optBtn.setAttribute('aria-pressed', 'true');
 
             if (optIdx === q.correctIndex) {
               optBtn.classList.add('correct');
-              feedback.style.color = '#7ee787';
+              feedback.classList.add('ws-feedback-correct');
               feedback.textContent = `Correct! ${q.explanation}`;
             } else {
               optBtn.classList.add('incorrect');
-              feedback.style.color = '#ff7b72';
+              feedback.classList.add('ws-feedback-incorrect');
               feedback.textContent = `Not quite. ${q.explanation}`;
             }
           });
@@ -1365,12 +1454,9 @@
     function runInvestigation() {
       const userVal = usernameInput.value;
       const passVal = passwordInput.value;
-      const normalizedUser = userVal.toLowerCase();
 
       // Update active scenario chip highlight
-      scenariosEl.querySelectorAll('.ws-profile-btn').forEach(btn => {
-        btn.classList.toggle('active', btn.dataset.scenarioKey === activeScenarioKey);
-      });
+      syncScenarioButtons();
 
       // 1. Build simulated vulnerable query safely via DOM text nodes
       vulnQueryEl.replaceChildren();
@@ -1393,37 +1479,47 @@
         `-- Mock demo checks demoPassword in JS; real systems verify Argon2id, scrypt, or bcrypt hashes`;
 
       // 3. Evaluate mock outcomes
-      const isSqliBypass =
-        normalizedUser.includes("' or '1'='1") ||
-        normalizedUser.includes("' or 1=1") ||
-        normalizedUser.includes("' or 'a'='a") ||
-        normalizedUser.includes("' --") ||
-        normalizedUser.includes("' #");
-
+      // Username-field SQLi can bypass directly; password-field SQLi only bypasses when username matches an account.
       const exactAccount = MOCK_LOGIN_ACCOUNTS.find(a => a.username === userVal);
       const validPassword = Boolean(exactAccount && exactAccount.demoPassword === passVal);
+
+      const isUserSqli = isSimulatedSqliPayload(userVal);
+      const isPassSqli = isSimulatedSqliPayload(passVal);
+      const isSqliBypass = isUserSqli || (Boolean(exactAccount) && isPassSqli);
 
       let stepItems = [];
 
       if (isSqliBypass) {
+        const sqliFieldLabel = isUserSqli && isPassSqli
+          ? 'username and password fields'
+          : isUserSqli
+            ? 'username field'
+            : 'password field';
+
+        const vulnTitle = exactAccount
+          ? `[Simulated Bypass] Authentication bypassed for entered account "${exactAccount.username}" without valid password!`
+          : '[Simulated Bypass] Authentication bypassed without valid credentials (first matching mock record returned)!';
+
         setBannerContent(
           vulnStatusEl,
           'ws-status-alert',
           '[ALERT]',
-          '[Simulated Bypass] Logged in as "alex.chen" without valid password!',
-          'The injected SQL altered the WHERE clause so it evaluated to TRUE, bypassing the password check completely.'
+          vulnTitle,
+          `The injected SQL in the ${sqliFieldLabel} altered the WHERE clause so it evaluated to TRUE, bypassing the password check completely.`
         );
         setBannerContent(
           secStatusEl,
           'ws-status-success',
           '[OK]',
           'Blocked: Generic Error Returned ("Invalid username or password.")',
-          'Parameterized lookup searched literally for a user named "' + userVal + '", found 0 rows, and denied access.'
+          exactAccount && !isUserSqli
+            ? `Parameterized lookup fetched "${exactAccount.username}" by literal username and compared the password literally, rejecting the SQL payload.`
+            : `Parameterized lookup searched literally for username "${userVal}", found 0 matching rows, and denied access.`
         );
         stepItems = [
-          { title: '1. Untrusted Input Received', body: `Username input "${userVal}" contains SQL quote and boolean operator tokens.` },
+          { title: '1. Untrusted Input Received', body: `Input in the ${sqliFieldLabel} contains SQL quote, boolean, or comment tokens.` },
           { title: '2. Vulnerable Query Altered', body: 'Concatenation lets the payload close the string literal and force the WHERE condition to TRUE.' },
-          { title: '3. Parameterized Defense', body: 'Prepared statement binds the entire string as literal data; no SQL syntax is parsed from input.' },
+          { title: '3. Parameterized Defense', body: 'Prepared statement binds parameters as literal data; no SQL syntax is parsed from input.' },
           { title: '4. Security Takeaway', body: 'Always parameterize authentication queries and verify passwords with salted Argon2id, scrypt, or bcrypt hashes.' }
         ];
       } else if (!exactAccount) {
@@ -1521,7 +1617,16 @@
       });
     }
 
+    function clearStaleScenario() {
+      if (activeScenarioKey !== null) {
+        activeScenarioKey = null;
+        syncScenarioButtons();
+      }
+    }
+
     runBtn.addEventListener('click', runInvestigation);
+    usernameInput.addEventListener('input', clearStaleScenario);
+    passwordInput.addEventListener('input', clearStaleScenario);
     usernameInput.addEventListener('keyup', e => {
       if (e.key === 'Enter') runInvestigation();
     });
@@ -1532,6 +1637,7 @@
       activeScenarioKey = 'normal';
       usernameInput.value = LOGIN_SCENARIOS.normal.username;
       passwordInput.value = LOGIN_SCENARIOS.normal.password;
+      renderCheckQuestions();
       runInvestigation();
     });
 
