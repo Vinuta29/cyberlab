@@ -1,11 +1,11 @@
 /**
  * CYBERLAB — Cryptography Lab Controller
- * Author: Member 2 (Cryptography)
+ * Author: Member 1 (Cryptography)
  * File: frontend/crypto-demo.js
  *
- * Drives interactive experiments for Caesar Cipher, SHA-256 Hashing,
- * and Avalanche Effect analysis inside #crypto-module-content using
- * the core algorithms exposed via window.CryptoModule (frontend/js/crypto.js).
+ * Drives interactive experiments for Caesar Cipher, Caesar Brute-Force,
+ * SHA-256 Hashing, Hash Integrity Checker, and Avalanche Effect analysis
+ * inside #crypto-module-content using window.CryptoModule (frontend/js/crypto.js).
  */
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -23,8 +23,10 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // -------------------------------------------------------------------------
-    // Utilities: Escape HTML, Alerts, and Clipboard helper
+    // Utilities: Escape HTML, Alerts, Web Crypto Availability, Presets, Clipboard
     // -------------------------------------------------------------------------
+    const copyResetTimers = new WeakMap();
+
     function escapeHtml(str) {
         if (!str) return '';
         return str
@@ -47,36 +49,109 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    async function copyToClipboard(text, buttonElement) {
-        if (!text || text === '-' || text === 'Result will appear here...' || text.startsWith('Input modified')) return;
-        try {
-            await navigator.clipboard.writeText(text);
-            const originalText = buttonElement.textContent;
-            buttonElement.textContent = 'Copied!';
-            buttonElement.classList.add('copied');
-            setTimeout(() => {
-                buttonElement.textContent = originalText;
-                buttonElement.classList.remove('copied');
-            }, 1800);
-        } catch {
-            // Fallback for non-secure contexts
-            const textarea = document.createElement('textarea');
-            textarea.value = text;
-            textarea.style.position = 'fixed';
-            textarea.style.opacity = '0';
-            document.body.appendChild(textarea);
-            textarea.select();
-            document.execCommand('copy');
-            document.body.removeChild(textarea);
-
-            const originalText = buttonElement.textContent;
-            buttonElement.textContent = 'Copied!';
-            buttonElement.classList.add('copied');
-            setTimeout(() => {
-                buttonElement.textContent = originalText;
-                buttonElement.classList.remove('copied');
-            }, 1800);
+    function isWebCryptoAvailable() {
+        if (typeof cryptoModule.isWebCryptoAvailable === 'function') {
+            return cryptoModule.isWebCryptoAvailable();
         }
+        return Boolean(
+            typeof window !== 'undefined' &&
+            window.crypto &&
+            window.crypto.subtle &&
+            typeof window.crypto.subtle.digest === 'function'
+        );
+    }
+
+    function renderWebCryptoUnavailableNotice(feedbackEl, featureName) {
+        if (!feedbackEl) return;
+        feedbackEl.innerHTML = `
+            <div class="wrap-notice">
+                <span>&bull;</span>
+                <div>
+                    <strong>Web Crypto API Unavailable (${escapeHtml(featureName)}):</strong>
+                    Browser cryptographic hashing (<code>crypto.subtle.digest</code>) requires a
+                    <strong>Secure Context</strong> such as <code>https://</code> or <code>http://localhost</code>
+                    (<code>127.0.0.1</code>). When opened from a plain <code>http://</code> LAN address or
+                    <code>file://</code> URL, browsers block <code>crypto.subtle</code>.
+                </div>
+            </div>
+            <p style="margin-top: 8px; font-size: 0.86rem; color: var(--crypto-text-muted);">
+                <strong>What still works:</strong> Caesar Cipher encryption/decryption and the 26-shift Brute-Force
+                demonstration run with pure JavaScript and remain fully functional in this environment.
+            </p>
+        `;
+    }
+
+    function setActivePreset(selector, activeBtn) {
+        cryptoRoot.querySelectorAll(selector).forEach(btn => {
+            btn.setAttribute('aria-pressed', btn === activeBtn ? 'true' : 'false');
+        });
+    }
+
+    function showCopiedFeedback(buttonElement) {
+        if (!buttonElement) return;
+        if (!buttonElement.dataset.defaultLabel) {
+            buttonElement.dataset.defaultLabel = buttonElement.textContent;
+        }
+        const existingTimer = copyResetTimers.get(buttonElement);
+        if (existingTimer) {
+            clearTimeout(existingTimer);
+        }
+
+        buttonElement.textContent = 'Copied!';
+        buttonElement.classList.add('copied');
+
+        const timerId = setTimeout(() => {
+            buttonElement.textContent = buttonElement.dataset.defaultLabel || 'Copy';
+            buttonElement.classList.remove('copied');
+            copyResetTimers.delete(buttonElement);
+        }, 1800);
+
+        copyResetTimers.set(buttonElement, timerId);
+    }
+
+    async function copyToClipboard(text, buttonElement, errorElementId) {
+        if (!text || text === '-' || text === 'Result will appear here...' || text.startsWith('Input modified')) {
+            return false;
+        }
+
+        if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+            try {
+                await navigator.clipboard.writeText(text);
+                showCopiedFeedback(buttonElement);
+                return true;
+            } catch {
+                // Fall through to execCommand fallback
+            }
+        }
+
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.setAttribute('readonly', '');
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+
+        let fallbackOk = false;
+        try {
+            if (typeof textarea.select === 'function') {
+                textarea.select();
+            }
+            fallbackOk = typeof document.execCommand === 'function' && Boolean(document.execCommand('copy'));
+        } catch {
+            fallbackOk = false;
+        } finally {
+            document.body.removeChild(textarea);
+        }
+
+        if (fallbackOk) {
+            showCopiedFeedback(buttonElement);
+            return true;
+        }
+
+        if (errorElementId) {
+            showAlert(errorElementId, 'Unable to copy automatically. Please select and copy the text manually.');
+        }
+        return false;
     }
 
     // -------------------------------------------------------------------------
@@ -91,10 +166,38 @@ document.addEventListener('DOMContentLoaded', () => {
     const btnCaesarSwap = document.getElementById('btn-caesar-swap');
     const btnCaesarCopy = document.getElementById('btn-caesar-copy');
 
+    let lastCaesarInput = null;
+    let lastCaesarShift = null;
+
     function updateCaesarCharCount() {
         if (caesarCharCount && caesarTextInput) {
             const len = caesarTextInput.value.length;
             caesarCharCount.textContent = `${len} character${len === 1 ? '' : 's'}`;
+        }
+    }
+
+    function markCaesarStale(clearPresets = false) {
+        updateCaesarCharCount();
+        showAlert('caesar-error', null);
+        if (clearPresets) {
+            setActivePreset('[data-caesar-text]', null);
+            setActivePreset('[data-caesar-shift]', null);
+        }
+        if (!caesarTextInput || !caesarShiftInput || !caesarResultEl) return;
+
+        if (caesarTextInput.value !== lastCaesarInput || caesarShiftInput.value !== lastCaesarShift) {
+            caesarResultEl.classList.add('stale');
+            caesarResultEl.textContent = 'Input modified — click "Encrypt Message" or "Decrypt Message" to update';
+
+            const feedbackEl = document.getElementById('caesar-feedback-body');
+            if (feedbackEl) {
+                feedbackEl.innerHTML = `
+                    <p style="color: var(--crypto-text-muted); font-style: italic;">
+                        The message or shift key has changed. Click <strong>Encrypt Message</strong> or
+                        <strong>Decrypt Message</strong> to compute the updated cipher output and character mapping.
+                    </p>
+                `;
+            }
         }
     }
 
@@ -105,6 +208,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const parsedShift = Number(rawShift);
         const normalized = cryptoModule.normalizeShift(rawShift);
         const effectiveShift = isEncrypt ? normalized : (26 - normalized) % 26;
+        const fullCycles = Math.trunc(parsedShift / 26);
 
         let shiftDesc = '';
         if (isEncrypt) {
@@ -113,7 +217,7 @@ document.addEventListener('DOMContentLoaded', () => {
             } else if (parsedShift < 0) {
                 shiftDesc = `Negative shift key <strong>${parsedShift}</strong> applied a backward shift, which is mathematically equivalent to a forward shift of <strong>+${normalized}</strong> (mod 26).`;
             } else {
-                shiftDesc = `Large shift key <strong>${parsedShift}</strong> completed ${(parsedShift / 26) | 0} full cycle${((parsedShift / 26) | 0) === 1 ? '' : 's'} around the alphabet and was normalized to an effective shift of <strong>+${normalized}</strong> (${parsedShift} mod 26 = ${normalized}).`;
+                shiftDesc = `Large shift key <strong>${parsedShift}</strong> completed ${fullCycles} full cycle${fullCycles === 1 ? '' : 's'} around the alphabet and was normalized to an effective shift of <strong>+${normalized}</strong> (${parsedShift} mod 26 = ${normalized}).`;
             }
         } else {
             shiftDesc = `Decrypted ciphertext (scrambled message) using shift key <strong>${parsedShift}</strong>. Decryption is the exact inverse of encryption: shifting backward by ${normalized} positions (effective forward offset: <strong>+${effectiveShift}</strong>).`;
@@ -187,6 +291,14 @@ document.addEventListener('DOMContentLoaded', () => {
         const shiftVal = caesarShiftInput.value;
 
         if (text === '') {
+            lastCaesarInput = null;
+            lastCaesarShift = null;
+            caesarResultEl.classList.add('stale');
+            caesarResultEl.textContent = '-';
+            const feedbackEl = document.getElementById('caesar-feedback-body');
+            if (feedbackEl) {
+                feedbackEl.innerHTML = `<p style="color: var(--crypto-text-muted); font-style: italic;">Enter a message above to see shift mechanics and character mappings.</p>`;
+            }
             showAlert('caesar-error', 'Please enter a message to process.');
             return;
         }
@@ -196,9 +308,20 @@ document.addEventListener('DOMContentLoaded', () => {
                 ? cryptoModule.encryptCaesar(text, shiftVal)
                 : cryptoModule.decryptCaesar(text, shiftVal);
 
+            caesarResultEl.classList.remove('stale');
             caesarResultEl.textContent = result;
+            lastCaesarInput = text;
+            lastCaesarShift = shiftVal;
             updateCaesarFeedback(text, shiftVal, result, isEncrypt);
         } catch (err) {
+            lastCaesarInput = null;
+            lastCaesarShift = null;
+            caesarResultEl.classList.add('stale');
+            caesarResultEl.textContent = '-';
+            const feedbackEl = document.getElementById('caesar-feedback-body');
+            if (feedbackEl) {
+                feedbackEl.innerHTML = `<p style="color: var(--crypto-text-muted); font-style: italic;">Enter a valid integer shift key and message to see character mappings.</p>`;
+            }
             showAlert('caesar-error', err.message || 'Invalid shift value or message.');
         }
     }
@@ -208,10 +331,15 @@ document.addEventListener('DOMContentLoaded', () => {
 
     btnCaesarSwap?.addEventListener('click', () => {
         if (!caesarResultEl || !caesarTextInput) return;
+        if (caesarResultEl.classList.contains('stale')) {
+            showAlert('caesar-error', 'Cannot swap: please encrypt or decrypt the current input first.');
+            return;
+        }
         const currentOutput = caesarResultEl.textContent;
-        if (currentOutput && currentOutput !== 'Result will appear here...') {
+        if (currentOutput && currentOutput !== '-' && currentOutput !== 'Result will appear here...') {
             caesarTextInput.value = currentOutput;
             updateCaesarCharCount();
+            setActivePreset('[data-caesar-text]', null);
             showAlert('caesar-error', null);
             processCaesar(false);
         }
@@ -219,10 +347,21 @@ document.addEventListener('DOMContentLoaded', () => {
 
     btnCaesarCopy?.addEventListener('click', () => {
         if (!caesarResultEl) return;
-        copyToClipboard(caesarResultEl.textContent, btnCaesarCopy);
+        showAlert('caesar-error', null);
+        if (caesarResultEl.classList.contains('stale')) {
+            showAlert('caesar-error', 'Cannot copy: input or shift changed. Encrypt or decrypt first.');
+            return;
+        }
+        const textToCopy = caesarResultEl.textContent;
+        if (!textToCopy || textToCopy === '-' || textToCopy === 'Result will appear here...') {
+            showAlert('caesar-error', 'No valid cipher result to copy.');
+            return;
+        }
+        copyToClipboard(textToCopy, btnCaesarCopy, 'caesar-error');
     });
 
-    caesarTextInput?.addEventListener('input', updateCaesarCharCount);
+    caesarTextInput?.addEventListener('input', () => markCaesarStale(true));
+    caesarShiftInput?.addEventListener('input', () => markCaesarStale(true));
 
     // Caesar Shift Presets (scoped inside #crypto-module-content)
     cryptoRoot.querySelectorAll('[data-caesar-shift]').forEach(btn => {
@@ -230,6 +369,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (!caesarShiftInput) return;
             const shift = btn.getAttribute('data-caesar-shift');
             caesarShiftInput.value = shift;
+            setActivePreset('[data-caesar-shift]', btn);
             processCaesar(true);
         });
     });
@@ -240,6 +380,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (!caesarTextInput) return;
             caesarTextInput.value = btn.getAttribute('data-caesar-text');
             updateCaesarCharCount();
+            setActivePreset('[data-caesar-text]', btn);
             processCaesar(true);
         });
     });
@@ -357,6 +498,10 @@ document.addEventListener('DOMContentLoaded', () => {
             selectBtn.type = 'button';
             selectBtn.className = 'btn-mark-likely';
             selectBtn.setAttribute('aria-pressed', String(isSelected));
+            selectBtn.setAttribute(
+                'aria-label',
+                `${isSelected ? 'Unmark' : 'Mark'} Shift ${candidate.shift} as likely plaintext`
+            );
             selectBtn.textContent = isSelected ? 'Likely Plaintext' : 'Mark Likely';
             selectBtn.addEventListener('click', () => {
                 selectedLikelyShift = selectedLikelyShift === candidate.shift ? null : candidate.shift;
@@ -373,6 +518,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function markBruteforceStale() {
         updateBruteforceCharCount();
+        setActivePreset('[data-bruteforce-sample]', null);
+        showAlert('bruteforce-error', null);
         if (!bruteforceTextInput || bruteforceTextInput.value === lastBruteforceInput) {
             return;
         }
@@ -458,6 +605,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (!bruteforceTextInput) return;
             bruteforceTextInput.value = btn.getAttribute('data-bruteforce-sample');
             updateBruteforceCharCount();
+            setActivePreset('[data-bruteforce-sample]', btn);
             processBruteForce();
         });
     });
@@ -509,9 +657,12 @@ document.addEventListener('DOMContentLoaded', () => {
     function markSha256Stale() {
         if (!sha256TextInput || !sha256ResultEl) return;
         updateSha256CharCount();
+        setActivePreset('[data-sha256-sample]', null);
+        showAlert('sha256-error', null);
 
-        // If input text has changed from the last computed hash, invalidate the old display
+        // If input text has changed from the last computed hash, cancel in-flight ops & invalidate display
         if (sha256TextInput.value !== lastHashedSha256Input) {
+            currentSha256RequestId++;
             sha256ResultEl.classList.add('stale');
             sha256ResultEl.textContent = 'Input modified — click "Compute SHA-256 Hash" to calculate digest';
 
@@ -529,7 +680,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    function updateSha256Feedback(text, hash) {
+    function updateSha256Feedback(text) {
         const feedbackEl = document.getElementById('sha256-feedback-body');
         if (!feedbackEl) return;
 
@@ -561,6 +712,15 @@ document.addEventListener('DOMContentLoaded', () => {
         const text = sha256TextInput.value;
         const requestId = ++currentSha256RequestId;
 
+        if (!isWebCryptoAvailable()) {
+            lastHashedSha256Input = null;
+            sha256ResultEl.classList.remove('stale');
+            sha256ResultEl.textContent = '-';
+            showAlert('sha256-error', 'Web Crypto API (crypto.subtle) is unavailable in this browser context.');
+            renderWebCryptoUnavailableNotice(document.getElementById('sha256-feedback-body'), 'SHA-256 Hashing');
+            return;
+        }
+
         try {
             sha256ResultEl.classList.remove('stale');
             sha256ResultEl.textContent = 'Computing SHA-256 hash...';
@@ -572,13 +732,19 @@ document.addEventListener('DOMContentLoaded', () => {
 
             sha256ResultEl.textContent = hash;
             lastHashedSha256Input = text;
-            updateSha256Feedback(text, hash);
+            updateSha256Feedback(text);
         } catch (err) {
             if (requestId !== currentSha256RequestId) {
                 return;
             }
+            lastHashedSha256Input = null;
+            sha256ResultEl.classList.remove('stale');
             sha256ResultEl.textContent = '-';
-            showAlert('sha256-error', err.message || 'Failed to compute SHA-256 hash.');
+            const msg = err && err.message ? err.message : 'Failed to compute SHA-256 hash.';
+            showAlert('sha256-error', msg);
+            if (!isWebCryptoAvailable() || /crypto\.subtle/i.test(msg)) {
+                renderWebCryptoUnavailableNotice(document.getElementById('sha256-feedback-body'), 'SHA-256 Hashing');
+            }
         }
     }
 
@@ -596,7 +762,7 @@ document.addEventListener('DOMContentLoaded', () => {
             showAlert('sha256-error', 'No valid hash to copy.');
             return;
         }
-        copyToClipboard(textToCopy, btnSha256Copy);
+        copyToClipboard(textToCopy, btnSha256Copy, 'sha256-error');
     });
 
     // When the user edits input text directly, mark stale so old hash never shows as current
@@ -607,6 +773,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!sha256TextInput) return;
         sha256TextInput.value = sha256TextInput.value.toLowerCase();
         updateSha256CharCount();
+        setActivePreset('[data-sha256-sample]', null);
         processSha256();
     });
 
@@ -618,6 +785,7 @@ document.addEventListener('DOMContentLoaded', () => {
             sha256TextInput.value = val.charAt(0).toUpperCase() + val.slice(1);
         }
         updateSha256CharCount();
+        setActivePreset('[data-sha256-sample]', null);
         processSha256();
     });
 
@@ -627,6 +795,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (!sha256TextInput) return;
             sha256TextInput.value = btn.getAttribute('data-sha256-sample');
             updateSha256CharCount();
+            setActivePreset('[data-sha256-sample]', btn);
             processSha256();
         });
     });
@@ -793,6 +962,19 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const requestId = ++currentIntegrityRequestId;
 
+        if (!isWebCryptoAvailable()) {
+            lastVerifiedOriginalText = null;
+            lastVerifiedModifiedText = null;
+            integrityOriginalHashEl.classList.remove('stale');
+            integrityModifiedHashEl.classList.remove('stale');
+            integrityOriginalHashEl.textContent = '-';
+            integrityModifiedHashEl.textContent = '-';
+            setIntegrityStatus('status-tampered', 'UNAVAILABLE', 'Web Crypto API (crypto.subtle) is unavailable in this browser context.');
+            showAlert('integrity-error', 'Web Crypto API (crypto.subtle) is unavailable in this browser context.');
+            renderWebCryptoUnavailableNotice(document.getElementById('integrity-feedback-body'), 'Hash Integrity Checker');
+            return;
+        }
+
         try {
             integrityOriginalHashEl.classList.remove('stale');
             integrityModifiedHashEl.classList.remove('stale');
@@ -834,10 +1016,18 @@ document.addEventListener('DOMContentLoaded', () => {
             if (requestId !== currentIntegrityRequestId) {
                 return;
             }
+            lastVerifiedOriginalText = null;
+            lastVerifiedModifiedText = null;
+            integrityOriginalHashEl.classList.remove('stale');
+            integrityModifiedHashEl.classList.remove('stale');
             integrityOriginalHashEl.textContent = '-';
             integrityModifiedHashEl.textContent = '-';
+            const msg = err && err.message ? err.message : 'Failed to compute SHA-256 integrity digests.';
             setIntegrityStatus('status-tampered', 'ERROR', 'Unable to verify integrity due to a hashing error.');
-            showAlert('integrity-error', err.message || 'Failed to compute SHA-256 integrity digests.');
+            showAlert('integrity-error', msg);
+            if (!isWebCryptoAvailable() || /crypto\.subtle/i.test(msg)) {
+                renderWebCryptoUnavailableNotice(document.getElementById('integrity-feedback-body'), 'Hash Integrity Checker');
+            }
         }
     }
 
@@ -853,7 +1043,7 @@ document.addEventListener('DOMContentLoaded', () => {
             showAlert('integrity-error', 'No valid SHA-256 digest available to copy.');
             return;
         }
-        copyToClipboard(digest, buttonEl);
+        copyToClipboard(digest, buttonEl, 'integrity-error');
     }
 
     btnIntegrityVerify?.addEventListener('click', processIntegrityCheck);
@@ -891,9 +1081,51 @@ document.addEventListener('DOMContentLoaded', () => {
     const avalancheGaugeFill = document.getElementById('avalanche-gauge-fill');
     const btnAvalancheCompare = document.getElementById('btn-avalanche-compare');
 
+    let lastAvalancheInput1 = null;
+    let lastAvalancheInput2 = null;
     let currentAvalancheRequestId = 0;
 
-    function updateAvalancheFeedback(text1, text2, hash1, hash2, diff) {
+    function resetAvalancheDisplay(streamMessage, isStale) {
+        if (avalancheHash1Stream) {
+            avalancheHash1Stream.classList.toggle('stale', isStale);
+            avalancheHash1Stream.textContent = streamMessage;
+        }
+        if (avalancheHash2Stream) {
+            avalancheHash2Stream.classList.toggle('stale', isStale);
+            avalancheHash2Stream.textContent = streamMessage;
+            avalancheHash2Stream.removeAttribute('aria-label');
+        }
+        if (statBitsDiffEl) statBitsDiffEl.textContent = '0 / 256';
+        if (statBitPercentEl) statBitPercentEl.textContent = '0%';
+        if (statHexDiffEl) statHexDiffEl.textContent = '0 / 64';
+        if (statHexPercentEl) statHexPercentEl.textContent = isStale ? 'Update needed' : '0% character change';
+        if (avalancheGaugeFill) avalancheGaugeFill.style.width = '0%';
+    }
+
+    function markAvalancheStale() {
+        if (!avalancheInput1 || !avalancheInput2) return;
+        setActivePreset('[data-avalanche-pair]', null);
+        showAlert('avalanche-error', null);
+
+        if (avalancheInput1.value === lastAvalancheInput1 && avalancheInput2.value === lastAvalancheInput2) {
+            return;
+        }
+
+        currentAvalancheRequestId++;
+        resetAvalancheDisplay('Inputs modified — click "Analyze Hash Differences" to recompute', true);
+
+        const feedbackEl = document.getElementById('avalanche-feedback-body');
+        if (feedbackEl) {
+            feedbackEl.innerHTML = `
+                <p style="color: var(--crypto-text-muted); font-style: italic;">
+                    Message A or Message B was modified. Click <strong>Analyze Hash Differences</strong> to compute
+                    updated SHA-256 digests and bit-level diffusion metrics.
+                </p>
+            `;
+        }
+    }
+
+    function updateAvalancheFeedback(text1, text2, diff) {
         const feedbackEl = document.getElementById('avalanche-feedback-body');
         if (!feedbackEl) return;
 
@@ -943,7 +1175,19 @@ document.addEventListener('DOMContentLoaded', () => {
         const text2 = avalancheInput2.value;
         const requestId = ++currentAvalancheRequestId;
 
+        if (!isWebCryptoAvailable()) {
+            lastAvalancheInput1 = null;
+            lastAvalancheInput2 = null;
+            resetAvalancheDisplay('-', false);
+            showAlert('avalanche-error', 'Web Crypto API (crypto.subtle) is unavailable in this browser context.');
+            renderWebCryptoUnavailableNotice(document.getElementById('avalanche-feedback-body'), 'Avalanche Effect Visualizer');
+            return;
+        }
+
         try {
+            avalancheHash1Stream.classList.remove('stale');
+            avalancheHash2Stream.classList.remove('stale');
+
             // Generate SHA-256 digests using core module
             const [hash1, hash2] = await Promise.all([
                 cryptoModule.generateSha256(text1),
@@ -976,6 +1220,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
             avalancheHash1Stream.innerHTML = streamA;
             avalancheHash2Stream.innerHTML = streamB;
+            avalancheHash2Stream.setAttribute(
+                'aria-label',
+                `Hash Digest B: ${diff.differingHexChars} of 64 hex characters and ${diff.differingBits} of 256 bits differ from Hash Digest A.`
+            );
+
+            lastAvalancheInput1 = text1;
+            lastAvalancheInput2 = text2;
 
             // Update stats cards
             statBitsDiffEl.textContent = `${diff.differingBits} / ${diff.totalBits}`;
@@ -988,16 +1239,25 @@ document.addEventListener('DOMContentLoaded', () => {
             avalancheGaugeFill.style.width = `${width}%`;
 
             // Update dynamic educational feedback
-            updateAvalancheFeedback(text1, text2, hash1, hash2, diff);
+            updateAvalancheFeedback(text1, text2, diff);
         } catch (err) {
             if (requestId !== currentAvalancheRequestId) {
                 return;
             }
-            showAlert('avalanche-error', err.message || 'Failed to analyze avalanche effect.');
+            lastAvalancheInput1 = null;
+            lastAvalancheInput2 = null;
+            resetAvalancheDisplay('-', false);
+            const msg = err && err.message ? err.message : 'Failed to analyze avalanche effect.';
+            showAlert('avalanche-error', msg);
+            if (!isWebCryptoAvailable() || /crypto\.subtle/i.test(msg)) {
+                renderWebCryptoUnavailableNotice(document.getElementById('avalanche-feedback-body'), 'Avalanche Effect Visualizer');
+            }
         }
     }
 
     btnAvalancheCompare?.addEventListener('click', processAvalanche);
+    avalancheInput1?.addEventListener('input', markAvalancheStale);
+    avalancheInput2?.addEventListener('input', markAvalancheStale);
 
     // Avalanche Scenario Presets (scoped inside #crypto-module-content)
     cryptoRoot.querySelectorAll('[data-avalanche-pair]').forEach(btn => {
@@ -1007,9 +1267,32 @@ document.addEventListener('DOMContentLoaded', () => {
             if (pair.length === 2) {
                 avalancheInput1.value = pair[0];
                 avalancheInput2.value = pair[1];
+                setActivePreset('[data-avalanche-pair]', btn);
                 processAvalanche();
             }
         });
+    });
+
+    // -------------------------------------------------------------------------
+    // Accessibility Initialization (Runtime Attributes Without Modifying HTML)
+    // -------------------------------------------------------------------------
+    [
+        caesarResultEl,
+        sha256ResultEl,
+        integrityOriginalHashEl,
+        integrityModifiedHashEl,
+        avalancheHash1Stream,
+        avalancheHash2Stream
+    ].forEach(el => {
+        if (el && !el.hasAttribute('aria-live')) {
+            el.setAttribute('aria-live', 'polite');
+        }
+    });
+
+    cryptoRoot.querySelectorAll('.chip-btn[data-caesar-shift], .chip-btn[data-caesar-text], .chip-btn[data-bruteforce-sample], .chip-btn[data-sha256-sample], .chip-btn[data-avalanche-pair]').forEach(btn => {
+        if (!btn.hasAttribute('aria-pressed')) {
+            btn.setAttribute('aria-pressed', 'false');
+        }
     });
 
     // -------------------------------------------------------------------------
