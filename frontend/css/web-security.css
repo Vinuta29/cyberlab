@@ -1,8 +1,8 @@
 /* ==========================================================================
    CYBERLAB - Web Security Playground Stylesheet
-   Module: Web Security (Member 3)
+   Module: Web Security (Member 2)
    Scope: Strictly scoped under #view-web-security :is(#web-security-container, #websec-module-content)
-   Theme: Modern Dark Cybersecurity Palette (Deep Navy / Electric Blue / Violet)
+   Theme: Light-Mode Workbench Palette (Aligned with global style.css tokens)
    ========================================================================== */
 
 #view-web-security :is(#web-security-container, #websec-module-content) {
@@ -98,6 +98,12 @@
   border-color: rgba(5, 150, 105, 0.35);
   background: rgba(5, 150, 105, 0.1);
   color: #065f46;
+}
+
+#view-web-security :is(#web-security-container, #websec-module-content) .ws-badge-vulnerable {
+  border-color: rgba(220, 38, 38, 0.35);
+  background: rgba(220, 38, 38, 0.08);
+  color: #991b1b;
 }
 
 #view-web-security :is(#web-security-container, #websec-module-content) .ws-subtitle {
@@ -255,12 +261,17 @@
   background: var(--ws-bg-inner);
   border: 1px solid var(--ws-border);
   border-radius: 6px;
-  outline: none;
   transition: all 0.2s ease;
 }
 
 #view-web-security :is(#web-security-container, #websec-module-content) .ws-input:focus {
   border-color: var(--ws-accent-blue);
+  box-shadow: 0 0 0 3px var(--ws-blue-glow);
+}
+
+#view-web-security :is(#web-security-container, #websec-module-content) :is(.ws-tab-btn, .ws-chip, .ws-btn, .ws-profile-btn, .ws-check-opt, .ws-input):focus-visible {
+  outline: 2px solid var(--ws-accent-blue);
+  outline-offset: 2px;
   box-shadow: 0 0 0 3px var(--ws-blue-glow);
 }
 
@@ -495,6 +506,32 @@
   background: rgba(37, 99, 235, 0.08);
   border: 1px solid rgba(37, 99, 235, 0.28);
   color: #1e40af;
+}
+
+#view-web-security :is(#web-security-container, #websec-module-content) .ws-status-warning {
+  background: rgba(217, 119, 6, 0.1);
+  border: 1px solid rgba(217, 119, 6, 0.35);
+  color: #92400e;
+}
+
+#view-web-security :is(#web-security-container, #websec-module-content) .ws-status-body {
+  margin: 0.25rem 0 0 0;
+  font-size: 0.85rem;
+}
+
+#view-web-security :is(#web-security-container, #websec-module-content) .ws-table-empty {
+  text-align: center;
+  color: var(--ws-text-muted);
+}
+
+#view-web-security :is(#web-security-container, #websec-module-content) .ws-text-danger {
+  color: #991b1b;
+  font-weight: 600;
+}
+
+#view-web-security :is(#web-security-container, #websec-module-content) .ws-text-success {
+  color: #065f46;
+  font-weight: 600;
 }
 
 /* ==========================================================================
@@ -874,6 +911,16 @@
   font-size: 0.83rem;
   color: var(--ws-text-muted);
   line-height: 1.45;
+}
+
+#view-web-security :is(#web-security-container, #websec-module-content) .ws-check-feedback.ws-feedback-correct {
+  color: #065f46;
+  font-weight: 600;
+}
+
+#view-web-security :is(#web-security-container, #websec-module-content) .ws-check-feedback.ws-feedback-incorrect {
+  color: #991b1b;
+  font-weight: 600;
 }
 
 /* ==========================================================================
