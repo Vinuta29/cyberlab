@@ -23,8 +23,8 @@ function normalizeShift(shift) {
     let num;
 
     if (typeof shift === 'number') {
-        if (!Number.isInteger(shift)) {
-            throw new TypeError(`Invalid shift: "${shift}". Shift key must be an integer, not a float or NaN.`);
+        if (!Number.isSafeInteger(shift)) {
+            throw new TypeError(`Invalid shift: "${shift}". Shift key must be a safe integer, not a float, NaN, or out-of-range integer.`);
         }
         num = shift;
     } else if (typeof shift === 'string') {
@@ -34,6 +34,9 @@ function normalizeShift(shift) {
             throw new TypeError(`Invalid shift: "${shift}". Shift key must be a valid integer without decimals or extra characters.`);
         }
         num = Number(trimmed);
+        if (!Number.isSafeInteger(num)) {
+            throw new TypeError(`Invalid shift: "${shift}". Shift key exceeds JavaScript's exact safe integer range.`);
+        }
     } else {
         throw new TypeError(`Invalid shift type. Expected an integer number or string, but received ${typeof shift}.`);
     }
@@ -135,6 +138,19 @@ function bruteForceCaesar(cipherText) {
 }
 
 /**
+ * Checks whether the browser Web Crypto API (crypto.subtle.digest) is available
+ * in the current execution environment.
+ *
+ * @returns {boolean} True if crypto.subtle.digest is available, otherwise false.
+ */
+function isWebCryptoAvailable() {
+    const cryptoApi = (typeof globalThis !== 'undefined' && globalThis.crypto) ||
+                      (typeof window !== 'undefined' && window.crypto);
+
+    return Boolean(cryptoApi && cryptoApi.subtle && typeof cryptoApi.subtle.digest === 'function');
+}
+
+/**
  * Generates a SHA-256 cryptographic hash digest for a given text string
  * using the standard browser Web Crypto API.
  *
@@ -148,12 +164,12 @@ async function generateSha256(text) {
         throw new TypeError(`Invalid text: Expected a string to hash, but received ${typeof text}.`);
     }
 
+    if (!isWebCryptoAvailable()) {
+        throw new Error('Web Crypto API (crypto.subtle) is not available in this environment. SHA-256 requires a Secure Context (HTTPS or http://localhost).');
+    }
+
     const cryptoApi = (typeof globalThis !== 'undefined' && globalThis.crypto) ||
                       (typeof window !== 'undefined' && window.crypto);
-
-    if (!cryptoApi || !cryptoApi.subtle || typeof cryptoApi.subtle.digest !== 'function') {
-        throw new Error('Web Crypto API (crypto.subtle) is not available in this environment.');
-    }
 
     const encoder = new TextEncoder();
     const data = encoder.encode(text);
@@ -231,6 +247,7 @@ if (typeof window !== 'undefined') {
         encryptCaesar,
         decryptCaesar,
         bruteForceCaesar,
+        isWebCryptoAvailable,
         generateSha256,
         calculateAvalancheDiff
     };
@@ -243,6 +260,7 @@ if (typeof module !== 'undefined' && module.exports) {
         encryptCaesar,
         decryptCaesar,
         bruteForceCaesar,
+        isWebCryptoAvailable,
         generateSha256,
         calculateAvalancheDiff
     };
