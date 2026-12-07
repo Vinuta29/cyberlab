@@ -1,4 +1,4 @@
-﻿/**
+/**
  * CYBERLAB — Networking Learning Module (Member 4)
  * 
  * Interactive simulations covering:
@@ -9,6 +9,14 @@
  * 5. TCP vs UDP (Topic 5)
  * 6. Quiz Integration with Backend
  */
+
+// --- Safe DOM Helper (prevents DOM-based XSS) ---
+function createNetEl(tag, className, text) {
+    const el = document.createElement(tag);
+    if (className) el.className = className;
+    if (text !== undefined && text !== null) el.textContent = String(text);
+    return el;
+}
 
 // --- Database of Common Ports & Services ---
 const PORT_DATABASE = {
@@ -102,75 +110,164 @@ function analyzeIP() {
     if (!isValid) {
         badge.className = 'card-badge badge-invalid';
         badge.textContent = 'INVALID IPv4 FORMAT';
-        octetsGrid.innerHTML = `
-            <div style="grid-column: 1 / -1; text-align: center; color: var(--accent-red); padding: 1.5rem;">
-                ⚠️ Invalid IPv4 address. Must consist of four decimal numbers between 0 and 255 separated by dots (e.g. 192.168.1.1).
-            </div>
-        `;
-        explanation.innerHTML = '<strong>Error:</strong> IPv4 addresses must be exactly 32 bits (4 octets). Each octet cannot exceed 255.';
+
+        const errDiv = createNetEl('div', '', '⚠️ Invalid IPv4 address. Must consist of four decimal numbers between 0 and 255 separated by dots (e.g. 192.168.1.1).');
+        errDiv.style.gridColumn = '1 / -1';
+        errDiv.style.textAlign = 'center';
+        errDiv.style.color = 'var(--accent-red)';
+        errDiv.style.padding = '1.5rem';
+        octetsGrid.replaceChildren(errDiv);
+
+        explanation.replaceChildren(
+            createNetEl('strong', '', 'Error:'),
+            document.createTextNode(' IPv4 addresses must be exactly 32 bits (4 octets). Each octet cannot exceed 255.')
+        );
+        if (dispDestSocket) {
+            dispDestSocket.textContent = 'Invalid IPv4';
+        }
         return;
     }
 
     const octetNums = parts.map(p => parseInt(p, 10));
+    const normalizedIP = octetNums.join('.');
 
     // Render 4 Octet Cards with 8-bit binary representation
-    octetsGrid.innerHTML = octetNums.map((num, idx) => {
+    const octetCards = octetNums.map((num, idx) => {
         const binary = num.toString(2).padStart(8, '0');
-        return `
-            <div class="octet-card">
-                <div class="octet-label">Octet ${idx + 1} (8 Bits)</div>
-                <div class="octet-decimal">${num}</div>
-                <div class="octet-binary">${binary}</div>
-            </div>
-        `;
-    }).join('');
+        const card = createNetEl('div', 'octet-card');
+        card.appendChild(createNetEl('div', 'octet-label', `Octet ${idx + 1} (8 Bits)`));
+        card.appendChild(createNetEl('div', 'octet-decimal', String(num)));
+        card.appendChild(createNetEl('div', 'octet-binary', binary));
+        return card;
+    });
+    octetsGrid.replaceChildren(...octetCards);
 
     // Determine Scope and Classification (RFC 1918 & Standards)
     let scopeType = '';
     let badgeClass = '';
-    let details = '';
+    let detailsTitle = '';
+    let detailsBody = '';
 
     const first = octetNums[0];
     const second = octetNums[1];
+    const third = octetNums[2];
+    const fourth = octetNums[3];
 
-    if (first === 127) {
+    if (first === 0 && second === 0 && third === 0 && fourth === 0) {
+        scopeType = 'UNSPECIFIED ADDRESS (RFC 1122)';
+        badgeClass = 'badge-loopback';
+        detailsTitle = 'Unspecified Address (0.0.0.0):';
+        detailsBody = ' Represents no specific host or all local IPv4 interfaces when binding a server socket. Not routable on the public Internet.';
+    } else if (first === 0) {
+        scopeType = 'CURRENT NETWORK (RFC 1122)';
+        badgeClass = 'badge-loopback';
+        detailsTitle = 'Current / This Network (0.0.0.0/8):';
+        detailsBody = ' Reserved for source addresses on the local network ("this network"). Cannot be routed across the public Internet.';
+    } else if (first === 127) {
         scopeType = 'LOOPBACK / LOCALHOST';
         badgeClass = 'badge-loopback';
-        details = '<strong>Loopback Address (127.0.0.1):</strong> Points directly back to your own computer. Packets never leave your operating system network stack.';
+        detailsTitle = `Loopback Address (${normalizedIP}):`;
+        detailsBody = ' Points directly back to your own computer (127.0.0.0/8). Packets never leave your operating system network stack.';
     } else if (first === 10) {
         scopeType = 'PRIVATE CLASS A (RFC 1918)';
         badgeClass = 'badge-private';
-        details = '<strong>Private IP (10.0.0.0/8):</strong> Used in large enterprise networks and cloud VPCs. Cannot be routed directly on the public Internet; requires NAT (Network Address Translation).';
+        detailsTitle = 'Private IP (10.0.0.0/8):';
+        detailsBody = ' Used in large enterprise networks and cloud VPCs. Cannot be routed directly on the public Internet; requires NAT (Network Address Translation).';
+    } else if (first === 100 && second >= 64 && second <= 127) {
+        scopeType = 'SHARED ADDRESS SPACE / CGNAT (RFC 6598)';
+        badgeClass = 'badge-private';
+        detailsTitle = 'Shared Address Space / CGNAT (100.64.0.0/10):';
+        detailsBody = ' Used by Internet Service Providers for Carrier-Grade NAT (CGNAT). Not globally routable on the public Internet.';
     } else if (first === 172 && second >= 16 && second <= 31) {
         scopeType = 'PRIVATE CLASS B (RFC 1918)';
         badgeClass = 'badge-private';
-        details = '<strong>Private IP (172.16.0.0/12):</strong> Common in data centers, Docker container networks, and corporate subnets. Not routable on the public Internet.';
+        detailsTitle = 'Private IP (172.16.0.0/12):';
+        detailsBody = ' Common in data centers, Docker container networks, and corporate subnets. Not routable on the public Internet.';
+    } else if (first === 192 && second === 0 && third === 0 && fourth === 9) {
+        scopeType = 'PCP ANYCAST (RFC 7723)';
+        badgeClass = 'badge-loopback';
+        detailsTitle = 'PCP Anycast (192.0.0.9/32, RFC 7723):';
+        detailsBody = ' Port Control Protocol (PCP) Anycast address. A globally reachable special-purpose address inside 192.0.0.0/24 (not an ordinary public unicast address).';
+    } else if (first === 192 && second === 0 && third === 0 && fourth === 10) {
+        scopeType = 'TURN ANYCAST (RFC 8155)';
+        badgeClass = 'badge-loopback';
+        detailsTitle = 'TURN Anycast (192.0.0.10/32, RFC 8155):';
+        detailsBody = ' Traversal Using Relays around NAT (TURN) Anycast address. A globally reachable special-purpose address inside 192.0.0.0/24 (not an ordinary public unicast address).';
+    } else if (first === 192 && second === 0 && third === 0) {
+        scopeType = 'IETF PROTOCOL ASSIGNMENTS (RFC 6890)';
+        badgeClass = 'badge-loopback';
+        detailsTitle = 'IETF Protocol Assignments (192.0.0.0/24):';
+        detailsBody = ' Reserved for IETF protocol assignments and generally not globally routable, except for specific globally reachable anycast allocations (192.0.0.9 PCP, 192.0.0.10 TURN).';
+    } else if (first === 192 && second === 0 && third === 2) {
+        scopeType = 'TEST-NET-1 DOCUMENTATION (RFC 5737)';
+        badgeClass = 'badge-loopback';
+        detailsTitle = 'TEST-NET-1 Documentation (192.0.2.0/24):';
+        detailsBody = ' Reserved exclusively for documentation and educational examples. Not routable on the public Internet.';
+    } else if (first === 192 && second === 88 && third === 99) {
+        scopeType = '6TO4 RELAY ANYCAST (DEPRECATED, RFC 7526)';
+        badgeClass = 'badge-loopback';
+        detailsTitle = '6to4 Relay Anycast (192.88.99.0/24):';
+        detailsBody = ' Deprecated IPv6-to-IPv4 relay anycast prefix (RFC 7526). Reserved and not used for normal public Internet routing.';
     } else if (first === 192 && second === 168) {
         scopeType = 'PRIVATE CLASS C (RFC 1918)';
         badgeClass = 'badge-private';
-        details = '<strong>Private IP (192.168.0.0/16):</strong> The universal default for home Wi-Fi routers and small office LANs. Provides safe, isolated local addressing.';
+        detailsTitle = 'Private IP (192.168.0.0/16):';
+        detailsBody = ' The universal default for home Wi-Fi routers and small office LANs. Provides safe, isolated local addressing.';
+    } else if (first === 198 && (second === 18 || second === 19)) {
+        scopeType = 'NETWORK BENCHMARKING (RFC 2544)';
+        badgeClass = 'badge-loopback';
+        detailsTitle = 'Network Benchmarking (198.18.0.0/15):';
+        detailsBody = ' Reserved for benchmark testing of network interconnect devices (198.18.0.0 – 198.19.255.255). Not routable on the public Internet.';
+    } else if (first === 198 && second === 51 && third === 100) {
+        scopeType = 'TEST-NET-2 DOCUMENTATION (RFC 5737)';
+        badgeClass = 'badge-loopback';
+        detailsTitle = 'TEST-NET-2 Documentation (198.51.100.0/24):';
+        detailsBody = ' Reserved exclusively for documentation and educational examples. Not routable on the public Internet.';
+    } else if (first === 203 && second === 0 && third === 113) {
+        scopeType = 'TEST-NET-3 DOCUMENTATION (RFC 5737)';
+        badgeClass = 'badge-loopback';
+        detailsTitle = 'TEST-NET-3 Documentation (203.0.113.0/24):';
+        detailsBody = ' Reserved exclusively for documentation and educational examples. Not routable on the public Internet.';
     } else if (first === 169 && second === 254) {
         scopeType = 'LINK-LOCAL / APIPA';
         badgeClass = 'badge-loopback';
-        details = '<strong>Link-Local (Automatic Private IP):</strong> Assigned by the OS when a DHCP server fails to respond. Only works between devices on the same physical wire.';
+        detailsTitle = 'Link-Local (Automatic Private IP):';
+        detailsBody = ' Assigned by the OS when a DHCP server fails to respond. Only works between devices on the same physical wire.';
     } else if (first >= 224 && first <= 239) {
         scopeType = 'MULTICAST';
         badgeClass = 'badge-loopback';
-        details = '<strong>Multicast (Class D):</strong> Used for one-to-many packet streaming (video streams, network routing protocol updates).';
+        detailsTitle = 'Multicast (Class D):';
+        detailsBody = ' Used for one-to-many packet streaming (video streams, network routing protocol updates).';
+    } else if (first === 255 && second === 255 && third === 255 && fourth === 255) {
+        scopeType = 'LIMITED BROADCAST (RFC 919)';
+        badgeClass = 'badge-loopback';
+        detailsTitle = 'Limited Broadcast (255.255.255.255):';
+        detailsBody = ' Targets all hosts on the local network segment. Routers do not forward limited broadcast packets to other networks.';
+    } else if (first >= 240) {
+        scopeType = 'RESERVED (RFC 1112)';
+        badgeClass = 'badge-loopback';
+        detailsTitle = 'Reserved Address Block (240.0.0.0/4):';
+        detailsBody = ' Historically Class E, reserved for future use and experimental purposes. Not valid on the public Internet.';
     } else {
         scopeType = 'PUBLIC INTERNET IP';
         badgeClass = 'badge-public';
-        details = '<strong>Public IP:</strong> Globally unique address assigned by an Internet Service Provider (ISP). Directly routable across worldwide routers on the public internet backbone.';
+        detailsTitle = 'Public IP:';
+        detailsBody = ' Globally unique address assigned by an Internet Service Provider (ISP). Directly routable across worldwide routers on the public internet backbone.';
     }
 
     badge.className = `card-badge ${badgeClass}`;
     badge.textContent = scopeType;
-    explanation.innerHTML = details;
+    explanation.replaceChildren(
+        createNetEl('strong', '', detailsTitle),
+        document.createTextNode(detailsBody)
+    );
 
-    // Update the visual packet socket display
-    const currentPort = document.getElementById('port-input').value || '443';
+    // Update the visual packet socket display using validated IP and port
+    const rawPort = (document.getElementById('port-input').value || '').trim();
+    const parsedPort = /^\d+$/.test(rawPort) ? parseInt(rawPort, 10) : NaN;
+    const validPort = (!isNaN(parsedPort) && parsedPort >= 0 && parsedPort <= 65535) ? String(parsedPort) : '443';
     if (dispDestSocket) {
-        dispDestSocket.textContent = `${ip}:${currentPort}`;
+        dispDestSocket.textContent = `${normalizedIP}:${validPort}`;
     }
 }
 
@@ -197,12 +294,18 @@ function inspectPort() {
     const detailsBox = document.getElementById('port-details-box');
     const ipInput = document.getElementById('ip-input');
 
-    const port = parseInt(portInput.value, 10);
+    const rawPort = portInput.value.trim();
+    const port = /^\d+$/.test(rawPort) ? parseInt(rawPort, 10) : NaN;
 
     if (isNaN(port) || port < 0 || port > 65535) {
         badge.className = 'card-badge badge-invalid';
         badge.textContent = 'INVALID PORT';
-        detailsBox.innerHTML = '<strong>Error:</strong> Port numbers must be 16-bit integers between <strong>0 and 65,535</strong>.';
+        detailsBox.replaceChildren(
+            createNetEl('strong', '', 'Error:'),
+            document.createTextNode(' Port numbers must be 16-bit integers between '),
+            createNetEl('strong', '', '0 and 65,535'),
+            document.createTextNode('.')
+        );
         return;
     }
 
@@ -217,10 +320,15 @@ function inspectPort() {
         dispServiceName.textContent = info.service;
         dispTransportProto.textContent = `${info.protocol} Transport`;
 
-        detailsBox.innerHTML = `
-            <strong>Service:</strong> ${info.service} &bull; <strong>Protocol:</strong> ${info.protocol}<br>
-            <strong>Security Evaluation:</strong> ${info.desc}
-        `;
+        detailsBox.replaceChildren(
+            createNetEl('strong', '', 'Service:'),
+            document.createTextNode(` ${info.service} • `),
+            createNetEl('strong', '', 'Protocol:'),
+            document.createTextNode(` ${info.protocol}`),
+            document.createElement('br'),
+            createNetEl('strong', '', 'Security Evaluation:'),
+            document.createTextNode(` ${info.desc}`)
+        );
     } else {
         // Categorize standard port ranges
         let rangeCategory = '';
@@ -237,10 +345,13 @@ function inspectPort() {
         dispServiceName.textContent = `Custom Service (Port ${port})`;
         dispTransportProto.textContent = 'TCP/UDP Transport';
 
-        detailsBox.innerHTML = `
-            <strong>Port Category:</strong> ${rangeCategory}<br>
-            <strong>Note:</strong> Not a predefined standard service in our educational database. Applications can bind to custom ports to listen for network connections.
-        `;
+        detailsBox.replaceChildren(
+            createNetEl('strong', '', 'Port Category:'),
+            document.createTextNode(` ${rangeCategory}`),
+            document.createElement('br'),
+            createNetEl('strong', '', 'Note:'),
+            document.createTextNode(' Not a predefined standard service in our educational database. Applications can bind to custom ports to listen for network connections.')
+        );
     }
 }
 
@@ -259,6 +370,7 @@ function loadPortPreset(port) {
  * QUIZ INTEGRATION: Load Questions from Backend API
  */
 let loadedQuestions = [];
+let isSubmittingNetworkingQuiz = false;
 
 async function loadNetworkingQuiz() {
     const area = document.getElementById('quiz-questions-area');
@@ -266,33 +378,60 @@ async function loadNetworkingQuiz() {
     const scoreDisplay = document.getElementById('quiz-score-display');
 
     scoreDisplay.style.display = 'none';
-    area.innerHTML = '<p style="text-align: center; color: var(--text-muted); padding: 1.5rem;">Loading questions from backend API...</p>';
+    scoreDisplay.replaceChildren();
+    submitBar.style.display = 'none';
+    loadedQuestions = [];
+
+    const loadingMsg = createNetEl('p', '', 'Loading questions from backend API...');
+    loadingMsg.style.textAlign = 'center';
+    loadingMsg.style.color = 'var(--text-muted)';
+    loadingMsg.style.padding = '1.5rem';
+    area.replaceChildren(loadingMsg);
 
     try {
         const response = await fetch('/api/quizzes/networking');
-        if (!response.ok) throw new Error('Failed to load quiz from API');
+        if (!response.ok) throw new Error(`Failed to load quiz from API (HTTP ${response.status})`);
 
         const data = await response.json();
-        loadedQuestions = data.questions;
+        loadedQuestions = Array.isArray(data.questions) ? data.questions : [];
 
-        area.innerHTML = loadedQuestions.map((q, qIndex) => `
-            <div class="quiz-question-card">
-                <div class="quiz-question-text">${qIndex + 1}. ${q.question}</div>
-                <div class="quiz-options">
-                    ${q.options.map((opt, optIndex) => `
-                        <label class="quiz-option-label">
-                            <input type="radio" name="quiz-${q.id}" value="${optIndex}">
-                            <span>${opt}</span>
-                        </label>
-                    `).join('')}
-                </div>
-            </div>
-        `).join('');
+        if (loadedQuestions.length === 0) {
+            const emptyMsg = createNetEl('p', '', 'No questions available for this quiz.');
+            emptyMsg.style.textAlign = 'center';
+            emptyMsg.style.color = 'var(--text-muted)';
+            area.replaceChildren(emptyMsg);
+            return;
+        }
 
+        const cards = loadedQuestions.map((q, qIndex) => {
+            const card = createNetEl('div', 'quiz-question-card');
+            card.appendChild(createNetEl('div', 'quiz-question-text', `${qIndex + 1}. ${q.question}`));
+
+            const optionsDiv = createNetEl('div', 'quiz-options');
+            const radioName = `quiz-${String(q.id).replace(/[^a-zA-Z0-9_-]/g, '')}`;
+            (q.options || []).forEach((opt, optIndex) => {
+                const label = createNetEl('label', 'quiz-option-label');
+                const input = document.createElement('input');
+                input.type = 'radio';
+                input.name = radioName;
+                input.value = String(optIndex);
+                label.appendChild(input);
+                label.appendChild(createNetEl('span', '', opt));
+                optionsDiv.appendChild(label);
+            });
+
+            card.appendChild(optionsDiv);
+            return card;
+        });
+
+        area.replaceChildren(...cards);
         submitBar.style.display = 'block';
 
     } catch (err) {
-        area.innerHTML = `<p style="color: var(--accent-red); text-align: center;">Error loading quiz: ${err.message}</p>`;
+        const errMsg = createNetEl('p', '', `Error loading quiz: ${err.message}`);
+        errMsg.style.color = 'var(--accent-red)';
+        errMsg.style.textAlign = 'center';
+        area.replaceChildren(errMsg);
     }
 }
 
@@ -300,20 +439,42 @@ async function loadNetworkingQuiz() {
  * QUIZ INTEGRATION: Submit Answers to Backend API
  */
 async function submitNetworkingQuiz() {
+    if (isSubmittingNetworkingQuiz) return;
+
     const scoreDisplay = document.getElementById('quiz-score-display');
+    const submitBtn = document.querySelector('#quiz-submit-bar button');
+
+    if (loadedQuestions.length === 0) {
+        scoreDisplay.style.display = 'block';
+        scoreDisplay.className = 'quiz-score-banner score-banner-partial';
+        scoreDisplay.textContent = 'Please click "Start Quiz" to load questions before submitting.';
+        return;
+    }
+
     const answers = [];
 
     // Collect user selections
-    for (const q of loadedQuestions) {
-        const selected = document.querySelector(`input[name="quiz-${q.id}"]:checked`);
+    for (let i = 0; i < loadedQuestions.length; i++) {
+        const q = loadedQuestions[i];
+        const radioName = `quiz-${String(q.id).replace(/[^a-zA-Z0-9_-]/g, '')}`;
+        const selected = document.querySelector(`input[name="${radioName}"]:checked`);
         if (!selected) {
-            alert(`Please answer question: "${q.question}"`);
+            scoreDisplay.style.display = 'block';
+            scoreDisplay.className = 'quiz-score-banner score-banner-partial';
+            scoreDisplay.textContent = `Please answer question ${i + 1} before submitting.`;
             return;
         }
         answers.push({
             questionId: q.id,
             selectedIndex: parseInt(selected.value, 10)
         });
+    }
+
+    isSubmittingNetworkingQuiz = true;
+    const originalBtnText = submitBtn ? submitBtn.textContent : 'Submit Answers';
+    if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Grading on Server...';
     }
 
     try {
@@ -323,32 +484,114 @@ async function submitNetworkingQuiz() {
             body: JSON.stringify({ answers })
         });
 
+        if (response.status === 401) {
+            scoreDisplay.style.display = 'block';
+            scoreDisplay.className = 'quiz-score-banner score-banner-partial';
+            scoreDisplay.replaceChildren(
+                createNetEl('p', '', 'Please sign in to submit and save your quiz attempt.')
+            );
+            if (typeof openAuthModal === 'function') {
+                const signBtn = createNetEl('button', 'btn-primary btn-sm', 'Sign In');
+                signBtn.type = 'button';
+                signBtn.style.marginTop = '0.75rem';
+                signBtn.addEventListener('click', () => openAuthModal('login'));
+                scoreDisplay.appendChild(signBtn);
+            }
+            return;
+        }
+
         if (!response.ok) {
-            const errData = await response.json();
-            throw new Error(errData.error || 'Submission failed');
+            let errText = `Submission failed (HTTP ${response.status})`;
+            try {
+                const errData = await response.json();
+                if (errData && typeof errData.error === 'string') {
+                    errText = errData.error;
+                }
+            } catch (_) {
+                // Non-JSON error response
+            }
+            throw new Error(errText);
         }
 
         const result = await response.json();
 
         scoreDisplay.style.display = 'block';
-        if (result.percentage >= 75) {
-            scoreDisplay.className = 'quiz-score-banner score-banner-success';
-            scoreDisplay.innerHTML = `
-                <h3 style="font-size: 1.25rem; font-weight: 700; margin-bottom: 0.5rem;">🎉 Outstanding Work!</h3>
-                <p>You scored <strong>${result.score} / ${result.totalQuestions}</strong> (${result.percentage}%).</p>
-                <p style="font-size: 0.85rem; margin-top: 0.25rem;">Your attempt and best score have been saved to the database!</p>
-            `;
-        } else {
-            scoreDisplay.className = 'quiz-score-banner score-banner-partial';
-            scoreDisplay.innerHTML = `
-                <h3 style="font-size: 1.25rem; font-weight: 700; margin-bottom: 0.5rem;">Good Effort!</h3>
-                <p>You scored <strong>${result.score} / ${result.totalQuestions}</strong> (${result.percentage}%).</p>
-                <p style="font-size: 0.85rem; margin-top: 0.25rem;">Review the topics and try again to improve your score.</p>
-            `;
+        const isSuccess = result.percentage >= 75;
+        scoreDisplay.className = `quiz-score-banner ${isSuccess ? 'score-banner-success' : 'score-banner-partial'}`;
+
+        const heading = createNetEl('h3', '', isSuccess ? '🎉 Outstanding Work!' : 'Good Effort!');
+        heading.style.fontSize = '1.25rem';
+        heading.style.fontWeight = '700';
+        heading.style.marginBottom = '0.5rem';
+
+        const scoreLine = createNetEl('p');
+        scoreLine.appendChild(document.createTextNode('You scored '));
+        scoreLine.appendChild(createNetEl('strong', '', `${result.score} / ${result.totalQuestions}`));
+        scoreLine.appendChild(document.createTextNode(` (${result.percentage}%).`));
+
+        const subLine = createNetEl(
+            'p',
+            '',
+            isSuccess
+                ? 'Your attempt and best score have been saved to the database!'
+                : 'Review the topics and try again to improve your score.'
+        );
+        subLine.style.fontSize = '0.85rem';
+        subLine.style.marginTop = '0.25rem';
+
+        scoreDisplay.replaceChildren(heading, scoreLine, subLine);
+
+        if (Array.isArray(result.feedback) && result.feedback.length > 0) {
+            const feedbackList = createNetEl('div');
+            feedbackList.style.marginTop = '1rem';
+            feedbackList.style.textAlign = 'left';
+
+            result.feedback.forEach((item, idx) => {
+                const row = createNetEl('div');
+                row.style.padding = '0.6rem 0.75rem';
+                row.style.marginTop = '0.5rem';
+                row.style.borderRadius = '6px';
+                row.style.background = 'rgba(255, 255, 255, 0.7)';
+                row.style.fontSize = '0.88rem';
+
+                const statusLabel = createNetEl(
+                    'strong',
+                    '',
+                    `Q${idx + 1}: ${item.correct ? '✓ Correct' : '✕ Incorrect'}`
+                );
+                statusLabel.style.color = item.correct ? 'var(--accent-green, #059669)' : 'var(--accent-red, #dc2626)';
+                row.appendChild(statusLabel);
+
+                if (!item.correct && item.correctAnswer) {
+                    row.appendChild(createNetEl('div', '', `Correct answer: ${item.correctAnswer}`));
+                }
+                if (item.explanation) {
+                    const exp = createNetEl('div', '', item.explanation);
+                    exp.style.color = 'var(--text-secondary)';
+                    exp.style.marginTop = '0.2rem';
+                    row.appendChild(exp);
+                }
+
+                feedbackList.appendChild(row);
+            });
+
+            scoreDisplay.appendChild(feedbackList);
+        }
+
+        if (typeof loadDashboardProgress === 'function') {
+            loadDashboardProgress();
         }
 
     } catch (err) {
-        alert('Error submitting quiz: ' + err.message);
+        scoreDisplay.style.display = 'block';
+        scoreDisplay.className = 'quiz-score-banner score-banner-partial';
+        scoreDisplay.textContent = `Error submitting quiz: ${err.message}`;
+    } finally {
+        isSubmittingNetworkingQuiz = false;
+        if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.textContent = originalBtnText;
+        }
     }
 }
 
@@ -433,6 +676,17 @@ const DNS_DATABASE = {
 
 let currentDNSStep = 0;
 let isAutoResolving = false;
+let dnsAutoTimer = null;
+
+/**
+ * Validate hostname/domain format (blocks HTML/script injection and malformed domains)
+ */
+function isValidDomainName(domain) {
+    if (typeof domain !== 'string') return false;
+    const trimmed = domain.trim();
+    if (trimmed.length === 0 || trimmed.length > 253) return false;
+    return /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+$/i.test(trimmed);
+}
 
 /**
  * Load DNS Domain Preset
@@ -451,6 +705,10 @@ function loadDNSPreset(domain) {
 function resetDNSQuery() {
     currentDNSStep = 0;
     isAutoResolving = false;
+    if (dnsAutoTimer) {
+        clearTimeout(dnsAutoTimer);
+        dnsAutoTimer = null;
+    }
 
     // Reset node card visual classes
     const nodes = document.querySelectorAll('.dns-node-card');
@@ -476,28 +734,49 @@ function resetDNSQuery() {
 
     // Clear terminal logs
     const logs = document.getElementById('dns-terminal-logs');
-    logs.innerHTML = '<div class="terminal-log-line log-info">System initialized. Click "Step Through Query" or "Resolve Automatically".</div>';
+    logs.replaceChildren(
+        createNetEl('div', 'terminal-log-line log-info', 'System initialized. Click "Step Through Query" or "Resolve Automatically".')
+    );
 
     // Update zone table for current input
-    const domain = (document.getElementById('dns-input').value || 'cyberlab.edu').trim().toLowerCase();
+    const rawDomain = (document.getElementById('dns-input').value || 'cyberlab.edu').trim().toLowerCase();
+    const domain = isValidDomainName(rawDomain) ? rawDomain : 'cyberlab.edu';
     renderDNSZoneTable(domain);
 }
 
 /**
- * Append formatted log line to DNS terminal trace
+ * Append formatted log line to DNS terminal trace safely (no innerHTML)
  */
-function appendDNSLog(typeClass, prefix, message) {
+function appendDNSLog(typeClass, prefix, segments) {
     const logs = document.getElementById('dns-terminal-logs');
     const time = new Date().toLocaleTimeString();
-    const line = document.createElement('div');
-    line.className = `terminal-log-line ${typeClass}`;
-    line.innerHTML = `<span style="color: var(--text-muted);">[${time}]</span> <strong>[${prefix}]</strong> ${message}`;
+    const line = createNetEl('div', `terminal-log-line ${typeClass}`);
+
+    const timeSpan = createNetEl('span', '', `[${time}]`);
+    timeSpan.style.color = 'var(--text-muted)';
+    line.appendChild(timeSpan);
+    line.appendChild(document.createTextNode(' '));
+    line.appendChild(createNetEl('strong', '', `[${prefix}]`));
+    line.appendChild(document.createTextNode(' '));
+
+    if (Array.isArray(segments)) {
+        segments.forEach(seg => {
+            if (typeof seg === 'string') {
+                line.appendChild(document.createTextNode(seg));
+            } else if (seg && seg.strong) {
+                line.appendChild(createNetEl('strong', '', seg.text));
+            }
+        });
+    } else {
+        line.appendChild(document.createTextNode(String(segments || '')));
+    }
+
     logs.appendChild(line);
     logs.scrollTop = logs.scrollHeight;
 }
 
 /**
- * Render Zone File Records in the table
+ * Render Zone File Records in the table safely
  */
 function renderDNSZoneTable(domain) {
     const zoneDomainSpan = document.getElementById('dns-zone-domain');
@@ -505,19 +784,30 @@ function renderDNSZoneTable(domain) {
     const info = DNS_DATABASE[domain] || DNS_DATABASE['cyberlab.edu'];
 
     if (zoneDomainSpan) zoneDomainSpan.textContent = domain;
-    if (!tbody) return;
+    if (tbody) {
+        const rows = info.records.map(r => {
+            const tr = document.createElement('tr');
 
-    tbody.innerHTML = info.records.map(r => `
-        <tr>
-            <td><span class="card-badge badge-private">${r.type}</span></td>
-            <td>${r.purpose}</td>
-            <td style="color: var(--accent-cyan); font-weight: 600;">${r.value}</td>
-            <td>${r.ttl}</td>
-        </tr>
-    `).join('');
+            const tdType = document.createElement('td');
+            tdType.appendChild(createNetEl('span', 'card-badge badge-private', r.type));
+            tr.appendChild(tdType);
+
+            tr.appendChild(createNetEl('td', '', r.purpose));
+
+            const tdVal = createNetEl('td', '', r.value);
+            tdVal.style.color = 'var(--accent-cyan)';
+            tdVal.style.fontWeight = '600';
+            tr.appendChild(tdVal);
+
+            tr.appendChild(createNetEl('td', '', r.ttl));
+            return tr;
+        });
+        tbody.replaceChildren(...rows);
+    }
 
     // Update dynamic node labels for this domain
-    const tld = domain.substring(domain.lastIndexOf('.'));
+    const dotIdx = domain.lastIndexOf('.');
+    const tld = dotIdx !== -1 ? domain.substring(dotIdx) : '.local';
     document.getElementById('role-tld').textContent = `${tld} Registry Server`;
     document.getElementById('name-tld').textContent = `${tld.toUpperCase()} TLD Server`;
     document.getElementById('role-auth').textContent = info.authServer.split(' ')[0];
@@ -526,15 +816,40 @@ function renderDNSZoneTable(domain) {
 /**
  * Step Through the 5-Stage DNS Recursive Query Hierarchy
  */
-function stepDNSQuery() {
+function stepDNSQuery(fromAuto = false) {
+    if (!fromAuto && isAutoResolving) {
+        isAutoResolving = false;
+        if (dnsAutoTimer) {
+            clearTimeout(dnsAutoTimer);
+            dnsAutoTimer = null;
+        }
+    }
+
+    if (currentDNSStep >= 5) return;
+
     const input = document.getElementById('dns-input');
-    const domain = (input.value || 'cyberlab.edu').trim().toLowerCase();
+    const domain = (input.value || '').trim().toLowerCase();
+    const badge = document.getElementById('dns-status-badge');
+
+    if (!isValidDomainName(domain)) {
+        isAutoResolving = false;
+        if (dnsAutoTimer) {
+            clearTimeout(dnsAutoTimer);
+            dnsAutoTimer = null;
+        }
+        badge.className = 'card-badge badge-invalid';
+        badge.textContent = 'INVALID DOMAIN';
+        appendDNSLog('log-info', 'ERROR', 'Invalid domain name. Enter a valid hostname such as cyberlab.edu or google.com.');
+        return;
+    }
+
+    const tldLabel = '.' + domain.split('.').pop();
     const info = DNS_DATABASE[domain] || {
         ip: '203.0.113.99',
         ipv6: '2001:db8:custom::1',
-        tld: '.' + (domain.split('.').pop() || 'com'),
+        tld: tldLabel,
         rootServer: 'a.root-servers.net (198.41.0.4)',
-        tldServer: `a.${domain.split('.').pop() || 'com'}-servers.net`,
+        tldServer: `a.${domain.split('.').pop()}-servers.net`,
         authServer: `ns1.${domain} (203.0.113.10)`,
         records: [
             { type: 'A', purpose: 'Host IPv4 Address', value: '203.0.113.99', ttl: '300s' }
@@ -548,7 +863,6 @@ function stepDNSQuery() {
     const rootNode = document.getElementById('dns-node-root');
     const tldNode = document.getElementById('dns-node-tld');
     const authNode = document.getElementById('dns-node-auth');
-    const badge = document.getElementById('dns-status-badge');
     const stepBtn = document.getElementById('btn-dns-step');
 
     currentDNSStep++;
@@ -567,8 +881,12 @@ function stepDNSQuery() {
             document.getElementById('status-client').textContent = `Looking up ${domain}...`;
             document.getElementById('status-resolver').textContent = 'Checking local cache (Miss)...';
 
-            appendDNSLog('log-query', 'QUERY', `Client Browser queries Recursive Resolver (8.8.8.8) for <strong>${domain}</strong> [A Record] over UDP 53.`);
-            appendDNSLog('log-info', 'CACHE', `Recursive Resolver checks local RAM cache. Cache miss! Beginning iterative resolution...`);
+            appendDNSLog('log-query', 'QUERY', [
+                'Client Browser queries Recursive Resolver (8.8.8.8) for ',
+                { strong: true, text: domain },
+                ' [A Record] over UDP 53.'
+            ]);
+            appendDNSLog('log-info', 'CACHE', 'Recursive Resolver checks local RAM cache. Cache miss! Beginning iterative resolution...');
             stepBtn.textContent = 'Step 2: Ask Root Server (.) →';
             break;
 
@@ -580,10 +898,14 @@ function stepDNSQuery() {
             rootNode.classList.add('active-node');
 
             document.getElementById('status-root').textContent = `Directs to ${info.tld} TLD`;
-            document.getElementById('status-resolver').textContent = `Queried Root Server`;
+            document.getElementById('status-resolver').textContent = 'Queried Root Server';
 
             appendDNSLog('log-query', 'QUERY', `Resolver queries Root Nameserver (a.root-servers.net): "Where is ${domain}?"`);
-            appendDNSLog('log-referral', 'REFERRAL', `Root Server replies: "I don't know ${domain}, but here is the referral to the <strong>${info.tld} TLD Nameserver</strong> (${info.tldServer})."`);
+            appendDNSLog('log-referral', 'REFERRAL', [
+                `Root Server replies: "I don't know ${domain}, but here is the referral to the `,
+                { strong: true, text: `${info.tld} TLD Nameserver` },
+                ` (${info.tldServer})."`
+            ]);
             stepBtn.textContent = 'Step 3: Ask TLD Server →';
             break;
 
@@ -595,10 +917,14 @@ function stepDNSQuery() {
             tldNode.classList.add('active-node');
 
             document.getElementById('status-tld').textContent = `Directs to ${info.authServer.split(' ')[0]}`;
-            document.getElementById('status-resolver').textContent = `Queried TLD Server`;
+            document.getElementById('status-resolver').textContent = 'Queried TLD Server';
 
             appendDNSLog('log-query', 'QUERY', `Resolver queries ${info.tld} TLD Server: "Who manages authoritative records for ${domain}?"`);
-            appendDNSLog('log-referral', 'REFERRAL', `${info.tld} TLD Server replies: "Referral to Authoritative Nameserver <strong>${info.authServer}</strong>."`);
+            appendDNSLog('log-referral', 'REFERRAL', [
+                `${info.tld} TLD Server replies: "Referral to Authoritative Nameserver `,
+                { strong: true, text: info.authServer },
+                '."'
+            ]);
             stepBtn.textContent = 'Step 4: Query Authoritative Server →';
             break;
 
@@ -613,7 +939,11 @@ function stepDNSQuery() {
             document.getElementById('status-resolver').textContent = `Got A Record: ${info.ip}`;
 
             appendDNSLog('log-query', 'QUERY', `Resolver queries Authoritative Server (${info.authServer.split(' ')[0]}): "Give me the definitive A record for ${domain}."`);
-            appendDNSLog('log-answer', 'ANSWER', `Authoritative Server answers: <strong>${domain} IN A ${info.ip}</strong> (TTL: 3600 seconds).`);
+            appendDNSLog('log-answer', 'ANSWER', [
+                'Authoritative Server answers: ',
+                { strong: true, text: `${domain} IN A ${info.ip}` },
+                ' (TTL: 3600 seconds).'
+            ]);
             stepBtn.textContent = 'Step 5: Deliver to Client →';
             break;
 
@@ -628,12 +958,21 @@ function stepDNSQuery() {
             document.getElementById('status-client').textContent = `Connected to ${info.ip}`;
             document.getElementById('status-resolver').textContent = `Cached ${domain} -> ${info.ip}`;
 
-            appendDNSLog('log-answer', 'COMPLETE', `Recursive Resolver caches record in RAM and delivers <strong>${info.ip}</strong> to Client.`);
-            appendDNSLog('log-info', 'CONNECT', `Client browser can now establish a TCP 3-way handshake to <strong>${info.ip}:443</strong>! Resolution completed.`);
+            appendDNSLog('log-answer', 'COMPLETE', [
+                'Recursive Resolver caches record in RAM and delivers ',
+                { strong: true, text: info.ip },
+                ' to Client.'
+            ]);
+            appendDNSLog('log-info', 'CONNECT', [
+                'Client browser can now establish a TCP 3-way handshake to ',
+                { strong: true, text: `${info.ip}:443` },
+                '! Resolution completed.'
+            ]);
 
             stepBtn.textContent = '✓ Resolution Finished (Click Reset)';
             stepBtn.disabled = true;
             isAutoResolving = false;
+            dnsAutoTimer = null;
             break;
     }
 }
@@ -642,16 +981,24 @@ function stepDNSQuery() {
  * Automatically advance through all DNS steps with smooth timing
  */
 function autoResolveDNS() {
+    if (dnsAutoTimer) {
+        clearTimeout(dnsAutoTimer);
+        dnsAutoTimer = null;
+    }
     if (currentDNSStep >= 5) {
         resetDNSQuery();
     }
     isAutoResolving = true;
 
     function nextStep() {
-        if (!isAutoResolving || currentDNSStep >= 5) return;
-        stepDNSQuery();
-        if (currentDNSStep < 5) {
-            setTimeout(nextStep, 1100);
+        if (!isAutoResolving || currentDNSStep >= 5) {
+            isAutoResolving = false;
+            dnsAutoTimer = null;
+            return;
+        }
+        stepDNSQuery(true);
+        if (isAutoResolving && currentDNSStep < 5) {
+            dnsAutoTimer = setTimeout(nextStep, 1100);
         }
     }
 
@@ -686,13 +1033,21 @@ const HTTP_STATUS_CODES = {
 let currentHTTPMethod = 'GET';
 
 function setHTTPMethod(method) {
-    currentHTTPMethod = method;
+    const normalized = typeof method === 'string' ? method.trim().toUpperCase() : '';
+    if (!Object.prototype.hasOwnProperty.call(HTTP_METHODS, normalized)) {
+        return;
+    }
+    currentHTTPMethod = normalized;
     buildHTTPRequest();
 }
 
 function buildHTTPRequest() {
-    const path = document.getElementById('http-url-input').value.trim() || '/api/health';
-    const info = HTTP_METHODS[currentHTTPMethod] || HTTP_METHODS.GET;
+    const rawPath = document.getElementById('http-url-input').value;
+    const method = Object.prototype.hasOwnProperty.call(HTTP_METHODS, currentHTTPMethod)
+        ? currentHTTPMethod
+        : 'GET';
+    currentHTTPMethod = method;
+    const info = HTTP_METHODS[method];
     const badge = document.getElementById('http-method-badge');
     const startLine = document.getElementById('req-start-line');
     const headersBlock = document.getElementById('req-headers-block');
@@ -700,13 +1055,60 @@ function buildHTTPRequest() {
     const bodyBlock = document.getElementById('req-body-block');
     const explanation = document.getElementById('http-method-explanation');
 
+    // Validate direct-origin request-target policy
+    let targetError = '';
+    let sanitizedPath = '/api/health';
+
+    if (/[\x00-\x1f\x7f]/.test(rawPath)) {
+        targetError = 'Control characters (CR, LF, tab, NUL) are not permitted in an HTTP request-target.';
+    } else {
+        const trimmedPath = rawPath.trim();
+        if (trimmedPath) {
+            if (/^[a-z][a-z0-9+.-]*:/i.test(trimmedPath)) {
+                targetError = 'Enter an origin-form path (e.g. /api/health), not an absolute URL.';
+            } else if (trimmedPath.startsWith('//')) {
+                targetError = 'Authority-style paths starting with // are not permitted.';
+            } else {
+                const hashIndex = trimmedPath.indexOf('#');
+                const withoutFragment = (hashIndex !== -1 ? trimmedPath.slice(0, hashIndex) : trimmedPath).trim();
+                const baseTarget = withoutFragment || '/api/health';
+                const encodedTarget = baseTarget.replace(/ +/g, '%20');
+                sanitizedPath = encodedTarget.startsWith('/') ? encodedTarget : `/${encodedTarget}`;
+            }
+        }
+    }
+
+    if (targetError) {
+        badge.className = 'card-badge badge-invalid';
+        badge.textContent = `${method} — INVALID TARGET`;
+        startLine.replaceChildren(
+            createNetEl('span', 'http-status-4xx', '(Invalid request-target — request not built)')
+        );
+        headersBlock.replaceChildren();
+        bodySection.style.display = 'none';
+        explanation.replaceChildren(
+            createNetEl('strong', '', 'Invalid Request Target: '),
+            document.createTextNode(targetError)
+        );
+        return;
+    }
+
     // Badge
     const isSafe = info.safe;
     badge.className = `card-badge ${isSafe ? 'badge-secure' : 'badge-insecure'}`;
-    badge.textContent = `${currentHTTPMethod} — ${isSafe ? 'SAFE' : 'MODIFYING'}`;
+    badge.textContent = `${method} — ${isSafe ? 'SAFE' : 'MODIFYING'}`;
 
-    // Start line
-    startLine.innerHTML = `<span class="http-method-text">${currentHTTPMethod}</span> ${path} <span class="http-version">HTTP/1.1</span>`;
+    // Start line (safe DOM construction — prevents XSS from #http-url-input)
+    startLine.replaceChildren(
+        createNetEl('span', 'http-method-text', method),
+        document.createTextNode(` ${sanitizedPath} `),
+        createNetEl('span', 'http-version', 'HTTP/1.1')
+    );
+
+    const sampleBody = '{\n  "answers": [\n    { "questionId": "net-q1", "selectedIndex": 1 }\n  ]\n}';
+    const bodyByteLength = typeof TextEncoder === 'function'
+        ? new TextEncoder().encode(sampleBody).length
+        : sampleBody.length;
 
     // Headers
     const headers = [
@@ -719,27 +1121,36 @@ function buildHTTPRequest() {
 
     if (info.body) {
         headers.push({ k: 'Content-Type',   v: 'application/json' });
-        headers.push({ k: 'Content-Length', v: '47' });
+        headers.push({ k: 'Content-Length', v: String(bodyByteLength) });
     }
 
-    headersBlock.innerHTML = headers.map(h =>
-        `<div class="packet-header-line"><span class="hk">${h.k}:</span> <span class="hv">${h.v}</span></div>`
-    ).join('');
+    const headerLines = headers.map(h => {
+        const line = createNetEl('div', 'packet-header-line');
+        line.appendChild(createNetEl('span', 'hk', `${h.k}:`));
+        line.appendChild(document.createTextNode(' '));
+        line.appendChild(createNetEl('span', 'hv', h.v));
+        return line;
+    });
+    headersBlock.replaceChildren(...headerLines);
 
     // Body
     if (info.body) {
         bodySection.style.display = 'block';
-        bodyBlock.textContent = '{\n  "answers": [\n    { "questionId": "net-q1", "selectedIndex": 1 }\n  ]\n}';
+        bodyBlock.textContent = sampleBody;
     } else {
         bodySection.style.display = 'none';
     }
 
     // Explanation
-    explanation.innerHTML = `
-        <strong>HTTP ${currentHTTPMethod}:</strong> ${info.desc}
-        <br><strong>Safe:</strong> ${info.safe ? 'Yes (read-only, no server state change)' : 'No (modifies server state)'}
-        &nbsp;&nbsp;<strong>Idempotent:</strong> ${info.idempotent ? 'Yes (repeating is harmless)' : 'No (repeating creates duplicates)'}
-    `;
+    explanation.replaceChildren(
+        createNetEl('strong', '', `HTTP ${method}:`),
+        document.createTextNode(` ${info.desc}`),
+        document.createElement('br'),
+        createNetEl('strong', '', 'Safe:'),
+        document.createTextNode(` ${info.safe ? 'Yes (read-only, no server state change)' : 'No (modifies server state)'}  `),
+        createNetEl('strong', '', 'Idempotent:'),
+        document.createTextNode(` ${info.idempotent ? 'Yes (repeating is harmless)' : 'No (repeating creates duplicates)'}`)
+    );
 
     // Also refresh response to match current path context
     showHTTPStatus(200);
@@ -760,7 +1171,11 @@ function showHTTPStatus(code) {
     badge.textContent = info.cat;
 
     // Status line
-    statusLine.innerHTML = `<span class="http-version">HTTP/1.1</span> <span class="${info.cls}">${code} ${info.text}</span>`;
+    statusLine.replaceChildren(
+        createNetEl('span', 'http-version', 'HTTP/1.1'),
+        document.createTextNode(' '),
+        createNetEl('span', info.cls, `${code} ${info.text}`)
+    );
 
     // Response headers
     const now = new Date().toUTCString();
@@ -775,15 +1190,23 @@ function showHTTPStatus(code) {
         resHeaders.push({ k: 'Location', v: 'https://localhost:3000/api/progress/networking' });
     }
 
-    headersBlock.innerHTML = resHeaders.map(h =>
-        `<div class="packet-header-line"><span class="hk">${h.k}:</span> <span class="hv">${h.v}</span></div>`
-    ).join('');
+    const resHeaderLines = resHeaders.map(h => {
+        const line = createNetEl('div', 'packet-header-line');
+        line.appendChild(createNetEl('span', 'hk', `${h.k}:`));
+        line.appendChild(document.createTextNode(' '));
+        line.appendChild(createNetEl('span', 'hv', h.v));
+        return line;
+    });
+    headersBlock.replaceChildren(...resHeaderLines);
 
     // Response body
     bodyBlock.textContent = info.body || '(Empty response body)';
 
     // Explanation
-    explanation.innerHTML = `<strong>HTTP ${code} ${info.text}:</strong> ${info.desc}`;
+    explanation.replaceChildren(
+        createNetEl('strong', '', `HTTP ${code} ${info.text}:`),
+        document.createTextNode(` ${info.desc}`)
+    );
 }
 
 // ==========================================================================
@@ -817,6 +1240,7 @@ const TCP_PRESETS = {
 let tcpStep = 0;
 let tcpPreset = TCP_PRESETS.web;
 let tcpAutoTimer = null;
+let isTCPAutoAnimating = false;
 
 function loadTCPPreset(key) {
     tcpPreset = TCP_PRESETS[key] || TCP_PRESETS.web;
@@ -828,7 +1252,11 @@ function loadTCPPreset(key) {
 
 function resetTCPHandshake() {
     tcpStep = 0;
-    if (tcpAutoTimer) clearTimeout(tcpAutoTimer);
+    isTCPAutoAnimating = false;
+    if (tcpAutoTimer) {
+        clearTimeout(tcpAutoTimer);
+        tcpAutoTimer = null;
+    }
 
     // Reset host boxes
     document.getElementById('tcp-client-box').className = 'tcp-host-box';
@@ -867,11 +1295,12 @@ function resetTCPHandshake() {
     btn.disabled = false;
 
     // Reset breakdown
-    document.getElementById('tcp-breakdown-content').innerHTML =
-        '<span style="color: var(--text-muted);">Click "Start Handshake" to inspect the first TCP segment.</span>';
+    const breakdownReset = createNetEl('span', '', 'Click "Start Handshake" to inspect the first TCP segment.');
+    breakdownReset.style.color = 'var(--text-muted)';
+    document.getElementById('tcp-breakdown-content').replaceChildren(breakdownReset);
 
     // Clear log
-    document.getElementById('tcp-log').innerHTML = '';
+    document.getElementById('tcp-log').replaceChildren();
 
     // Reset IPs from preset
     document.getElementById('tcp-client-ip').textContent = tcpPreset.clientSocket;
@@ -879,14 +1308,52 @@ function resetTCPHandshake() {
     document.getElementById('tcp-server-name').textContent = tcpPreset.serverName;
 }
 
-function appendTCPLog(text, cls = 'log-info') {
+function appendTCPLog(segments, cls = 'log-info') {
     const log = document.getElementById('tcp-log');
     const t = new Date().toLocaleTimeString();
-    const line = document.createElement('div');
-    line.className = `terminal-log-line ${cls}`;
-    line.innerHTML = `<span style="color:var(--text-muted);">[${t}]</span> ${text}`;
+    const line = createNetEl('div', `terminal-log-line ${cls}`);
+
+    const timeSpan = createNetEl('span', '', `[${t}]`);
+    timeSpan.style.color = 'var(--text-muted)';
+    line.appendChild(timeSpan);
+    line.appendChild(document.createTextNode(' '));
+
+    if (Array.isArray(segments)) {
+        segments.forEach(seg => {
+            if (typeof seg === 'string') {
+                line.appendChild(document.createTextNode(seg));
+            } else if (seg && seg.strong) {
+                line.appendChild(createNetEl('strong', '', seg.text));
+            }
+        });
+    } else {
+        line.appendChild(document.createTextNode(String(segments || '')));
+    }
+
     log.appendChild(line);
     log.scrollTop = log.scrollHeight;
+}
+
+function renderTCPBreakdown(breakdown, rows, footerText) {
+    const nodes = rows.map(r => {
+        const row = createNetEl('div', 'breakdown-row');
+        row.appendChild(createNetEl('span', 'breakdown-field', r.field));
+        row.appendChild(createNetEl('span', 'breakdown-eq', '='));
+        row.appendChild(createNetEl('span', 'breakdown-val', r.val));
+        if (r.note) {
+            row.appendChild(createNetEl('span', 'breakdown-note', r.note));
+        }
+        return row;
+    });
+    if (footerText) {
+        const footerRow = createNetEl('div', 'breakdown-row');
+        footerRow.style.marginTop = '0.5rem';
+        const footerVal = createNetEl('span', 'breakdown-val', footerText);
+        footerVal.style.fontSize = '0.95rem';
+        footerRow.appendChild(footerVal);
+        nodes.push(footerRow);
+    }
+    breakdown.replaceChildren(...nodes);
 }
 
 function animateTCPPacket(bubbleId, cssClass, label, fromRight = false) {
@@ -900,7 +1367,15 @@ function animateTCPPacket(bubbleId, cssClass, label, fromRight = false) {
     }, 50);
 }
 
-function stepTCPHandshake() {
+function stepTCPHandshake(fromAuto = false) {
+    if (!fromAuto && isTCPAutoAnimating) {
+        isTCPAutoAnimating = false;
+        if (tcpAutoTimer) {
+            clearTimeout(tcpAutoTimer);
+            tcpAutoTimer = null;
+        }
+    }
+    if (tcpStep >= 3) return;
     tcpStep++;
     const badge = document.getElementById('tcp-state-badge');
     const clientPill = document.getElementById('tcp-client-state');
@@ -923,15 +1398,18 @@ function stepTCPHandshake() {
 
         animateTCPPacket('tcp-pkt-1', 'tcp-bubble-syn', 'SYN');
 
-        breakdown.innerHTML = `
-            <div class="breakdown-row"><span class="breakdown-field">SYN</span><span class="breakdown-eq">=</span><span class="breakdown-val">1</span><span class="breakdown-note">(Synchronize flag set — requesting connection)</span></div>
-            <div class="breakdown-row"><span class="breakdown-field">SEQ</span><span class="breakdown-eq">=</span><span class="breakdown-val">${seqC}</span><span class="breakdown-note">(Client's randomly chosen Initial Sequence Number)</span></div>
-            <div class="breakdown-row"><span class="breakdown-field">ACK</span><span class="breakdown-eq">=</span><span class="breakdown-val">0</span><span class="breakdown-note">(No acknowledgement yet — first packet)</span></div>
-            <div class="breakdown-row"><span class="breakdown-field">SOURCE</span><span class="breakdown-eq">=</span><span class="breakdown-val">${tcpPreset.clientSocket}</span></div>
-            <div class="breakdown-row"><span class="breakdown-field">DEST</span><span class="breakdown-eq">=</span><span class="breakdown-val">${tcpPreset.serverSocket}</span></div>
-        `;
+        renderTCPBreakdown(breakdown, [
+            { field: 'SYN', val: '1', note: '(Synchronize flag set — requesting connection)' },
+            { field: 'SEQ', val: String(seqC), note: "(Client's randomly chosen Initial Sequence Number)" },
+            { field: 'ACK', val: '0', note: '(No acknowledgement yet — first packet)' },
+            { field: 'SOURCE', val: tcpPreset.clientSocket },
+            { field: 'DEST', val: tcpPreset.serverSocket }
+        ]);
 
-        appendTCPLog(`<strong>[CLIENT → SERVER]</strong> SYN segment sent. Seq=${seqC}. "Hello Server, I want to connect!"`, 'log-query');
+        appendTCPLog([
+            { strong: true, text: '[CLIENT → SERVER]' },
+            ` SYN segment sent. Seq=${seqC}. "Hello Server, I want to connect!"`
+        ], 'log-query');
         btn.textContent = 'Step 2: Server Replies (SYN-ACK) →';
 
     } else if (tcpStep === 2) {
@@ -948,15 +1426,18 @@ function stepTCPHandshake() {
 
         animateTCPPacket('tcp-pkt-2', 'tcp-bubble-synack', 'SYN-ACK', true);
 
-        breakdown.innerHTML = `
-            <div class="breakdown-row"><span class="breakdown-field">SYN</span><span class="breakdown-eq">=</span><span class="breakdown-val">1</span><span class="breakdown-note">(Server also sets its own SYN to agree)</span></div>
-            <div class="breakdown-row"><span class="breakdown-field">ACK</span><span class="breakdown-eq">=</span><span class="breakdown-val">1</span><span class="breakdown-note">(Server acknowledges the client's SYN)</span></div>
-            <div class="breakdown-row"><span class="breakdown-field">SEQ</span><span class="breakdown-eq">=</span><span class="breakdown-val">${seqS}</span><span class="breakdown-note">(Server's own randomly chosen ISN)</span></div>
-            <div class="breakdown-row"><span class="breakdown-field">ACK_NUM</span><span class="breakdown-eq">=</span><span class="breakdown-val">${seqC + 1}</span><span class="breakdown-note">(Client's SEQ + 1 means: "I received up to byte ${seqC}, send ${seqC + 1} next")</span></div>
-            <div class="breakdown-row"><span class="breakdown-field">SOURCE</span><span class="breakdown-eq">=</span><span class="breakdown-val">${tcpPreset.serverSocket}</span></div>
-        `;
+        renderTCPBreakdown(breakdown, [
+            { field: 'SYN', val: '1', note: '(Server also sets its own SYN to agree)' },
+            { field: 'ACK', val: '1', note: "(Server acknowledges the client's SYN)" },
+            { field: 'SEQ', val: String(seqS), note: "(Server's own randomly chosen ISN)" },
+            { field: 'ACK_NUM', val: String(seqC + 1), note: `(Client's SEQ + 1 means: "I received up to byte ${seqC}, send ${seqC + 1} next")` },
+            { field: 'SOURCE', val: tcpPreset.serverSocket }
+        ]);
 
-        appendTCPLog(`<strong>[SERVER → CLIENT]</strong> SYN-ACK sent. Seq=${seqS}, Ack=${seqC + 1}. "Hello Client! I'm ready. Got your SYN."`, 'log-referral');
+        appendTCPLog([
+            { strong: true, text: '[SERVER → CLIENT]' },
+            ` SYN-ACK sent. Seq=${seqS}, Ack=${seqC + 1}. "Hello Client! I'm ready. Got your SYN."`
+        ], 'log-referral');
         btn.textContent = 'Step 3: Client Confirms (ACK) →';
 
     } else if (tcpStep === 3) {
@@ -979,43 +1460,66 @@ function stepTCPHandshake() {
 
         animateTCPPacket('tcp-pkt-3', 'tcp-bubble-ack', 'ACK');
 
-        breakdown.innerHTML = `
-            <div class="breakdown-row"><span class="breakdown-field">SYN</span><span class="breakdown-eq">=</span><span class="breakdown-val">0</span><span class="breakdown-note">(No new SYN — connection already agreed)</span></div>
-            <div class="breakdown-row"><span class="breakdown-field">ACK</span><span class="breakdown-eq">=</span><span class="breakdown-val">1</span><span class="breakdown-note">(Acknowledging the Server's SYN-ACK)</span></div>
-            <div class="breakdown-row"><span class="breakdown-field">SEQ</span><span class="breakdown-eq">=</span><span class="breakdown-val">${seqC + 1}</span><span class="breakdown-note">(Incremented — client ready to send data from here)</span></div>
-            <div class="breakdown-row"><span class="breakdown-field">ACK_NUM</span><span class="breakdown-eq">=</span><span class="breakdown-val">${seqS + 1}</span><span class="breakdown-note">("I received up to byte ${seqS} from server, send ${seqS + 1} next")</span></div>
-            <div class="breakdown-row" style="margin-top: 0.5rem;"><span class="breakdown-val" style="font-size: 0.95rem;">✓ Connection ESTABLISHED — both hosts ready to exchange application data!</span></div>
-        `;
+        renderTCPBreakdown(breakdown, [
+            { field: 'SYN', val: '0', note: '(No new SYN — connection already agreed)' },
+            { field: 'ACK', val: '1', note: "(Acknowledging the Server's SYN-ACK)" },
+            { field: 'SEQ', val: String(seqC + 1), note: '(Incremented — client ready to send data from here)' },
+            { field: 'ACK_NUM', val: String(seqS + 1), note: `("I received up to byte ${seqS} from server, send ${seqS + 1} next")` }
+        ], '✓ Connection ESTABLISHED — both hosts ready to exchange application data!');
 
-        appendTCPLog(`<strong>[CLIENT → SERVER]</strong> Final ACK sent. Ack=${seqS + 1}.`, 'log-answer');
-        appendTCPLog(`<strong>[ESTABLISHED]</strong> Full-duplex TCP connection active. HTTP/HTTPS data can now flow.`, 'log-answer');
+        appendTCPLog([
+            { strong: true, text: '[CLIENT → SERVER]' },
+            ` Final ACK sent. Ack=${seqS + 1}.`
+        ], 'log-answer');
+        appendTCPLog([
+            { strong: true, text: '[ESTABLISHED]' },
+            ' Full-duplex TCP connection active. HTTP/HTTPS data can now flow.'
+        ], 'log-answer');
 
         document.getElementById('tcp-step-3').className = 'tcp-step-node step-done';
         btn.textContent = '✓ Handshake Complete (Click Reset)';
         btn.disabled = true;
+        isTCPAutoAnimating = false;
+        tcpAutoTimer = null;
     }
 }
 
 function autoTCPHandshake() {
     resetTCPHandshake();
+    isTCPAutoAnimating = true;
     function next() {
-        if (tcpStep >= 3) return;
-        stepTCPHandshake();
-        if (tcpStep < 3) {
+        if (!isTCPAutoAnimating || tcpStep >= 3) {
+            isTCPAutoAnimating = false;
+            tcpAutoTimer = null;
+            return;
+        }
+        stepTCPHandshake(true);
+        if (isTCPAutoAnimating && tcpStep < 3) {
             tcpAutoTimer = setTimeout(next, 1000);
+        } else {
+            isTCPAutoAnimating = false;
+            tcpAutoTimer = null;
         }
     }
-    setTimeout(next, 300);
+    tcpAutoTimer = setTimeout(next, 300);
 }
 
 // ==========================================================================
 // TOPIC 5: TCP vs UDP PACKET LOSS SIMULATOR
 // ==========================================================================
 
+let tcpLossTimer = null;
+let udpLossTimer = null;
+
 function simulateTCPLoss() {
+    if (tcpLossTimer) {
+        clearTimeout(tcpLossTimer);
+        tcpLossTimer = null;
+    }
+
     const track = document.getElementById('tcp-loss-track');
     const result = document.getElementById('tcp-loss-result');
-    track.innerHTML = '';
+    track.replaceChildren();
     result.textContent = 'Transmitting...';
 
     const droppedPackets = new Set([3, 6, 8]); // packets that "get lost"
@@ -1024,35 +1528,37 @@ function simulateTCPLoss() {
     const addPacket = () => {
         if (i > 10) {
             // TCP retransmits the dropped ones
-            setTimeout(() => {
+            tcpLossTimer = setTimeout(() => {
                 droppedPackets.forEach(n => {
-                    const retx = document.createElement('div');
-                    retx.className = 'loss-pkt pkt-retx';
-                    retx.textContent = `${n}R`;
+                    const retx = createNetEl('div', 'loss-pkt pkt-retx', `${n}R`);
                     retx.title = `Packet ${n} retransmitted by TCP`;
                     track.appendChild(retx);
                 });
                 result.textContent = `✓ All 10 packets delivered (${droppedPackets.size} required retransmission). TCP guarantees reliability.`;
+                tcpLossTimer = null;
             }, 400);
             return;
         }
 
-        const pkt = document.createElement('div');
-        pkt.className = `loss-pkt ${droppedPackets.has(i) ? 'pkt-lost' : 'pkt-ok'}`;
-        pkt.textContent = droppedPackets.has(i) ? `✕` : `${i}`;
+        const pkt = createNetEl('div', `loss-pkt ${droppedPackets.has(i) ? 'pkt-lost' : 'pkt-ok'}`, droppedPackets.has(i) ? '✕' : `${i}`);
         pkt.title = droppedPackets.has(i) ? `Packet ${i} dropped by router` : `Packet ${i} delivered`;
         track.appendChild(pkt);
         i++;
-        setTimeout(addPacket, 150);
+        tcpLossTimer = setTimeout(addPacket, 150);
     };
 
     addPacket();
 }
 
 function simulateUDPLoss() {
+    if (udpLossTimer) {
+        clearTimeout(udpLossTimer);
+        udpLossTimer = null;
+    }
+
     const track = document.getElementById('udp-loss-track');
     const result = document.getElementById('udp-result');
-    track.innerHTML = '';
+    track.replaceChildren();
     result.textContent = 'Transmitting...';
 
     const droppedPackets = new Set([3, 6, 8]);
@@ -1061,16 +1567,15 @@ function simulateUDPLoss() {
     const addPacket = () => {
         if (i > 10) {
             result.textContent = `⚠ ${10 - droppedPackets.size}/10 packets received. Packets ${[...droppedPackets].join(', ')} lost and gone forever — UDP does NOT retransmit.`;
+            udpLossTimer = null;
             return;
         }
 
-        const pkt = document.createElement('div');
-        pkt.className = `loss-pkt ${droppedPackets.has(i) ? 'pkt-lost' : 'pkt-ok'}`;
-        pkt.textContent = droppedPackets.has(i) ? `✕` : `${i}`;
+        const pkt = createNetEl('div', `loss-pkt ${droppedPackets.has(i) ? 'pkt-lost' : 'pkt-ok'}`, droppedPackets.has(i) ? '✕' : `${i}`);
         pkt.title = droppedPackets.has(i) ? `Packet ${i} dropped — lost forever` : `Packet ${i} delivered`;
         track.appendChild(pkt);
         i++;
-        setTimeout(addPacket, 150);
+        udpLossTimer = setTimeout(addPacket, 150);
     };
 
     addPacket();
